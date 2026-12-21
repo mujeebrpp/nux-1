@@ -6,6 +6,9 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Create non-root user for runtime
+RUN groupadd -r nux && useradd -r -g nux -d /app -s /sbin/nologin nux
+
 COPY package.json package-lock.json* ./
 RUN npm ci
 
@@ -25,10 +28,15 @@ RUN printf '%s:%s:%s' \
       "$(. /etc/os-release && echo "$ID")" \
       > node_modules/.nux-install-stamp
 
+# Ensure the nux user owns the application directory
+RUN chown -R nux:nux /app
+
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 3060
+
+USER nux
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["npm", "run", "start:dev"]
