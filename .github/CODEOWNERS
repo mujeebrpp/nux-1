@@ -1,0 +1,28 @@
+# Code ownership for the Nux platform
+
+# Documentation and configuration
+/docs/          @nju-security-team
+*.md            @nju-security-team
+.github/        @nju-security-team
+
+# Backend
+/backend/       @nju-backend-team
+/backend/src/   @nju-backend-team
+/backend/prisma/ @nju-backend-team @nju-security-team
+
+# Frontend
+/frontend/      @nju-frontend-team
+/frontend/src/  @nju-frontend-team
+
+# Docker and infrastructure
+/docker/        @nju-devops-team
+docker-compose* @nju-devops-team
+Dockerfile*     @nju-devops-team
+
+# Security-related files
+/src/auth/      @nju-security-team
+/src/audit/     @nju-security-team
+/src/config/env.validation.ts @nju-security-team
+
+# Root-level scripts
+/scripts/       @nju-devops-team
