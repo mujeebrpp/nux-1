@@ -1,4 +1,4 @@
-import { Controller, Get, InternalServerErrorException } from '@nestjs/common';
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -73,7 +73,7 @@ export class HealthController {
       };
     } catch {
       // Never leak connection strings, credentials or driver internals.
-      throw new InternalServerErrorException('Database connectivity check failed');
+      throw new ServiceUnavailableException('Database connectivity check failed');
     }
   }
 }

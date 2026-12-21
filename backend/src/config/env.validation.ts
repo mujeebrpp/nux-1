@@ -1,8 +1,16 @@
 import { plainToInstance } from 'class-transformer';
-import { IsNotEmpty, IsString, validate } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  Matches,
+  IsEnum,
+  validate,
+} from 'class-validator';
+
+export type NodeEnv = 'development' | 'test' | 'production';
 
 export interface EnvironmentVariables {
-  NODE_ENV: string;
+  NODE_ENV: NodeEnv;
   POSTGRES_USER: string;
   POSTGRES_PASSWORD: string;
   DATABASE_URL: string;
@@ -11,10 +19,22 @@ export interface EnvironmentVariables {
   JWT_REFRESH_EXPIRES_IN: string;
 }
 
+const PLACEHOLDER_SECRETS = [
+  'replace_with_secure_development_secret',
+  'change_this_dev_password',
+  'test_secret',
+  'your-secret-here',
+  'default',
+  'secret',
+  'changeme',
+  'password',
+];
+
 export class EnvironmentVariablesClass {
   @IsString()
   @IsNotEmpty()
-  NODE_ENV: string;
+  @IsEnum(['development', 'test', 'production'])
+  NODE_ENV: NodeEnv;
 
   @IsString()
   @IsNotEmpty()
@@ -26,6 +46,9 @@ export class EnvironmentVariablesClass {
 
   @IsString()
   @IsNotEmpty()
+  @Matches(/^postgresql:\/\/[^\s:]+:[^\s@]+@[^\s:]+:\d+\/[^\s?]+(\?schema=[^\s]+)?$/, {
+    message: 'DATABASE_URL must be a valid PostgreSQL connection string',
+  })
   DATABASE_URL: string;
 
   @IsString()
@@ -39,6 +62,25 @@ export class EnvironmentVariablesClass {
   @IsString()
   @IsNotEmpty()
   JWT_REFRESH_EXPIRES_IN: string;
+}
+
+function isPlaceholderSecret(value: string): boolean {
+  return PLACEHOLDER_SECRETS.some(
+    (p) => value.toLowerCase() === p.toLowerCase(),
+  );
+}
+
+function validateSecretStrength(secret: string): void {
+  if (isPlaceholderSecret(secret)) {
+    throw new Error(
+      'JWT_SECRET must not be a placeholder value. Set a strong random secret.',
+    );
+  }
+  if (secret.length < 32) {
+    throw new Error(
+      'JWT_SECRET must be at least 32 characters long',
+    );
+  }
 }
 
 export async function validateEnvironment(
@@ -52,5 +94,14 @@ export async function validateEnvironment(
       .join('; ');
     throw new Error(`Environment validation failed: ${messages}`);
   }
+
+  validateSecretStrength(config.JWT_SECRET ?? '');
+
+  if (isPlaceholderSecret(config.POSTGRES_PASSWORD ?? '')) {
+    throw new Error(
+      'POSTGRES_PASSWORD must not be a placeholder value',
+    );
+  }
+
   return config as unknown as EnvironmentVariables;
 }

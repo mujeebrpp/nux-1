@@ -1,17 +1,36 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
+import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+
+const MAX_PAGE_SIZE = 100;
+const DEFAULT_PAGE_SIZE = 10;
 
 export interface UserResponse {
   id: string;
   name: string;
   email: string;
+  role: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+interface PaginatedUsers {
+  data: UserResponse[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+  };
 }
 
 @Injectable()
@@ -26,6 +45,7 @@ export class UsersService {
           name: dto.name,
           email: dto.email,
           passwordHash,
+          role: Role.USER,
           isActive: dto.isActive ?? true,
         },
       });
@@ -35,9 +55,39 @@ export class UsersService {
     }
   }
 
-  async findAll(): Promise<UserResponse[]> {
-    const users = await this.prisma.user.findMany({ orderBy: { createdAt: 'asc' } });
-    return users.map((user) => this.toResponse(user));
+  async findAll(
+    page?: string,
+    limit?: string,
+  ): Promise<PaginatedUsers> {
+    const pageNum = Math.max(parseInt(page ?? '1', 10), 1);
+    const limitNum = Math.min(
+      Math.max(parseInt(limit ?? String(DEFAULT_PAGE_SIZE), 10), 1),
+      MAX_PAGE_SIZE,
+    );
+    const skip = (pageNum - 1) * limitNum;
+
+    const [users, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        skip,
+        take: limitNum,
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          isActive: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+      this.prisma.user.count(),
+    ]);
+
+    return {
+      data: users.map((user) => this.toResponse(user)),
+      meta: { page: pageNum, limit: limitNum, total },
+    };
   }
 
   async findOne(id: string): Promise<UserResponse> {
@@ -48,13 +98,36 @@ export class UsersService {
     return this.toResponse(user);
   }
 
-  async update(id: string, dto: UpdateUserDto): Promise<UserResponse> {
+  async update(
+    id: string,
+    dto: UpdateUserDto,
+    requestingUserId?: string,
+    requestingUserRole?: string,
+  ): Promise<UserResponse> {
     await this.findOne(id);
+
     const data: Prisma.UserUpdateInput = {};
     if (dto.name !== undefined) data.name = dto.name;
     if (dto.email !== undefined) data.email = dto.email;
-    if (dto.password !== undefined) data.passwordHash = await this.hashPassword(dto.password);
-    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+    if (dto.password !== undefined) {
+      data.passwordHash = await this.hashPassword(dto.password);
+    }
+
+    if (dto.role !== undefined || dto.isActive !== undefined) {
+      if (requestingUserRole !== Role.ADMIN) {
+        throw new ForbiddenException(
+          'Only administrators can modify role or isActive',
+        );
+      }
+      if (dto.role !== undefined) data.role = dto.role as Role;
+      if (dto.isActive !== undefined) data.isActive = dto.isActive;
+    }
+
+    if (requestingUserId && requestingUserRole !== Role.ADMIN && requestingUserId === id) {
+      if (dto.role !== undefined) {
+        throw new ForbiddenException('Users cannot modify their own role');
+      }
+    }
 
     try {
       const updated = await this.prisma.user.update({ where: { id }, data });
@@ -73,10 +146,6 @@ export class UsersService {
     return bcrypt.hash(password, 10);
   }
 
-  /**
-   * Translates Prisma driver errors into meaningful HTTP errors so the API
-   * never leaks raw driver output to the client.
-   */
   private mapPrismaError(error: unknown): Error {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2002') {
@@ -93,6 +162,7 @@ export class UsersService {
     id: string;
     name: string;
     email: string;
+    role: string;
     passwordHash?: string | null;
     isActive: boolean;
     createdAt: Date;
@@ -102,6 +172,7 @@ export class UsersService {
       id: user.id,
       name: user.name,
       email: user.email,
+      role: user.role,
       isActive: user.isActive,
       createdAt: user.createdAt.toISOString(),
       updatedAt: user.updatedAt.toISOString(),
