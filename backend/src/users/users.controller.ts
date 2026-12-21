@@ -29,20 +29,30 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { AuditService } from '../audit/audit.service';
 
 @ApiTags('Users')
 @ApiParam({ name: 'id', format: 'uuid' })
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly auditService: AuditService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a user (public registration)' })
   @ApiBody({ type: CreateUserDto })
   @ApiCreatedResponse({ description: 'The user was created.' })
   @ApiBadRequestResponse({ description: 'The payload failed validation.' })
-  create(@Body() dto: CreateUserDto): Promise<UserResponse> {
-    return this.usersService.create(dto);
+  async create(@Body() dto: CreateUserDto): Promise<UserResponse> {
+    const user = await this.usersService.create(dto);
+    await this.auditService.log({
+      action: 'USER_CREATE',
+      target: user.id,
+      details: { email: user.email, role: user.role },
+    });
+    return user;
   }
 
   @Get()
@@ -50,7 +60,7 @@ export class UsersController {
   @ApiOperation({ summary: 'List all users (paginated, authenticated)' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  findAll(
+  async findAll(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ): Promise<{ data: UserResponse[]; meta: { page: number; limit: number; total: number } }> {
@@ -70,12 +80,25 @@ export class UsersController {
   @ApiOperation({ summary: 'Update an existing user (authenticated)' })
   @ApiBody({ type: UpdateUserDto })
   @ApiNotFoundResponse({ description: 'No user exists with that id.' })
-  update(
+  async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserDto,
     @Req() req: { user?: { sub: string; role: string } },
   ): Promise<UserResponse> {
-    return this.usersService.update(id, dto, req.user?.sub, req.user?.role);
+    const user = await this.usersService.update(id, dto, req.user?.sub, req.user?.role);
+    const isPrivilegedChange = dto.role !== undefined || dto.isActive !== undefined;
+    if (isPrivilegedChange && req.user?.role === 'ADMIN') {
+      await this.auditService.log({
+        userId: req.user.sub,
+        action: 'USER_PRIVILEGED_UPDATE',
+        target: id,
+        details: {
+          changedFields: Object.keys(dto).filter((k) => k === 'role' || k === 'isActive'),
+        },
+        ipAddress: (req as any).ip,
+      });
+    }
+    return user;
   }
 
   @Delete(':id')
@@ -84,7 +107,16 @@ export class UsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a user (admin only)' })
   @ApiNotFoundResponse({ description: 'No user exists with that id.' })
-  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    return this.usersService.remove(id);
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: { user?: { sub: string } },
+  ): Promise<void> {
+    await this.usersService.remove(id);
+    await this.auditService.log({
+      userId: req.user?.sub,
+      action: 'USER_DELETE',
+      target: id,
+      ipAddress: (req as any).ip,
+    });
   }
 }
