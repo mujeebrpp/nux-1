@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "http://backend:3060",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

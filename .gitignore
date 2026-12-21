@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.angular/
+
+# Environment
+.env
+.env.*
+
+# Certificates (generated, never commit)
+*.pem
+docker/caddy/certs/*.pem
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Git
+.git/
+
+# Logs
+*.log
+npm-debug.log*

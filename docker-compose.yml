@@ -1,0 +1,122 @@
+# Local development platform: Angular + NestJS + PostgreSQL behind Caddy.
+#
+# Only Caddy exposes the application entry points to Windows (80/443).
+# PostgreSQL publishes 5432 for local database administration only.
+
+services:
+  proxy:
+    container_name: nux_caddy
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docker/caddy/certs:/etc/caddy/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      app_network:
+        aliases:
+          # The local domains resolve to the proxy inside the Docker network.
+          - app.nux.localdev
+          - api.nux.localdev
+
+  frontend:
+    container_name: angular_frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    command: npm start -- --host 0.0.0.0 --port 4260
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+      - NG_CLI_ANALYTICS=false
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:4260/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  backend:
+    container_name: nestjs_backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    command: npm run start:dev
+    volumes:
+      - ./backend:/app
+      - backend_node_modules:/app/node_modules
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+      - POSTGRES_DB=${POSTGRES_DB:-devdb}
+      - POSTGRES_USER=${POSTGRES_USER:-devuser}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change_this_dev_password}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-devuser}:${POSTGRES_PASSWORD:-change_this_dev_password}@postgres:5432/${POSTGRES_DB:-devdb}?schema=public
+      - JWT_SECRET=${JWT_SECRET:-replace_with_secure_development_secret}
+      - JWT_ACCESS_EXPIRES_IN=${JWT_ACCESS_EXPIRES_IN:-15m}
+      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN:-7d}
+      - FRONTEND_URL=${FRONTEND_URL:-https://app.nux.localdev}
+      - BACKEND_URL=${BACKEND_URL:-https://api.nux.localdev}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3060/api/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 90s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app_network
+
+  postgres:
+    container_name: postgres_db
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-devdb}
+      POSTGRES_USER: ${POSTGRES_USER:-devuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-devuser} -d ${POSTGRES_DB:-devdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - app_network
+
+volumes:
+  postgres_data:
+  frontend_node_modules:
+  backend_node_modules:
+  caddy_data:
+  caddy_config:
+
+networks:
+  app_network:
+    driver: bridge

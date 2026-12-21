@@ -1,0 +1,19 @@
+{
+  "name": "angular-nestjs-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Angular + NestJS + PostgreSQL local development platform",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev:up": "docker compose up -d --build",
+    "dev:down": "docker compose down",
+    "dev:restart": "docker compose restart",
+    "dev:logs": "docker compose logs -f",
+    "dev:ps": "docker compose ps",
+    "dev:test": "docker compose run --rm backend npm test",
+    "dev:reset": "docker compose run --rm backend npm run reset:db"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

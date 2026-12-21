@@ -1,0 +1,55 @@
+<div class="home container">
+  <h1>Nux Platform</h1>
+  <p class="subtitle">Angular frontend with a NestJS backend and PostgreSQL database</p>
+
+  <div class="status-grid">
+    <div class="card">
+      <h2>Backend connection</h2>
+      @if (loading()) {
+        <p class="loading">Loading…</p>
+      } @else {
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+        @if (backendReachable() === true) {
+          <p class="ok">Backend reachable</p>
+        }
+        @if (backendReachable() === false) {
+          <p class="error">API unavailable</p>
+        }
+      }
+    </div>
+
+    <div class="card">
+      <h2>Database health</h2>
+      @if (loading()) {
+        <p class="loading">Loading…</p>
+      } @else {
+        @if (databaseReachable() === true) {
+          <p class="ok">Database reachable</p>
+        }
+        @if (databaseReachable() === false) {
+          <p class="error">Database unavailable</p>
+        }
+      }
+    </div>
+
+    <div class="card">
+      <h2>Current API URL</h2>
+      <p class="url">{{ apiUrl }}</p>
+    </div>
+
+    <div class="card">
+      <h2>Current frontend URL</h2>
+      <p class="url">{{ frontendUrl }}</p>
+    </div>
+
+    <div class="card">
+      <h2>Environment</h2>
+      <p class="url">{{ environmentName }}</p>
+    </div>
+  </div>
+
+  <button class="refresh" (click)="refresh()">Refresh status</button>
+</div>
+<!-- reload probe -->

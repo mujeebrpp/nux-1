@@ -1,0 +1,28 @@
+{
+    "name": "frontend",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Angular frontend for the Nux development platform",
+    "scripts": {
+        "start": "ng serve",
+        "build": "ng build",
+        "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+    },
+    "dependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/compiler": "^22.0.0",
+        "@angular/core": "^22.0.0",
+        "@angular/platform-browser": "^22.0.0",
+        "@angular/router": "^22.0.0",
+        "rxjs": "^7.8.2"
+    },
+    "devDependencies": {
+        "@angular/build": "^22.0.0",
+        "@angular/cli": "^22.0.0",
+        "@types/jest": "^30.0.0",
+        "jest": "^30.0.0",
+        "ts-jest": "^29.4.0",
+        "typescript": "^6.0.2"
+    },
+    "zone.js": "^0.15.0"
+}

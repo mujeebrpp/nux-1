@@ -1,0 +1,15 @@
+# Development overrides layered on top of docker-compose.yml.
+# Used by `docker compose up` automatically (base + override).
+
+services:
+  proxy:
+    restart: unless-stopped
+
+  frontend:
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+
+  postgres:
+    restart: unless-stopped

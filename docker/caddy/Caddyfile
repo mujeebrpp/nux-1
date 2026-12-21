@@ -1,0 +1,25 @@
+{
+	# Caddy global options.
+	#
+	# The administrative endpoint is switched off so it is never reachable
+	# from outside the container.
+	admin off
+}
+
+# Local HTTPS reverse proxy for the Angular frontend (internal port 4260).
+#
+# Caddy's reverse_proxy forwards WebSocket upgrades natively, which is what
+# the Angular dev server uses for hot module replacement.
+app.nux.localdev {
+	tls /etc/caddy/certs/local.pem /etc/caddy/certs/local-key.pem
+	reverse_proxy frontend:4260
+}
+
+# Local HTTPS reverse proxy for the NestJS backend (internal port 3060).
+#
+# Serves the REST API under /api, the Swagger UI at /docs, and the health
+# endpoints. WebSocket upgrades are forwarded for future use.
+api.nux.localdev {
+	tls /etc/caddy/certs/local.pem /etc/caddy/certs/local-key.pem
+	reverse_proxy backend:3060
+}

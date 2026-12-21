@@ -1,0 +1,49 @@
+.home {
+  padding: 2rem;
+  font-family: Roboto, Arial, sans-serif;
+
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    color: #666;
+    margin-top: 0;
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .ok {
+    color: #2e7d32;
+  }
+
+  .error {
+    color: #c62828;
+  }
+
+  .loading {
+    color: #888;
+  }
+
+  .url {
+    font-family: monospace;
+    word-break: break-all;
+  }
+
+  .refresh {
+    margin-top: 2rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+  }
+}

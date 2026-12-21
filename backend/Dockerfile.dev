@@ -1,0 +1,34 @@
+FROM node:22-slim
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openssl ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY package.json package-lock.json* ./
+RUN npm ci
+
+COPY . .
+
+# Generate the Prisma client into the image as well, so the image is usable
+# on its own. The container regenerates it on every start.
+RUN npx prisma generate
+
+# Seed the dependency stamp so the first container start does not have to
+# reinstall the dependencies that are already present in the image. The stamp
+# includes the OS id, because the native optional dependencies differ between
+# distributions.
+RUN printf '%s:%s:%s' \
+      "$(sha256sum package-lock.json | cut -d' ' -f1)" \
+      "$(sha256sum prisma/schema.prisma | cut -d' ' -f1)" \
+      "$(. /etc/os-release && echo "$ID")" \
+      > node_modules/.nux-install-stamp
+
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+EXPOSE 3060
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["npm", "run", "start:dev"]
