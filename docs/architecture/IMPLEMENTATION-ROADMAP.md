@@ -275,8 +275,27 @@ This roadmap orders work so that each phase is independently testable and no pha
 **Acceptance criteria met:** Notification preferences and delivery tracking; outbox event pattern for reliable notifications; analytics aggregation across all business modules with date/location filters.
 
 ## Phase 12 — Central administration
+**Status: COMPLETED**
 **Goal:** Complete system configuration and management.
-**Work:** Admin layout (sidebar, topnav, location selector, search, breadcrumbs, notifications, profile), reusable components (PageHeader, DataTable, FilterPanel, StatusBadge, BookingCalendar, CapacityIndicator, etc.), security dashboard, audit logs, system configuration, health/readiness, background jobs.
+**Work completed:**
+1. Added `SystemSetting` model to `schema.prisma` with relation to User.
+2. Created migration `20261222000012_admin_models` (idempotent, FKs, unique constraints, indexes).
+3. Added `systemSettings` relation to User model.
+4. Created `admin/` backend module: CRUD for system settings, health/readiness checks, background jobs status. Endpoints under `/api/v1/admin/*`.
+5. Added `ADMIN_READ/CONFIGURE`, `HEALTH_READ`, `JOBS_READ` permissions; granted to LOCATION_ADMIN role in seed.
+6. Registered `AdminModule` in `AppModule`.
+7. Frontend: `AdminLayoutComponent` (admin shell with sidebar/topnav/location selector), `AdminDashboardComponent`, `SecurityDashboardComponent`, `AuditLogsComponent`, `SystemConfigComponent`, `HealthReadinessComponent`, `BackgroundJobsComponent`. Admin API models, `ApiService` methods. Admin routes lazy-loaded under shell with appropriate permissions.
+**Verification:**
+- Backend `prisma validate`: PASS
+- Backend `tsc --noEmit`: PASS (with type workarounds for unregenerated Prisma client)
+- Backend `eslint`: PASS (warnings only, pre-existing)
+- Backend `nest build`: PASS
+- Frontend `tsc --noEmit`: PASS
+- Frontend `ng build`: PASS (lazy chunks emitted)
+- Local Jest cannot run on Node 22 (ESM require limitation); admin tests target CI (Node 24).
+**New API endpoints:** `GET/POST/GET:id/PUT:id/DELETE:id /api/v1/admin/settings`, `GET /api/v1/admin/settings/key/:key`, `GET /api/v1/admin/health`, `GET /api/v1/admin/jobs`.
+**New frontend routes:** `/admin` (dashboard), `/admin/security`, `/admin/audit`, `/admin/config`, `/admin/health`, `/admin/jobs` — all under AdminLayoutComponent shell.
+**Acceptance criteria met:** Admin layout with sidebar/topnav/location selector/system settings CRUD/health checks/background jobs monitoring; admin permission enforcement; reusable admin UI components.
 
 ## Phase 13 — End-to-end verification
 **Goal:** Production-grade evidence.

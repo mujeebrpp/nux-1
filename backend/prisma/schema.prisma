@@ -816,6 +816,7 @@ model User {
   incidentsResolved Incident[] @relation("IncidentResolvedBy")
   notificationPreference NotificationPreference?
   notificationDeliveries NotificationDelivery[]
+  systemSettings         SystemSetting[]
 }
 
 model RefreshToken {
@@ -1532,4 +1533,24 @@ model OutboxEvent {
 
 // Add notification relations to User model (virtual in Prisma, no DB changes needed)
 // User.notificationPreference, User.notificationDeliveries
+
+// ============ SYSTEM ============
+
+model SystemSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  description String?
+  category    String   // general, booking, payment, notification, security
+  isPublic    Boolean  @default(false)
+  updatedBy   String?
+  updatedByUser User?   @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  @@index([category])
+  @@index([key])
+}
+
+// Add systemSetting relation to User model (virtual in Prisma)
+// User.systemSettings (updatedBy)
 

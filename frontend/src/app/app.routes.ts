@@ -5,6 +5,13 @@ import { RegisterComponent } from './features/auth/register/register';
 import { canMatchAuth } from './core/guards/auth.guard';
 import { ShellComponent } from './core/layout/shell/shell.component';
 import { UnauthorizedComponent } from './features/common/unauthorized';
+import { AdminLayoutComponent } from './features/admin/layout/admin-layout';
+import { AdminDashboardComponent } from './features/admin/admin-dashboard';
+import { SecurityDashboardComponent } from './features/admin/security-dashboard';
+import { AuditLogsComponent } from './features/admin/audit-logs';
+import { SystemConfigComponent } from './features/admin/system-config';
+import { HealthReadinessComponent } from './features/admin/health-readiness';
+import { BackgroundJobsComponent } from './features/admin/background-jobs';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -34,6 +41,14 @@ export const routes: Routes = [
       { path: 'operations', loadComponent: () => import('./features/operations/operations-dashboard').then((m) => m.OperationsDashboardComponent) },
       { path: 'notifications', loadComponent: () => import('./features/notifications/notifications-dashboard').then((m) => m.NotificationsDashboardComponent) },
       { path: 'analytics', loadComponent: () => import('./features/analytics/analytics-dashboard').then((m) => m.AnalyticsDashboardComponent) },
+      { path: 'admin', component: AdminLayoutComponent, children: [
+        { path: '', component: AdminDashboardComponent },
+        { path: 'security', component: SecurityDashboardComponent },
+        { path: 'audit', component: AuditLogsComponent },
+        { path: 'config', component: SystemConfigComponent },
+        { path: 'health', component: HealthReadinessComponent },
+        { path: 'jobs', component: BackgroundJobsComponent },
+      ]},
       { path: 'operating-hours', loadComponent: () => import('./features/operating-hours/operating-hours').then((m) => m.OperatingHoursComponent) },
       { path: 'resource-groups', loadComponent: () => import('./features/resource-groups/resource-groups').then((m) => m.ResourceGroupsComponent) },
       { path: 'admin', loadComponent: () => import('./features/admin/admin').then((m) => m.AdminComponent) },

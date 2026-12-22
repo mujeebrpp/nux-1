@@ -1969,6 +1969,60 @@ export class ApiService {
       .pipe(catchError(this.handleError));
   }
 
+  // ---- Health ----
+  health(): Observable<any> {
+    return this.http
+      .get<any>(`${this.apiUrl}/health`)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Admin ----
+  listSystemSettings(params?: {
+    category?: string;
+    isPublic?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<any>> {
+    let httpParams = new HttpParams();
+    if (params?.category) httpParams = httpParams.set('category', params.category);
+    if (params?.isPublic !== undefined) httpParams = httpParams.set('isPublic', String(params.isPublic));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<any>>(`${this.apiUrl}/admin/settings`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createSystemSetting(dto: any): Observable<any> {
+    return this.http
+      .post<any>(`${this.apiUrl}/admin/settings`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getSystemSetting(id: string): Observable<any> {
+    return this.http
+      .get<any>(`${this.apiUrl}/admin/settings/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateSystemSetting(id: string, dto: any): Observable<any> {
+    return this.http
+      .put<any>(`${this.apiUrl}/admin/settings/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  deleteSystemSetting(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/admin/settings/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listBackgroundJobs(): Observable<any[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}/admin/jobs`)
+      .pipe(catchError(this.handleError));
+  }
+
   shopAnalytics(params?: {
     startDate?: string;
     endDate?: string;

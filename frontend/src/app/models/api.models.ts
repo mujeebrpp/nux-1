@@ -1660,3 +1660,54 @@ export interface AnalyticsQueryDto {
   paymentStatus?: string;
   staffId?: string;
 }
+
+export interface SystemSetting {
+  id: string;
+  key: string;
+  value: string;
+  description?: string | null;
+  category: string;
+  isPublic: boolean;
+  updatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+
+export interface CreateSystemSettingDto {
+  key: string;
+  value: string;
+  description?: string;
+  category: string;
+  isPublic?: boolean;
+}
+
+export interface UpdateSystemSettingDto {
+  value?: string;
+  description?: string;
+  category?: string;
+  isPublic?: boolean;
+}
+
+export interface SystemSettingQueryDto {
+  category?: string;
+  isPublic?: boolean;
+  page?: number;
+  limit?: number;
+}
+
+export interface BackgroundJob {
+  name: string;
+  description: string;
+  schedule: string;
+  status: string;
+  lastRun?: string | null;
+}
+
+export interface HealthStatus {
+  success: boolean;
+  service: string;
+  status: string;
+  databaseStatus: string;
+  timestamp: string;
+  responseTimeMs?: number;
+}

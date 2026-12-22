@@ -129,6 +129,10 @@ const REQUIRED_PERMISSIONS = [
   { code: 'NOTIFICATION_PREFERENCE_UPDATE', name: 'Update notification preferences', description: 'Modify notification preferences' },
   { code: 'NOTIFICATION_DELIVERY_READ', name: 'Read notification deliveries', description: 'View notification delivery records' },
   { code: 'OUTBOX_READ', name: 'Read outbox events', description: 'View outbox events' },
+  { code: 'ADMIN_READ', name: 'Read admin data', description: 'View admin dashboard data' },
+  { code: 'ADMIN_CONFIGURE', name: 'Configure admin settings', description: 'Configure system admin settings' },
+  { code: 'HEALTH_READ', name: 'Read health status', description: 'View system health status' },
+  { code: 'JOBS_READ', name: 'Read background jobs', description: 'View background job status' },
   { code: 'REPORT_READ', name: 'Read reports', description: 'View reports' },
   { code: 'REPORT_EXPORT', name: 'Export reports', description: 'Export reports' },
   { code: 'AUDIT_READ', name: 'Read audit logs', description: 'View audit logs' },
@@ -173,6 +177,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'NOTIFICATION_DELIVERY_READ', 'OUTBOX_READ',
     'REPORT_READ',
     'AUDIT_READ',
+    'ADMIN_READ', 'ADMIN_CONFIGURE', 'HEALTH_READ', 'JOBS_READ',
   ],
   TRAINER: [
     'BOOKING_READ', 'BOOKING_CREATE',
