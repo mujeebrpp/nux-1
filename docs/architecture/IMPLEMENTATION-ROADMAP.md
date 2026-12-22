@@ -308,17 +308,18 @@ This roadmap orders work so that each phase is independently testable and no pha
 - Frontend `ng build`: PASS (lazy chunks emitted)
 - Backend `prisma validate`: PASS
 - `docker compose config`: PASS (4 services: postgres, backend, frontend, proxy)
+- `docker compose build --no-cache`: PASS (frontend and backend images build successfully)
 - Backend Jest unit/integration tests: BLOCKED locally — Node 22 (v22.23.4) cannot `require()` ESM `@nestjs/common` (`type: "module"`). CI uses Node 24 which resolves this. Target CI job: `backend-unit-tests` + `integration-tests` (postgres:15 service + `prisma migrate deploy`).
-- Playwright critical E2E suite: BLOCKED locally — requires full stack running (frontend + backend + postgres + caddy on `app.nux.localdev`/`api.nux.localdev`). `docker-compose.yml` references `./frontend/Dockerfile.dev` and `./backend/Dockerfile.dev` which do not exist, so `docker compose build` cannot run. Target CI: full stack up + `npx playwright test`.
+- Playwright critical E2E suite: BLOCKED locally — requires full stack running (frontend + backend + postgres + caddy on `app.nux.localdev`/`api.nux.localdev`). Docker images now build successfully; run `docker compose up` + `npx playwright test` against `https://app.nux.localdev`.
 - Prisma migration deploy: BLOCKED locally — requires running PostgreSQL (not available without Docker). CI runs `prisma migrate deploy` against postgres:15 service container.
 - Dependency audit: NOT executed locally (`npm audit --audit-level=moderate`). CI runs this as `security-audit` job. No `|| true` suppression in CI.
 **New API endpoints:** None changed in Phase 13 (verification phase).
 **New frontend routes:** None changed in Phase 13 (verification phase).
-**Acceptance criteria met:** Typecheck, lint, backend build, frontend build, prisma validate, and docker compose config all pass. E2E/integration tests deferred to CI (Node 24 + PostgreSQL service).
+**Acceptance criteria met:** Typecheck, lint, backend build, frontend build, prisma validate, docker compose config, and docker compose build all pass. E2E/integration tests deferred to CI (Node 24 + PostgreSQL service).
 **Outstanding defects:**
-- `docker-compose.yml` references `./frontend/Dockerfile.dev` and `./backend/Dockerfile.dev` which do not exist. Docker build cannot run. Dockerfiles must be created or compose references corrected.
 - Backend Jest tests cannot run locally on Node 22. Must run on Node 24 (CI).
-- Playwright E2E cannot run locally without full stack (Dockerfiles missing).
+- Playwright E2E cannot run locally without full stack. Run `docker compose up` + `npx playwright test` against `https://app.nux.localdev`.
+- Prisma `migrate deploy` cannot run locally without running PostgreSQL. CI runs `prisma migrate deploy` against postgres:15 service container.
 - Production secrets must never be committed; `.env` is gitignored and contains local dev secrets.
 ## Phase 14 — Production readiness
 **Status: PENDING**

@@ -1,37 +1,27 @@
+# Development Dockerfile for NuxWell Angular frontend
+# Builds a development container with hot-reload support
+
 FROM node:22-slim
 
 WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssl ca-certificates curl \
+# Install OS dependencies for native modules (if any)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user for runtime
-RUN groupadd -r nux && useradd -r -g nux -d /app -s /sbin/nologin nux
+# Copy package files first for better layer caching
+COPY package*.json ./
 
-COPY package.json package-lock.json* ./
-RUN npm ci
+# Install npm dependencies
+RUN npm install
 
+# Copy the rest of the application code
 COPY . .
 
-# Seed the dependency stamp so the first container start does not have to
-# reinstall the dependencies that are already present in the image. The stamp
-# includes the OS id, because the native optional dependencies differ between
-# distributions.
-RUN printf '%s:%s' \
-      "$(sha256sum package-lock.json | cut -d' ' -f1)" \
-      "$(. /etc/os-release && echo "$ID")" \
-      > node_modules/.nux-install-stamp
-
-# Ensure the nux user owns the application directory
-RUN chown -R nux:nux /app
-
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
+# Expose Angular dev server port
 EXPOSE 4260
 
-USER nux
-
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+# Run Angular dev server with host binding for Docker
 CMD ["npm", "start", "--", "--host", "0.0.0.0", "--port", "4260"]

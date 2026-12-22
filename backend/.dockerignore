@@ -1,6 +1,8 @@
-node_modules
-dist
-coverage
+node_modules/
+dist/
+*.md
 .env
-*.log
-
+.env.local
+.git/
+.gitignore
+prisma/migrations/
