@@ -63,6 +63,19 @@ import {
   Refund,
   FinancialEvent,
   PaymentQueryDto,
+  Trainer,
+  CreateTrainerDto,
+  FitnessProgram,
+  CreateFitnessProgramDto,
+  WorkoutSession,
+  CreateWorkoutSessionDto,
+  WorkoutSessionAttendee,
+  MarkAttendanceDto,
+  Exercise,
+  CreateExerciseDto,
+  ExerciseInstruction,
+  CreateExerciseInstructionDto,
+  FitQueryDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -791,6 +804,148 @@ export class ApiService {
     if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
     return this.http
       .get<Paged<FinancialEvent>>(`${this.apiUrl}/financial-events`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Fit ----
+  listTrainers(params?: {
+    locationId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Trainer>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Trainer>>(`${this.apiUrl}/fit/trainers`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createTrainer(dto: CreateTrainerDto): Observable<Trainer> {
+    return this.http
+      .post<Trainer>(`${this.apiUrl}/fit/trainers`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getTrainer(id: string): Observable<Trainer> {
+    return this.http
+      .get<Trainer>(`${this.apiUrl}/fit/trainers/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateTrainer(id: string, dto: Partial<CreateTrainerDto>): Observable<Trainer> {
+    return this.http
+      .put<Trainer>(`${this.apiUrl}/fit/trainers/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listPrograms(params?: {
+    locationId?: string;
+    trainerId?: string;
+    category?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<FitnessProgram>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.trainerId) httpParams = httpParams.set('trainerId', params.trainerId);
+    if (params?.category) httpParams = httpParams.set('category', params.category);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<FitnessProgram>>(`${this.apiUrl}/fit/programs`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createProgram(dto: CreateFitnessProgramDto): Observable<FitnessProgram> {
+    return this.http
+      .post<FitnessProgram>(`${this.apiUrl}/fit/programs`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getProgram(id: string): Observable<FitnessProgram> {
+    return this.http
+      .get<FitnessProgram>(`${this.apiUrl}/fit/programs/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listSessions(params?: {
+    locationId?: string;
+    trainerId?: string;
+    programId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<WorkoutSession>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.trainerId) httpParams = httpParams.set('trainerId', params.trainerId);
+    if (params?.programId) httpParams = httpParams.set('programId', params.programId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<WorkoutSession>>(`${this.apiUrl}/fit/sessions`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createSession(dto: CreateWorkoutSessionDto): Observable<WorkoutSession> {
+    return this.http
+      .post<WorkoutSession>(`${this.apiUrl}/fit/sessions`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getSession(id: string): Observable<WorkoutSession> {
+    return this.http
+      .get<WorkoutSession>(`${this.apiUrl}/fit/sessions/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  markAttendance(sessionId: string, dto: MarkAttendanceDto): Observable<WorkoutSessionAttendee> {
+    return this.http
+      .post<WorkoutSessionAttendee>(
+        `${this.apiUrl}/fit/sessions/${sessionId}/attendance`,
+        dto,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  listAttendees(sessionId: string): Observable<WorkoutSessionAttendee[]> {
+    return this.http
+      .get<WorkoutSessionAttendee[]>(
+        `${this.apiUrl}/fit/sessions/${sessionId}/attendees`,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  listExercises(): Observable<Exercise[]> {
+    return this.http
+      .get<Exercise[]>(`${this.apiUrl}/fit/exercises`)
+      .pipe(catchError(this.handleError));
+  }
+
+  createExercise(dto: CreateExerciseDto): Observable<Exercise> {
+    return this.http
+      .post<Exercise>(`${this.apiUrl}/fit/exercises`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listInstructions(exerciseId: string): Observable<ExerciseInstruction[]> {
+    return this.http
+      .get<ExerciseInstruction[]>(
+        `${this.apiUrl}/fit/exercises/${exerciseId}/instructions`,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  createInstruction(
+    exerciseId: string,
+    dto: CreateExerciseInstructionDto,
+  ): Observable<ExerciseInstruction> {
+    return this.http
+      .post<ExerciseInstruction>(
+        `${this.apiUrl}/fit/exercises/${exerciseId}/instructions`,
+        dto,
+      )
       .pipe(catchError(this.handleError));
   }
 }

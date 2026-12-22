@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS "FinancialEvent" (
     "bookingId" TEXT,
     "paymentId" TEXT,
     "refundId" TEXT,
+    "receiptId" TEXT,
     "actorId" TEXT,
     "metadata" JSON,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -153,9 +154,22 @@ BEGIN
     END IF;
 END $$;
 
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE constraint_name = 'FinancialEvent_receiptId_fkey'
+          AND table_name = 'FinancialEvent'
+    ) THEN
+        ALTER TABLE "FinancialEvent" ADD CONSTRAINT "FinancialEvent_receiptId_fkey"
+            FOREIGN KEY ("receiptId") REFERENCES "Receipt"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+    END IF;
+END $$;
+
 CREATE INDEX IF NOT EXISTS "FinancialEvent_bookingId_idx" ON "FinancialEvent"("bookingId");
 CREATE INDEX IF NOT EXISTS "FinancialEvent_paymentId_idx" ON "FinancialEvent"("paymentId");
 CREATE INDEX IF NOT EXISTS "FinancialEvent_refundId_idx" ON "FinancialEvent"("refundId");
+CREATE INDEX IF NOT EXISTS "FinancialEvent_receiptId_idx" ON "FinancialEvent"("receiptId");
 CREATE INDEX IF NOT EXISTS "FinancialEvent_type_idx" ON "FinancialEvent"("type");
 CREATE INDEX IF NOT EXISTS "FinancialEvent_createdAt_idx" ON "FinancialEvent"("createdAt");
 

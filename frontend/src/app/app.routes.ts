@@ -27,6 +27,7 @@ export const routes: Routes = [
       { path: 'family', loadComponent: () => import('./features/family/family-list').then((m) => m.FamilyListComponent) },
       { path: 'membership', loadComponent: () => import('./features/membership/membership').then((m) => m.MembershipComponent) },
       { path: 'finance', loadComponent: () => import('./features/finance/finance-dashboard').then((m) => m.FinanceDashboardComponent) },
+      { path: 'fit', loadComponent: () => import('./features/fit/fit-dashboard').then((m) => m.FitDashboardComponent) },
       { path: 'operating-hours', loadComponent: () => import('./features/operating-hours/operating-hours').then((m) => m.OperatingHoursComponent) },
       { path: 'resource-groups', loadComponent: () => import('./features/resource-groups/resource-groups').then((m) => m.ResourceGroupsComponent) },
       { path: 'admin', loadComponent: () => import('./features/admin/admin').then((m) => m.AdminComponent) },

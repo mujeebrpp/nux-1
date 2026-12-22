@@ -638,3 +638,158 @@ export interface PaymentQueryDto {
   page?: number;
   limit?: number;
 }
+
+export interface Trainer {
+  id: string;
+  code: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  specializations?: any;
+  certifications?: string | null;
+  locationId: string;
+  userId?: string | null;
+  hireDate?: string | null;
+  hourlyRate?: string | null;
+  currency: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTrainerDto {
+  code: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  specializations?: string[];
+  certifications?: string;
+  locationId: string;
+  hireDate?: string;
+  hourlyRate?: string;
+  isActive?: boolean;
+}
+
+export interface FitnessProgram {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  trainerId: string;
+  locationId: string;
+  category: string;
+  level: string;
+  durationMin: number;
+  maxParticipants: number;
+  pricePerSession: string;
+  currency: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateFitnessProgramDto {
+  code: string;
+  name: string;
+  description?: string;
+  trainerId: string;
+  locationId: string;
+  category: string;
+  level: string;
+  durationMin: number;
+  maxParticipants?: number;
+  pricePerSession: string;
+  currency?: string;
+  isActive?: boolean;
+}
+
+export interface WorkoutSession {
+  id: string;
+  code: string;
+  programId: string;
+  trainerId: string;
+  locationId: string;
+  slotId?: string | null;
+  bookingId?: string | null;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  bookedCount: number;
+  status: string;
+  priceOverride?: string | null;
+  currency: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateWorkoutSessionDto {
+  programId: string;
+  trainerId: string;
+  locationId: string;
+  slotId?: string;
+  startTime: string;
+  endTime: string;
+  capacity?: number;
+  priceOverride?: string;
+}
+
+export interface WorkoutSessionAttendee {
+  id: string;
+  sessionId: string;
+  userId: string;
+  attended: boolean;
+  checkInTime?: string | null;
+  createdAt: string;
+}
+
+export interface MarkAttendanceDto {
+  userId: string;
+  attended?: boolean;
+}
+
+export interface Exercise {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  category: string;
+  equipment?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateExerciseDto {
+  code: string;
+  name: string;
+  description?: string;
+  category: string;
+  equipment?: string;
+}
+
+export interface ExerciseInstruction {
+  id: string;
+  exerciseId: string;
+  stepNumber: number;
+  instruction: string;
+  imageUrl?: string | null;
+  videoUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateExerciseInstructionDto {
+  exerciseId: string;
+  stepNumber: number;
+  instruction: string;
+  imageUrl?: string;
+  videoUrl?: string;
+}
+
+export interface FitQueryDto {
+  locationId?: string;
+  trainerId?: string;
+  programId?: string;
+  category?: string;
+  page?: number;
+  limit?: number;
+}

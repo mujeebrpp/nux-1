@@ -124,6 +124,9 @@ model Location {
   slots             Slot[]
   locationAssignments UserLocationAssignment[]
   paymentReconciliations PaymentReconciliation[]
+  trainers          Trainer[]
+  programs          FitnessProgram[]
+  workoutSessions   WorkoutSession[]
 }
 
 model Facility {
@@ -385,6 +388,7 @@ model Slot {
   holds       ReservationHold[]
   allocations CapacityAllocation[]
   slotGenerationLogs SlotGenerationLog[]
+  workoutSessions   WorkoutSession[]
   @@unique([locationId, slotDate, startTime, endTime])
 }
 
@@ -499,6 +503,7 @@ model Booking {
   confirmedHold     ReservationHold?
   fromReschedules   BookingReschedule[] @relation("FromBooking")
   toReschedules     BookingReschedule[] @relation("ToBooking")
+  workoutSessions   WorkoutSession[]
 }
 
 model BookingSlot {
@@ -658,6 +663,8 @@ model FinancialEvent {
   payment     Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   refundId    String?
   refund      Refund?  @relation(fields: [refundId], references: [id], onDelete: SetNull)
+  receiptId   String?
+  receipt     Receipt? @relation(fields: [receiptId], references: [id], onDelete: SetNull)
   actorId     String?
   actor       User? @relation(fields: [actorId], references: [id])
   metadata    Json?
@@ -772,6 +779,8 @@ model User {
   memberships Membership[]
   membershipUsages MembershipUsage[]
   financialEvents FinancialEvent[]
+  trainer       Trainer?
+  workoutAttendees WorkoutSessionAttendee[]
 }
 
 model RefreshToken {
@@ -817,3 +826,127 @@ model UserLocationAssignment {
   assignedBy  String?
   @@unique([userId, locationId])
 }
+
+// ============ FIT MANAGEMENT ============
+
+model Trainer {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  name            String
+  email           String?  @unique
+  phone           String?
+  specializations Json?
+  certifications  String?
+  isActive        Boolean  @default(true)
+  locationId      String
+  location        Location @relation(fields: [locationId], references: [id])
+  userId          String?   @unique
+  user            User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  hireDate        DateTime?
+  hourlyRate      Decimal?
+  currency        String   @default("INR")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  programs        FitnessProgram[]
+  sessions        WorkoutSession[]
+  @@index([locationId])
+  @@index([userId])
+}
+
+model FitnessProgram {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  trainerId   String
+  trainer     Trainer  @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  category    String   // strength, cardio, yoga, pilates, zumba, etc.
+  level       String   // beginner, intermediate, advanced
+  durationMin Int
+  maxParticipants Int  @default(10)
+  pricePerSession Decimal
+  currency    String   @default("INR")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  sessions    WorkoutSession[]
+  exercises   Exercise[]
+  @@index([trainerId])
+  @@index([locationId])
+  @@index([category])
+}
+
+model Exercise {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  category    String   // strength, cardio, flexibility, balance
+  equipment   String?
+  instructions ExerciseInstruction[]
+  programs    FitnessProgram[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([category])
+}
+
+model ExerciseInstruction {
+  id          String   @id @default(uuid())
+  exerciseId  String
+  exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  stepNumber  Int
+  instruction String
+  imageUrl    String?
+  videoUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([exerciseId])
+}
+
+model WorkoutSession {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  programId       String
+  program         FitnessProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  trainerId       String
+  trainer         Trainer @relation(fields: [trainerId], references: [id])
+  locationId      String
+  location        Location @relation(fields: [locationId], references: [id])
+  slotId          String?
+  slot            Slot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  bookingId       String?
+  booking         Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  startTime       DateTime
+  endTime         DateTime
+  capacity        Int      @default(10)
+  bookedCount     Int      @default(0)
+  status          String   // SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED
+  priceOverride   Decimal?
+  currency        String   @default("INR")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  attendees       WorkoutSessionAttendee[]
+  @@index([programId])
+  @@index([trainerId])
+  @@index([locationId])
+  @@index([slotId])
+  @@index([startTime, endTime])
+}
+
+model WorkoutSessionAttendee {
+  id             String   @id @default(uuid())
+  sessionId      String
+  session        WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User @relation(fields: [userId], references: [id])
+  attended       Boolean  @default(false)
+  checkInTime    DateTime?
+  createdAt      DateTime @default(now())
+  @@unique([sessionId, userId])
+  @@index([userId])
+}
+
+// Add fit relations to User
+// (User model already defined above; relations added virtually below)

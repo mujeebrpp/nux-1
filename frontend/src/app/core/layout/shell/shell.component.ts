@@ -103,6 +103,7 @@ export class ShellComponent implements OnInit {
     { path: '/admin', label: 'Administration', permissions: ['SYSTEM_CONFIGURE'] },
     { path: '/security', label: 'Security', permissions: ['AUDIT_READ'] },
     { path: '/finance', label: 'Finance', permissions: ['PAYMENT_READ'] },
+    { path: '/fit', label: 'Fit', permissions: ['FIT_READ'] },
   ];
 
   ngOnInit() {
