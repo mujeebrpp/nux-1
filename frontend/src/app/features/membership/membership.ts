@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { MembershipPlan, Membership, AssignMembershipDto } from '../../models/api.models';
 
 @Component({
@@ -66,6 +67,7 @@ import { MembershipPlan, Membership, AssignMembershipDto } from '../../models/ap
 })
 export class MembershipComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
   plans: MembershipPlan[] = [];
   myMembership: Membership | null = null;
   loading = true;
@@ -94,8 +96,9 @@ export class MembershipComponent implements OnInit {
   }
 
   assignPlan(planId: string) {
+    const user = this.auth.getCurrentUser();
     const dto: AssignMembershipDto = {
-      userId: 'current-user', // Will be resolved from auth context in a later phase
+      userId: user?.id ?? '',
       planId,
       startDate: new Date().toISOString().split('T')[0],
       endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],

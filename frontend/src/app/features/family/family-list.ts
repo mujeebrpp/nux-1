@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
-import { Family } from '../../models/api.models';
+import { Family, CreateFamilyDto, AddFamilyMemberDto } from '../../models/api.models';
 
 @Component({
   selector: 'app-family-list',
@@ -115,20 +115,46 @@ export class FamilyListComponent implements OnInit {
 
   loadFamily() {
     this.loading = true;
-    // In a real implementation, this would call an API to get the current user's family.
-    // For now, we use the families list endpoint and filter.
-    this.loading = false;
+    this.api.listFamilies().subscribe({
+      next: (p) => {
+        this.family = p.data.length > 0 ? p.data[0] : null;
+        this.loading = false;
+      },
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'Failed to load family';
+        this.loading = false;
+      },
+    });
   }
 
   createFamily() {
     this.createError = '';
-    // Placeholder: family creation via API to be wired in a later phase.
-    alert('Family creation will be wired to the API in the next phase.');
+    this.api.createFamily(this.familyDto).subscribe({
+      next: (f) => {
+        this.family = f;
+        this.familyDto = { code: '' };
+        this.loadFamily();
+      },
+      error: (e: any) => (this.createError = e?.message ?? 'Failed to create family'),
+    });
   }
 
   addMember() {
     this.addError = '';
-    // Placeholder: add member via API to be wired in a later phase.
-    alert('Add member will be wired to the API in the next phase.');
+    if (!this.family?.id) {
+      this.addError = 'No family selected';
+      return;
+    }
+    const dto: AddFamilyMemberDto = {
+      userId: this.memberDto.email,
+      relationship: this.memberDto.relationship,
+    };
+    this.api.addFamilyMember(this.family.id, dto).subscribe({
+      next: () => {
+        this.memberDto = { email: '', relationship: '' };
+        this.loadFamily();
+      },
+      error: (e: any) => (this.addError = e?.message ?? 'Failed to add member'),
+    });
   }
 }

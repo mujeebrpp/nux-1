@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../core/auth/auth.service';
 import {
   Notification,
   CreateNotificationDto,
@@ -238,6 +239,7 @@ import {
 })
 export class NotificationsDashboardComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
   notifications: Notification[] = [];
   preferences: NotificationPreference[] = [];
   deliveries: NotificationDelivery[] = [];
@@ -251,6 +253,10 @@ export class NotificationsDashboardComponent implements OnInit {
   prefDto: CreateNotificationPreferenceDto = { userId: '', email: true, sms: true, whatsapp: true, inApp: true };
 
   ngOnInit() {
+    const user = this.auth.getCurrentUser();
+    if (user) {
+      this.prefDto.userId = user.id;
+    }
     this.api.listNotifications().subscribe({
       next: (p) => { this.notifications = p.data; },
       error: () => {},
