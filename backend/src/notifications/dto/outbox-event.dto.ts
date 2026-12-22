@@ -1,9 +1,12 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsString,
   IsNotEmpty,
   IsOptional,
   IsUUID,
+  IsNumber,
+  Min,
 } from 'class-validator';
 
 export class CreateOutboxEventDto {
@@ -77,5 +80,3 @@ export class OutboxEventQueryDto {
   @Min(1)
   limit?: number;
 }
-
-import { IsNumber, Min } from 'class-validator';

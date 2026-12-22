@@ -5,6 +5,9 @@ import {
   IsOptional,
   IsBoolean,
   IsUUID,
+  IsNumber,
+  Min,
+  IsInt,
 } from 'class-validator';
 
 export class CreateSystemSettingDto {
@@ -96,5 +99,3 @@ export interface Paged<T> {
   data: T[];
   meta: { page: number; limit: number; total: number };
 }
-
-import { IsInt, Min } from 'class-validator';
