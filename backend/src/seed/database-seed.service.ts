@@ -1,0 +1,158 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { RolesService } from '../roles/roles.service';
+import { PermissionsService } from '../permissions/permissions.service';
+
+const REQUIRED_ROLES = [
+  'SUPERADMIN',
+  'ADMIN',
+  'LOCATION_ADMIN',
+  'TRAINER',
+  'CARETAKER',
+  'STAFF',
+  'CUSTOMER',
+  'FAMILY_LEADER',
+];
+
+const REQUIRED_PERMISSIONS = [
+  { code: 'USER_READ', name: 'Read users', description: 'View user records' },
+  { code: 'USER_CREATE', name: 'Create users', description: 'Create new user records' },
+  { code: 'USER_UPDATE', name: 'Update users', description: 'Modify user records' },
+  { code: 'USER_DEACTIVATE', name: 'Deactivate users', description: 'Deactivate user accounts' },
+  { code: 'ROLE_READ', name: 'Read roles', description: 'View role definitions' },
+  { code: 'ROLE_CREATE', name: 'Create roles', description: 'Create new roles' },
+  { code: 'ROLE_UPDATE', name: 'Update roles', description: 'Modify role definitions' },
+  { code: 'ROLE_ASSIGN', name: 'Assign role permissions', description: 'Assign permissions to roles' },
+  { code: 'LOCATION_READ', name: 'Read locations', description: 'View locations' },
+  { code: 'LOCATION_CREATE', name: 'Create locations', description: 'Create locations' },
+  { code: 'LOCATION_UPDATE', name: 'Update locations', description: 'Modify locations' },
+  { code: 'FACILITY_READ', name: 'Read facilities', description: 'View facilities' },
+  { code: 'FACILITY_CREATE', name: 'Create facilities', description: 'Create facilities' },
+  { code: 'FACILITY_UPDATE', name: 'Update facilities', description: 'Modify facilities' },
+  { code: 'RESOURCE_READ', name: 'Read resources', description: 'View resources' },
+  { code: 'RESOURCE_CREATE', name: 'Create resources', description: 'Create resources' },
+  { code: 'RESOURCE_UPDATE', name: 'Update resources', description: 'Modify resources' },
+  { code: 'BOOKING_READ', name: 'Read bookings', description: 'View bookings' },
+  { code: 'BOOKING_CREATE', name: 'Create bookings', description: 'Create bookings' },
+  { code: 'BOOKING_CONFIRM', name: 'Confirm bookings', description: 'Confirm bookings' },
+  { code: 'BOOKING_APPROVE', name: 'Approve bookings', description: 'Approve bookings' },
+  { code: 'BOOKING_CANCEL', name: 'Cancel bookings', description: 'Cancel bookings' },
+  { code: 'BOOKING_RESCHEDULE', name: 'Reschedule bookings', description: 'Reschedule bookings' },
+  { code: 'HOLD_CREATE', name: 'Create holds', description: 'Create reservation holds' },
+  { code: 'HOLD_CONFIRM', name: 'Confirm holds', description: 'Confirm reservation holds' },
+  { code: 'HOLD_RELEASE', name: 'Release holds', description: 'Release reservation holds' },
+  { code: 'HOLD_MANAGE', name: 'Manage holds', description: 'Manage all holds' },
+  { code: 'PAYMENT_READ', name: 'Read payments', description: 'View payments' },
+  { code: 'PAYMENT_CREATE', name: 'Create payments', description: 'Record payments' },
+  { code: 'PAYMENT_VERIFY', name: 'Verify payments', description: 'Verify payments (staff)' },
+  { code: 'PAYMENT_REFUND', name: 'Refund payments', description: 'Process refunds' },
+  { code: 'RECEIPT_READ', name: 'Read receipts', description: 'View receipts' },
+  { code: 'RECEIPT_GENERATE', name: 'Generate receipts', description: 'Generate receipts' },
+  { code: 'CHECK_IN', name: 'Check in', description: 'Check in participants' },
+  { code: 'ATTENDANCE_READ', name: 'Read attendance', description: 'View attendance' },
+  { code: 'ATTENDANCE_UPDATE', name: 'Update attendance', description: 'Modify attendance' },
+  { code: 'SCHEDULE_READ', name: 'Read schedules', description: 'View schedules' },
+  { code: 'SCHEDULE_CREATE', name: 'Create schedules', description: 'Create schedules' },
+  { code: 'SCHEDULE_UPDATE', name: 'Update schedules', description: 'Modify schedules' },
+  { code: 'SCHEDULE_GENERATE', name: 'Generate slot schedules', description: 'Generate slot schedules' },
+  { code: 'MAINTENANCE_READ', name: 'Read maintenance', description: 'View maintenance records' },
+  { code: 'MAINTENANCE_CREATE', name: 'Create maintenance', description: 'Create maintenance records' },
+  { code: 'MAINTENANCE_UPDATE', name: 'Update maintenance', description: 'Modify maintenance records' },
+  { code: 'NOTIFICATION_READ', name: 'Read notifications', description: 'View notifications' },
+  { code: 'NOTIFICATION_MANAGE', name: 'Manage notifications', description: 'Manage notifications' },
+  { code: 'REPORT_READ', name: 'Read reports', description: 'View reports' },
+  { code: 'REPORT_EXPORT', name: 'Export reports', description: 'Export reports' },
+  { code: 'AUDIT_READ', name: 'Read audit logs', description: 'View audit logs' },
+  { code: 'SYSTEM_CONFIGURE', name: 'Configure system', description: 'Configure system settings' },
+];
+
+const ROLE_PERMISSIONS: Record<string, string[]> = {
+  SUPERADMIN: REQUIRED_PERMISSIONS.map((p) => p.code),
+  ADMIN: REQUIRED_PERMISSIONS.map((p) => p.code),
+  LOCATION_ADMIN: [
+    'LOCATION_READ', 'LOCATION_UPDATE',
+    'FACILITY_READ', 'FACILITY_UPDATE',
+    'RESOURCE_READ', 'RESOURCE_UPDATE',
+    'BOOKING_READ', 'BOOKING_CREATE', 'BOOKING_CONFIRM', 'BOOKING_CANCEL', 'BOOKING_RESCHEDULE',
+    'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE', 'HOLD_MANAGE',
+    'PAYMENT_READ', 'PAYMENT_VERIFY', 'PAYMENT_REFUND',
+    'CHECK_IN', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
+    'SCHEDULE_READ', 'SCHEDULE_CREATE', 'SCHEDULE_UPDATE', 'SCHEDULE_GENERATE',
+    'MAINTENANCE_READ', 'MAINTENANCE_CREATE', 'MAINTENANCE_UPDATE',
+    'NOTIFICATION_READ',
+    'REPORT_READ',
+    'AUDIT_READ',
+  ],
+  TRAINER: [
+    'BOOKING_READ', 'BOOKING_CREATE',
+    'CHECK_IN', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
+    'RESOURCE_READ',
+    'REPORT_READ',
+  ],
+  CARETAKER: [
+    'BOOKING_READ',
+    'CHECK_IN', 'ATTENDANCE_READ',
+    'RESOURCE_READ',
+  ],
+  STAFF: [
+    'BOOKING_READ', 'BOOKING_CREATE',
+    'CHECK_IN', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
+    'PAYMENT_READ', 'PAYMENT_CREATE',
+    'RESOURCE_READ',
+    'REPORT_READ',
+  ],
+  CUSTOMER: [
+    'BOOKING_READ', 'BOOKING_CREATE',
+    'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE',
+    'PAYMENT_CREATE',
+    'RECEIPT_READ',
+  ],
+  FAMILY_LEADER: [
+    'BOOKING_READ', 'BOOKING_CREATE',
+    'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE',
+    'PAYMENT_CREATE',
+    'RECEIPT_READ',
+  ],
+};
+
+@Injectable()
+export class DatabaseSeedService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rolesService: RolesService,
+    private readonly permissionsService: PermissionsService,
+  ) {}
+
+  async seed(): Promise<{ roles: string[]; permissions: number }> {
+    for (const perm of REQUIRED_PERMISSIONS) {
+      const existing = await this.permissionsService.findByCode(perm.code);
+      if (!existing) {
+        await this.permissionsService.create(perm);
+      }
+    }
+
+    const created: string[] = [];
+    for (const roleName of REQUIRED_ROLES) {
+      let existing: any = null;
+      try {
+        existing = await this.rolesService.findOne(roleName);
+      } catch {
+        existing = null;
+      }
+      if (!existing) {
+        const perms = ROLE_PERMISSIONS[roleName] ?? [];
+        const permissionRecords = await this.prisma.permission.findMany({
+          where: { code: { in: perms } },
+          select: { id: true },
+        });
+        await this.rolesService.create({
+          name: roleName,
+          permissionIds: permissionRecords.map((p) => p.id),
+        });
+        created.push(roleName);
+      }
+    }
+
+    return { roles: created, permissions: REQUIRED_PERMISSIONS.length };
+  }
+}

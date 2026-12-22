@@ -64,7 +64,6 @@ export class CheckInService {
 
   async scan(dto: ScanQrDto, actor: AuthUser | null) {
     const actorId = actor?.sub ?? 'system';
-    const isStaff = isGlobalRole(actor?.role ?? '');
 
     const tokenHash = this.hashToken(dto.token);
     return await this.prisma.$transaction(async (tx) => {
@@ -91,17 +90,16 @@ export class CheckInService {
         throw new BadRequestException('QR code has expired');
       }
 
-      // Caretaker location assignment check: staff may only check in at the
-      // booking's location (no cross-location check-in).
-      if (isStaff && !isGlobalRole(actor?.role ?? '') && actor) {
-        // TRAINER/CARETAKER scoped to their location — validate via an
-        // existing booking/family relationship at this location.
-        const hasAccess = await tx.booking.findFirst({
-          where: { id: booking.id, locationId: booking.locationId },
+      // Location-scoped access: non-global staff may only check in at locations
+      // to which they are assigned via UserLocationAssignment.
+      const isGlobal = actor?.role === 'SUPERADMIN' || actor?.role === 'ADMIN';
+      if (actor && !isGlobal) {
+        const assignment = await tx.userLocationAssignment.findFirst({
+          where: { userId: actor.sub, locationId: booking.locationId },
           select: { id: true },
         });
-        if (!hasAccess) {
-          throw new ForbiddenException('Caretaker not assigned to this location');
+        if (!assignment) {
+          throw new ForbiddenException('Staff member is not assigned to this location');
         }
       }
 

@@ -1,6 +1,9 @@
 -- Migration: 20261222000002_rate_limit
 -- Adds RateLimit table for database-backed, shared rate limiting across API instances.
 
+-- Enable pgcrypto extension for gen_random_uuid().
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 CREATE TABLE "RateLimit" (
   id        TEXT    NOT NULL DEFAULT gen_random_uuid(),
   identifier TEXT   NOT NULL,

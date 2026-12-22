@@ -9,6 +9,9 @@ import { AuditModule } from './audit/audit.module';
 import { validateEnvironment } from './config/env.validation';
 import { PermissionsGuard } from './common/guards/permissions.guard';
 import { LocationScopeGuard } from './common/guards/location-scope.guard';
+import { RolesModule } from './roles/roles.module';
+import { PermissionsModule } from './permissions/permissions.module';
+import { SeedModule } from './seed/seed.module';
 import { LocationsModule } from './locations/locations.module';
 import { FacilitiesModule } from './facilities/facilities.module';
 import { ResourcesModule } from './resources/resources.module';
@@ -36,6 +39,9 @@ import { NotificationsModule } from './notifications/notifications.module';
     AuthModule,
     UsersModule,
     AuditModule,
+    RolesModule,
+    PermissionsModule,
+    SeedModule,
     LocationsModule,
     FacilitiesModule,
     ResourcesModule,

@@ -2,27 +2,31 @@ import { Routes } from '@angular/router';
 import { HomeComponent } from './home/home';
 import { LoginComponent } from './features/auth/login/login';
 import { RegisterComponent } from './features/auth/register/register';
-import { DashboardComponent } from './features/dashboard/dashboard';
-import { LocationListComponent } from './features/locations/location-list';
-import { LocationDetailComponent } from './features/locations/location-detail';
-import { AvailabilityComponent } from './features/booking/availability';
-import { BookingNewComponent } from './features/booking/booking-new';
-import { MyBookingsComponent } from './features/bookings/my-bookings';
-import { BookingDetailComponent } from './features/bookings/booking-detail';
-import { ProfileComponent } from './features/profile/profile';
 import { canMatchAuth } from './core/guards/auth.guard';
+import { ShellComponent } from './core/layout/shell/shell.component';
+import { UnauthorizedComponent } from './features/common/unauthorized';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'dashboard', component: DashboardComponent, canMatch: [canMatchAuth] },
-  { path: 'locations', component: LocationListComponent, canMatch: [canMatchAuth] },
-  { path: 'locations/:id', component: LocationDetailComponent, canMatch: [canMatchAuth] },
-  { path: 'availability', component: AvailabilityComponent, canMatch: [canMatchAuth] },
-  { path: 'bookings/new', component: BookingNewComponent, canMatch: [canMatchAuth] },
-  { path: 'my-bookings', component: MyBookingsComponent, canMatch: [canMatchAuth] },
-  { path: 'bookings/:id', component: BookingDetailComponent, canMatch: [canMatchAuth] },
-  { path: 'profile', component: ProfileComponent, canMatch: [canMatchAuth] },
+  { path: 'unauthorized', component: UnauthorizedComponent },
+  {
+    path: '',
+    component: ShellComponent,
+    canMatch: [canMatchAuth],
+    children: [
+      { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.DashboardComponent) },
+      { path: 'locations', loadComponent: () => import('./features/locations/location-list').then((m) => m.LocationListComponent) },
+      { path: 'locations/:id', loadComponent: () => import('./features/locations/location-detail').then((m) => m.LocationDetailComponent) },
+      { path: 'availability', loadComponent: () => import('./features/booking/availability').then((m) => m.AvailabilityComponent) },
+      { path: 'bookings/new', loadComponent: () => import('./features/booking/booking-new').then((m) => m.BookingNewComponent) },
+      { path: 'my-bookings', loadComponent: () => import('./features/bookings/my-bookings').then((m) => m.MyBookingsComponent) },
+      { path: 'bookings/:id', loadComponent: () => import('./features/bookings/booking-detail').then((m) => m.BookingDetailComponent) },
+      { path: 'profile', loadComponent: () => import('./features/profile/profile').then((m) => m.ProfileComponent) },
+      { path: 'admin', loadComponent: () => import('./features/admin/admin').then((m) => m.AdminComponent) },
+      { path: 'security', loadComponent: () => import('./features/security/security').then((m) => m.SecurityComponent) },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -9,6 +9,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { validateEnvironment } from './config/env.validation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { ApiVersionMiddleware } from './common/middleware/api-version.middleware';
 import helmet from 'helmet';
 
 const PORT = parseInt(process.env.PORT ?? '3060', 10);
@@ -20,9 +21,13 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const logger = new Logger('Bootstrap');
 
-  app.setGlobalPrefix('api', {
+  // Canonical API prefix is /api/v1. Legacy /api/... is rewritten to /api/v1/...
+  // by ApiVersionMiddleware for backward compatibility with existing clients.
+  app.setGlobalPrefix('api/v1', {
     exclude: [{ path: '/', method: RequestMethod.GET }],
   });
+
+  app.use(ApiVersionMiddleware);
 
   const allowedOrigin = process.env.FRONTEND_URL || 'https://app.nux.localdev';
   app.enableCors({

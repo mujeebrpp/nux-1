@@ -19,6 +19,7 @@ export interface User {
   email: string;
   passwordHash?: string | null;
   role: string;
+  permissions?: string[];
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -452,4 +453,28 @@ export interface CreateMaintenanceDto {
   endDate: string;
   reason?: string;
   status?: string;
+}
+
+export interface Role {
+  id: string;
+  name: string;
+  description?: string | null;
+  permissions: { role: string; permissionCode: string }[];
+}
+
+export interface Permission {
+  id: string;
+  code: string;
+  name?: string | null;
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface UserLocationAssignment {
+  id: string;
+  userId: string;
+  locationId: string;
+  isPrimary: boolean;
+  assignedAt: string;
+  assignedBy?: string | null;
 }

@@ -14,10 +14,10 @@ export class AppController {
       success: true,
       service: 'nestjs-backend',
       status: 'healthy',
-      api: 'https://api.nux.localdev/api',
+      api: 'https://api.nux.localdev/api/v1',
       docs: 'https://api.nux.localdev/docs',
-      health: 'https://api.nux.localdev/api/health',
-      databaseHealth: 'https://api.nux.localdev/api/health/database',
+      health: 'https://api.nux.localdev/api/v1/health',
+      databaseHealth: 'https://api.nux.localdev/api/v1/health/database',
     };
   }
 }
