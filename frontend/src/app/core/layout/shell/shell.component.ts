@@ -105,6 +105,7 @@ export class ShellComponent implements OnInit {
     { path: '/finance', label: 'Finance', permissions: ['PAYMENT_READ'] },
     { path: '/fit', label: 'Fit', permissions: ['FIT_READ'] },
     { path: '/cafe', label: 'Cafe', permissions: ['CAFE_MENU_READ'] },
+    { path: '/farm', label: 'Farm', permissions: ['FARM_ZONE_READ'] },
   ];
 
   ngOnInit() {

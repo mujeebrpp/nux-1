@@ -29,6 +29,7 @@ export const routes: Routes = [
       { path: 'finance', loadComponent: () => import('./features/finance/finance-dashboard').then((m) => m.FinanceDashboardComponent) },
       { path: 'fit', loadComponent: () => import('./features/fit/fit-dashboard').then((m) => m.FitDashboardComponent) },
       { path: 'cafe', loadComponent: () => import('./features/cafe/cafe-dashboard').then((m) => m.CafeDashboardComponent) },
+      { path: 'farm', loadComponent: () => import('./features/farm/farm-dashboard').then((m) => m.FarmDashboardComponent) },
       { path: 'operating-hours', loadComponent: () => import('./features/operating-hours/operating-hours').then((m) => m.OperatingHoursComponent) },
       { path: 'resource-groups', loadComponent: () => import('./features/resource-groups/resource-groups').then((m) => m.ResourceGroupsComponent) },
       { path: 'admin', loadComponent: () => import('./features/admin/admin').then((m) => m.AdminComponent) },

@@ -87,6 +87,20 @@ import {
   CafeOrderItem,
   AddOrderItemDto,
   CafeQueryDto,
+  FarmZone,
+  CreateFarmZoneDto,
+  FarmExperience,
+  CreateFarmExperienceDto,
+  TrainingProgram,
+  CreateTrainingProgramDto,
+  FarmVisit,
+  CreateFarmVisitDto,
+  UpdateFarmVisitDto,
+  FarmTrainingSession,
+  CreateFarmTrainingSessionDto,
+  FarmTrainingAttendee,
+  MarkFarmTrainingAttendanceDto,
+  FarmQueryDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -1108,6 +1122,183 @@ export class ApiService {
   removeOrderItem(orderId: string, itemId: string): Observable<void> {
     return this.http
       .delete<void>(`${this.apiUrl}/cafe/orders/${orderId}/items/${itemId}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Farm ----
+  listZones(params?: {
+    locationId?: string;
+    category?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<FarmZone>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.category) httpParams = httpParams.set('category', params.category);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<FarmZone>>(`${this.apiUrl}/farm/zones`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createZone(dto: CreateFarmZoneDto): Observable<FarmZone> {
+    return this.http
+      .post<FarmZone>(`${this.apiUrl}/farm/zones`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getZone(id: string): Observable<FarmZone> {
+    return this.http
+      .get<FarmZone>(`${this.apiUrl}/farm/zones/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateZone(id: string, dto: Partial<CreateFarmZoneDto>): Observable<FarmZone> {
+    return this.http
+      .put<FarmZone>(`${this.apiUrl}/farm/zones/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listExperiences(params?: {
+    locationId?: string;
+    zoneId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<FarmExperience>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.zoneId) httpParams = httpParams.set('zoneId', params.zoneId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<FarmExperience>>(`${this.apiUrl}/farm/experiences`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createExperience(dto: CreateFarmExperienceDto): Observable<FarmExperience> {
+    return this.http
+      .post<FarmExperience>(`${this.apiUrl}/farm/experiences`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getExperience(id: string): Observable<FarmExperience> {
+    return this.http
+      .get<FarmExperience>(`${this.apiUrl}/farm/experiences/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listTrainingPrograms(params?: {
+    locationId?: string;
+    category?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<TrainingProgram>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.category) httpParams = httpParams.set('category', params.category);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<TrainingProgram>>(`${this.apiUrl}/farm/programs`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createTrainingProgram(dto: CreateTrainingProgramDto): Observable<TrainingProgram> {
+    return this.http
+      .post<TrainingProgram>(`${this.apiUrl}/farm/programs`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getTrainingProgram(id: string): Observable<TrainingProgram> {
+    return this.http
+      .get<TrainingProgram>(`${this.apiUrl}/farm/programs/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listVisits(params?: {
+    locationId?: string;
+    zoneId?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<FarmVisit>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.zoneId) httpParams = httpParams.set('zoneId', params.zoneId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<FarmVisit>>(`${this.apiUrl}/farm/visits`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createVisit(dto: CreateFarmVisitDto): Observable<FarmVisit> {
+    return this.http
+      .post<FarmVisit>(`${this.apiUrl}/farm/visits`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getVisit(id: string): Observable<FarmVisit> {
+    return this.http
+      .get<FarmVisit>(`${this.apiUrl}/farm/visits/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateVisit(id: string, dto: UpdateFarmVisitDto): Observable<FarmVisit> {
+    return this.http
+      .put<FarmVisit>(`${this.apiUrl}/farm/visits/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listTrainingSessions(params?: {
+    locationId?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<FarmTrainingSession>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<FarmTrainingSession>>(`${this.apiUrl}/farm/training-sessions`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createTrainingSession(dto: CreateFarmTrainingSessionDto): Observable<FarmTrainingSession> {
+    return this.http
+      .post<FarmTrainingSession>(`${this.apiUrl}/farm/training-sessions`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getTrainingSession(id: string): Observable<FarmTrainingSession> {
+    return this.http
+      .get<FarmTrainingSession>(`${this.apiUrl}/farm/training-sessions/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  markTrainingAttendance(
+    sessionId: string,
+    dto: MarkFarmTrainingAttendanceDto,
+  ): Observable<FarmTrainingAttendee> {
+    return this.http
+      .post<FarmTrainingAttendee>(
+        `${this.apiUrl}/farm/training-sessions/${sessionId}/attendance`,
+        dto,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  listTrainingAttendees(sessionId: string): Observable<FarmTrainingAttendee[]> {
+    return this.http
+      .get<FarmTrainingAttendee[]>(
+        `${this.apiUrl}/farm/training-sessions/${sessionId}/attendees`,
+      )
       .pipe(catchError(this.handleError));
   }
 }

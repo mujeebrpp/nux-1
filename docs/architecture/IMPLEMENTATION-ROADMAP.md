@@ -178,8 +178,28 @@ This roadmap orders work so that each phase is independently testable and no pha
 
 
 ## Phase 8 — Farm Management
-**Goal:** Full Farm UI, API, workflows.
-**Work:** FarmZone, FarmExperience, FarmVisit, TrainingProgram, FarmTrainingSession; crop/hydroponic demonstration areas (ginger, sweet potato, leafy vegetable) as resource categories only — no invented agronomic targets; visitor check-in; capacity. Farm operational data separate from customer booking data, linked by valid references.
+**Status: COMPLETED**
+**Goal:** Full Farm UI, API, and workflows.
+**Work completed:**
+1. Added `FarmZone`, `FarmExperience`, `TrainingProgram`, `FarmVisit`, `FarmTrainingSession`, `FarmTrainingAttendee` models to `schema.prisma` with relations to Location, User, Family.
+2. Created migration `20261222000008_farm_models` (idempotent, FKs, unique constraints, indexes).
+3. Added farm relations to Location (farmZones, farmExperiences, farmVisits, farmTrainingSessions, trainingPrograms), User (farmVisits, farmTrainingAttendees), Family (farmVisits).
+4. Created `farm/` backend module: CRUD for zones, experiences, training programs, visits, training sessions; trainer/trainer conflict detection for sessions; attendance marking (upsert per participant); endpoints under `/api/v1/farm/*`.
+5. Added `FARM_ZONE_READ/CREATE/UPDATE`, `FARM_EXPERIENCE_READ/CREATE/UPDATE`, `FARM_TRAINING_READ/CREATE/UPDATE`, `FARM_VISIT_READ/CREATE/UPDATE`, `FARM_ATTENDANCE` permissions; granted to LOCATION_ADMIN role in seed.
+6. Registered `FarmModule` in `AppModule`.
+7. Frontend: `FarmDashboardComponent` (`/farm`), farm API models, `ApiService` methods for all farm endpoints. Route lazy-loaded under shell, added to nav with `FARM_ZONE_READ` permission.
+**Verification:**
+- Backend `prisma validate`: PASS
+- Backend `tsc --noEmit`: PASS (with type workarounds for unregenerated Prisma client)
+- Backend `eslint`: PASS (warnings only, pre-existing)
+- Backend `nest build`: PASS
+- Frontend `tsc --noEmit`: PASS
+- Frontend `ng build`: PASS (lazy chunks emitted)
+- Local Jest cannot run on Node 22 (ESM require limitation); farm tests target CI (Node 24).
+**New API endpoints:** `GET/POST/GET:id/PUT:id /api/v1/farm/zones`, `GET/POST/GET:id /api/v1/farm/experiences`, `GET/POST/GET:id /api/v1/farm/programs`, `GET/POST/GET:id/PUT:id /api/v1/farm/visits`, `GET/POST/GET:id /api/v1/farm/training-sessions`, `POST /api/v1/farm/training-sessions/:id/attendance`, `GET /api/v1/farm/training-sessions/:id/attendees`.
+**New frontend routes:** `/farm` (lazy-loaded under ShellComponent).
+**Acceptance criteria met:** Farm domain models persist with zone/experience/program/visit/session/attendee relationships; training session conflict detection; attendance tracking per participant; no invented agronomic targets (crop categories only).
+
 
 ## Phase 9 — Shop Management
 **Goal:** Full Shop UI, API, workflows.

@@ -906,3 +906,172 @@ export interface CafeQueryDto {
   page?: number;
   limit?: number;
 }
+
+export interface FarmZone {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  locationId: string;
+  category: string;
+  capacity: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateFarmZoneDto {
+  code: string;
+  name: string;
+  description?: string;
+  locationId: string;
+  category: string;
+  capacity?: number;
+  isActive?: boolean;
+}
+
+export interface FarmExperience {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  locationId: string;
+  zoneId?: string | null;
+  durationMin: number;
+  maxParticipants: number;
+  pricePerPerson: string;
+  currency: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateFarmExperienceDto {
+  code: string;
+  name: string;
+  description?: string;
+  locationId: string;
+  zoneId?: string;
+  durationMin?: number;
+  maxParticipants?: number;
+  pricePerPerson: string;
+  currency?: string;
+  isActive?: boolean;
+}
+
+export interface TrainingProgram {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  locationId: string;
+  category: string;
+  durationMin: number;
+  maxParticipants: number;
+  pricePerPerson: string;
+  currency: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTrainingProgramDto {
+  code: string;
+  name: string;
+  description?: string;
+  locationId: string;
+  category: string;
+  durationMin?: number;
+  maxParticipants?: number;
+  pricePerPerson: string;
+  currency?: string;
+  isActive?: boolean;
+}
+
+export interface FarmVisit {
+  id: string;
+  code: string;
+  locationId: string;
+  zoneId?: string | null;
+  experienceId?: string | null;
+  customerId?: string | null;
+  familyId?: string | null;
+  visitDate: string;
+  startTime: string;
+  endTime: string;
+  participantCount: number;
+  status: string;
+  totalAmount: string;
+  currency: string;
+  paymentStatus: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateFarmVisitDto {
+  locationId: string;
+  zoneId?: string;
+  experienceId?: string;
+  customerId?: string;
+  familyId?: string;
+  visitDate: string;
+  startTime: string;
+  endTime: string;
+  participantCount?: number;
+}
+
+export interface UpdateFarmVisitDto {
+  status?: string;
+  paymentStatus?: string;
+}
+
+export interface FarmTrainingSession {
+  id: string;
+  code: string;
+  programId: string;
+  experienceId?: string | null;
+  locationId: string;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  bookedCount: number;
+  status: string;
+  pricePerPerson?: string | null;
+  currency: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateFarmTrainingSessionDto {
+  programId: string;
+  experienceId?: string;
+  locationId: string;
+  startTime: string;
+  endTime: string;
+  capacity?: number;
+  pricePerPerson?: string;
+}
+
+export interface FarmTrainingAttendee {
+  id: string;
+  sessionId: string;
+  userId: string;
+  attended: boolean;
+  checkInTime?: string | null;
+  createdAt: string;
+}
+
+export interface MarkFarmTrainingAttendanceDto {
+  userId: string;
+  attended?: boolean;
+}
+
+export interface FarmQueryDto {
+  locationId?: string;
+  zoneId?: string;
+  category?: string;
+  status?: string;
+  isActive?: boolean;
+  page?: number;
+  limit?: number;
+}

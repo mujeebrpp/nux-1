@@ -131,6 +131,11 @@ model Location {
   menuCategories    MenuCategory[]
   cafeOrders        CafeOrder[]
   menuItems         MenuItem[]
+  farmZones         FarmZone[]
+  farmExperiences   FarmExperience[]
+  farmVisits        FarmVisit[]
+  farmTrainingSessions FarmTrainingSession[]
+  trainingPrograms     TrainingProgram[]
 }
 
 model Facility {
@@ -223,6 +228,7 @@ model Family {
   members     FamilyMember[]
   bookings    Booking[]
   memberships Membership[]
+  farmVisits  FarmVisit[]
 }
 
 model FamilyMember {
@@ -786,6 +792,8 @@ model User {
   trainer       Trainer?
   workoutAttendees WorkoutSessionAttendee[]
   cafeOrders      CafeOrder[]
+  farmVisits        FarmVisit[]
+  farmTrainingAttendees FarmTrainingAttendee[]
 }
 
 model RefreshToken {
@@ -1045,3 +1053,136 @@ model CafeOrderItem {
   @@index([menuItemId])
   @@index([status])
 }
+
+// ============ FARM MANAGEMENT ============
+
+model FarmZone {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  category    String   // ginger, sweet_potato, leafy_vegetable, hydroponics, general
+  capacity    Int      @default(50)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  visits      FarmVisit[]
+  experiences FarmExperience[]
+  @@index([locationId])
+  @@index([category])
+}
+
+model FarmExperience {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  zoneId      String?
+  zone        FarmZone? @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  durationMin Int      @default(60)
+  maxParticipants Int  @default(20)
+  pricePerPerson Decimal
+  currency    String   @default("INR")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  visits      FarmVisit[]
+  trainings   FarmTrainingSession[]
+  @@index([locationId])
+  @@index([zoneId])
+}
+
+model TrainingProgram {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  category    String   // hydroponics, organic_farming, ginger_cultivation, etc.
+  durationMin Int      @default(120)
+  maxParticipants Int  @default(15)
+  pricePerPerson Decimal
+  currency    String   @default("INR")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  sessions    FarmTrainingSession[]
+  @@index([locationId])
+  @@index([category])
+}
+
+model FarmVisit {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  zoneId      String?
+  zone        FarmZone? @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  experienceId String?
+  experience  FarmExperience? @relation(fields: [experienceId], references: [id], onDelete: SetNull)
+  customerId  String?
+  customer    User?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  familyId    String?
+  family      Family? @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  visitDate   DateTime
+  startTime   DateTime
+  endTime     DateTime
+  participantCount Int  @default(1)
+  status      String   // SCHEDULED, CHECKED_IN, COMPLETED, CANCELLED, NO_SHOW
+  totalAmount Decimal
+  currency    String   @default("INR")
+  paymentStatus String // PENDING, PARTIAL, PAID, REFUNDED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([locationId])
+  @@index([zoneId])
+  @@index([customerId])
+  @@index([familyId])
+  @@index([visitDate])
+  @@index([status])
+}
+
+model FarmTrainingSession {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  programId   String
+  program     TrainingProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  experienceId String?
+  experience  FarmExperience? @relation(fields: [experienceId], references: [id], onDelete: SetNull)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  startTime   DateTime
+  endTime     DateTime
+  capacity    Int      @default(20)
+  bookedCount Int      @default(0)
+  status      String   // SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED
+  pricePerPerson Decimal?
+  currency    String   @default("INR")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  attendees   FarmTrainingAttendee[]
+  @@index([programId])
+  @@index([locationId])
+  @@index([startTime, endTime])
+  @@index([status])
+}
+
+model FarmTrainingAttendee {
+  id             String   @id @default(uuid())
+  sessionId      String
+  session        FarmTrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User @relation(fields: [userId], references: [id])
+  attended       Boolean  @default(false)
+  checkInTime    DateTime?
+  createdAt      DateTime @default(now())
+  @@unique([sessionId, userId])
+  @@index([userId])
+}
+
+// Add farm relations to Location and User
