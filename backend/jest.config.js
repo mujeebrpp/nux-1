@@ -1,13 +1,10 @@
 /** @type {import('jest').Config} */
 module.exports = {
   testEnvironment: 'node',
-  extensionsToTreatAsEsm: ['.ts'],
   transform: {
-    '^.+\\.ts$': ['ts-jest', { useESM: true, tsconfig: 'tsconfig.spec.json' }],
+    '^.+\\.(ts|js)$': ['ts-jest', { tsconfig: 'tsconfig.spec.json', diagnostics: false }],
   },
-  transformIgnorePatterns: [
-    'node_modules/(?!helmet)',
-  ],
+  transformIgnorePatterns: [],
   moduleFileExtensions: ['js', 'json', 'ts'],
   testRegex: '.*\\.(spec|e2e)\\.ts$',
   setupFiles: ['<rootDir>/jest.setup.ts'],

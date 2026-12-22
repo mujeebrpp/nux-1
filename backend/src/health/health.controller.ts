@@ -35,6 +35,20 @@ export class HealthController {
     };
   }
 
+  @Get('live')
+  @ApiOperation({ summary: 'Liveness probe (alias)' })
+  @ApiOkResponse({ description: 'The API process is running.' })
+  getLive() {
+    return this.getHealth();
+  }
+
+  @Get('ready')
+  @ApiOperation({ summary: 'Readiness probe that verifies real PostgreSQL connectivity' })
+  @ApiOkResponse({ description: 'The database accepted a live query.' })
+  getReady() {
+    return this.getDatabaseHealth();
+  }
+
   @Get('database')
   @ApiOperation({
     summary: 'Readiness probe that verifies real PostgreSQL connectivity',

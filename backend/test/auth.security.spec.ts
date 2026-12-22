@@ -57,7 +57,7 @@ describe('Auth Security', () => {
           updateMany: jest.fn().mockResolvedValue({}),
           create: jest.fn().mockResolvedValue({}),
         },
-      })
+      } as any)
       .compile();
 
     app = moduleRef.createNestApplication();

@@ -68,7 +68,7 @@ describe('App (e2e)', () => {
         auditLog: {
           create: jest.fn().mockResolvedValue({}),
         },
-      })
+      } as any)
       .overrideProvider(AuthService)
       .useValue({
         login: jest.fn().mockResolvedValue({

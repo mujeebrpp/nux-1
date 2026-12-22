@@ -7,6 +7,22 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { AuditModule } from './audit/audit.module';
 import { validateEnvironment } from './config/env.validation';
+import { PermissionsGuard } from './common/guards/permissions.guard';
+import { LocationScopeGuard } from './common/guards/location-scope.guard';
+import { LocationsModule } from './locations/locations.module';
+import { FacilitiesModule } from './facilities/facilities.module';
+import { ResourcesModule } from './resources/resources.module';
+import { FamiliesModule } from './families/families.module';
+import { BookingCatalogModule } from './booking-catalog/booking-catalog.module';
+import { SchedulingModule } from './scheduling/scheduling.module';
+import { AvailabilityModule } from './availability/availability.module';
+import { BookingsModule } from './bookings/bookings.module';
+import { ReservationHoldsModule } from './reservation-holds/reservation-holds.module';
+import { PaymentsModule } from './payments/payments.module';
+import { CheckInModule } from './check-in/check-in.module';
+import { HolidaysModule } from './holidays/holidays.module';
+import { MaintenanceModule } from './maintenance/maintenance.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -20,7 +36,22 @@ import { validateEnvironment } from './config/env.validation';
     AuthModule,
     UsersModule,
     AuditModule,
+    LocationsModule,
+    FacilitiesModule,
+    ResourcesModule,
+    FamiliesModule,
+    BookingCatalogModule,
+    SchedulingModule,
+    AvailabilityModule,
+    BookingsModule,
+    ReservationHoldsModule,
+    PaymentsModule,
+    CheckInModule,
+    HolidaysModule,
+    MaintenanceModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
+  providers: [PermissionsGuard, LocationScopeGuard],
 })
 export class AppModule {}

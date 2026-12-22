@@ -18,6 +18,7 @@ export interface User {
   name: string;
   email: string;
   passwordHash?: string | null;
+  role: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -35,4 +36,420 @@ export interface UpdateUserDto {
   email?: string;
   password?: string;
   isActive?: boolean;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: User;
+}
+
+export interface LoginDto {
+  email: string;
+  password: string;
+}
+
+export interface RegisterDto {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface ApiError {
+  code: string;
+  message: string;
+  details: Record<string, unknown>;
+  timestamp: string;
+  path: string;
+}
+
+export interface Paged<T> {
+  data: T[];
+  meta: { page: number; limit: number; total: number };
+}
+
+export interface Location {
+  id: string;
+  code: string;
+  name: string;
+  address?: string | null;
+  city: string;
+  state: string;
+  postalCode?: string | null;
+  country: string;
+  timezone: string;
+  phone?: string | null;
+  email?: string | null;
+  isActive: boolean;
+  maxCapacity: number;
+  operationalTarget: number;
+  currency: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateLocationDto {
+  code: string;
+  name: string;
+  address?: string;
+  city: string;
+  state: string;
+  postalCode?: string;
+  country?: string;
+  phone?: string;
+  email?: string;
+  isActive?: boolean;
+  maxCapacity?: number;
+  operationalTarget?: number;
+}
+
+export interface Facility {
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  locationId: string;
+  isActive: boolean;
+  maxCapacity?: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateFacilityDto {
+  code: string;
+  name: string;
+  category: string;
+  locationId: string;
+  isActive?: boolean;
+  maxCapacity?: number;
+}
+
+export interface Resource {
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  facilityId: string;
+  capacity: number;
+  quantity: number;
+  isActive: boolean;
+  underMaintenance: boolean;
+  configJson?: any;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateResourceDto {
+  code: string;
+  name: string;
+  category: string;
+  facilityId: string;
+  capacity?: number;
+  quantity?: number;
+  isActive?: boolean;
+  underMaintenance?: boolean;
+  configJson?: any;
+  effectiveFrom?: string;
+  effectiveTo?: string;
+}
+
+export interface Slot {
+  id: string;
+  code: string;
+  templateId?: string | null;
+  locationId: string;
+  slotDate: string;
+  startTime: string;
+  endTime: string;
+  slotType: string;
+  capacity: number;
+  bookedCount: number;
+  isAvailable: boolean;
+  isExclusive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AvailabilitySlot {
+  slotId: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status: 'available' | 'limited' | 'full' | 'unavailable';
+  remainingCapacity: number;
+  maxParticipants: number;
+  availableResources: any[];
+  restrictions: string[];
+  reason?: string;
+}
+
+export interface BookingCategory {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  isActive: boolean;
+  maxParticipants?: number | null;
+}
+
+export interface BookingPackage {
+  id: string;
+  code: string;
+  name: string;
+  categoryId: string;
+  description?: string | null;
+  currency: string;
+  isActive: boolean;
+}
+
+export interface Booking {
+  id: string;
+  reference: string;
+  customerId: string;
+  locationId: string;
+  familyId?: string | null;
+  categoryId: string;
+  packageId?: string | null;
+  bookingType: string;
+  slotDate: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+  participantCount: number;
+  priceSnapshot: any;
+  totalAmount: number;
+  currency: string;
+  paymentStatus: string;
+  bookedAt: string;
+  confirmedAt?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateBookingDto {
+  locationId: string;
+  categoryId: string;
+  packageId?: string;
+  bookingType: string;
+  slotDate: string;
+  startTime: string;
+  endTime: string;
+  participantCount?: number;
+  familyId?: string;
+  resourceIds?: string[];
+  idempotencyKey?: string;
+}
+
+export interface ConfirmBookingDto {
+  paymentReference?: string;
+}
+
+export interface CancelBookingDto {
+  reason: string;
+}
+
+export interface RescheduleBookingDto {
+  slotId: string;
+  startTime: string;
+  endTime: string;
+  reason: string;
+}
+
+export interface ReservationHold {
+  id: string;
+  reference: string;
+  customerId: string;
+  locationId: string;
+  slotId?: string | null;
+  status: string;
+  expiresAt: string;
+  participantCount: number;
+  resourcesJson?: any;
+  confirmedBookingId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateReservationHoldDto {
+  locationId: string;
+  slotId: string;
+  participantCount?: number;
+  resourceIds?: string[];
+  expiresAt?: string;
+}
+
+export interface Payment {
+  id: string;
+  reference: string;
+  bookingId: string;
+  customerId: string;
+  amount: number;
+  currency: string;
+  method: string;
+  status: string;
+  transactionId?: string | null;
+  paidAt?: string | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePaymentDto {
+  bookingId: string;
+  amount: number;
+  currency?: string;
+  method: string;
+  transactionId?: string;
+}
+
+export interface VerifyPaymentDto {
+  transactionId?: string;
+  status?: string;
+}
+
+export interface RefundPaymentDto {
+  amount: number;
+  reason?: string;
+}
+
+export interface Receipt {
+  id: string;
+  receiptNumber: string;
+  bookingId: string;
+  paymentId?: string | null;
+  amount: number;
+  currency: string;
+  issuedAt: string;
+  pdfUrl?: string | null;
+}
+
+export interface CheckIn {
+  id: string;
+  bookingId: string;
+  participantId?: string | null;
+  actorId?: string | null;
+  method: string;
+  scannedAt: string;
+  locationId?: string | null;
+}
+
+export interface ScanQrDto {
+  token: string;
+  actorId?: string;
+  locationId?: string;
+}
+
+export interface ManualCheckInDto {
+  bookingReference: string;
+  participantId?: string;
+  actorId?: string;
+  locationId?: string;
+}
+
+export interface AttendanceRecord {
+  id: string;
+  bookingId: string;
+  participantId?: string | null;
+  userId?: string | null;
+  status: string;
+  checkedInAt?: string | null;
+  completedAt?: string | null;
+  createdAt: string;
+}
+
+export interface BookingQr {
+  id: string;
+  bookingId: string;
+  tokenHash: string;
+  expiresAt?: string | null;
+  scannedAt?: string | null;
+  scanCount: number;
+  createdAt: string;
+}
+
+export interface Family {
+  id: string;
+  code: string;
+  leaderId: string;
+  locationId?: string | null;
+  maxMembers: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FamilyMember {
+  id: string;
+  familyId: string;
+  userId: string;
+  user: User;
+  relationship: string;
+  isGuardian: boolean;
+  joinedAt: string;
+}
+
+export interface CreateFamilyDto {
+  code: string;
+  maxMembers?: number;
+  locationId?: string;
+}
+
+export interface AddFamilyMemberDto {
+  userId: string;
+  relationship: string;
+  isGuardian?: boolean;
+}
+
+export interface Holiday {
+  id: string;
+  code: string;
+  name: string;
+  locationId?: string | null;
+  holidayDate: string;
+  isRecurring: boolean;
+  recurrenceRule?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CreateHolidayDto {
+  code: string;
+  name: string;
+  locationId?: string;
+  holidayDate: string;
+  isRecurring?: boolean;
+  recurrenceRule?: string;
+}
+
+export interface Maintenance {
+  id: string;
+  code: string;
+  title: string;
+  locationId?: string | null;
+  facilityId?: string | null;
+  resourceId?: string | null;
+  startDate: string;
+  endDate: string;
+  reason?: string | null;
+  status: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateMaintenanceDto {
+  code: string;
+  title: string;
+  locationId?: string;
+  facilityId?: string;
+  resourceId?: string;
+  startDate: string;
+  endDate: string;
+  reason?: string;
+  status?: string;
 }

@@ -28,15 +28,10 @@ RUN printf '%s:%s:%s' \
       "$(. /etc/os-release && echo "$ID")" \
       > node_modules/.nux-install-stamp
 
-# Ensure the nux user owns the application directory
-RUN chown -R nux:nux /app
-
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 3060
-
-USER nux
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["npm", "run", "start:dev"]

@@ -9,8 +9,649 @@ datasource db {
 
 enum Role {
   USER
+  TRAINER
   ADMIN
+  SUPERADMIN
 }
+
+enum BookingStatus {
+  PENDING
+  HELD
+  CONFIRMED
+  APPROVED
+  REJECTED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+}
+
+enum ResourceCategory {
+  POOL_LAP
+  POOL_KIDS
+  GYM_OPEN
+  TRAINING_SPACE
+  YOGA_SPACE
+  CAFE_TABLE
+  FARM_GINGER
+  FARM_SWEET_POTATO
+  FARM_LEAFY_VEGETABLE
+  FARM_VISIT
+  FARM_HYDROPONICS_TRAINING
+}
+
+enum SlotType {
+  STANDARD
+  HALF_DAY
+  FULL_DAY_EXCLUSIVE
+}
+
+enum HoldStatus {
+  ACTIVE
+  CONFIRMED
+  EXPIRED
+  RELEASED
+}
+
+enum CheckInMethod {
+  QR
+  MANUAL
+}
+
+enum AttendanceStatus {
+  CHECKED_IN
+  NO_SHOW
+  COMPLETED
+}
+
+model Permission {
+  id          String            @id @default(uuid())
+  code        String            @unique
+  name        String
+  description String?
+  createdAt   DateTime          @default(now())
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  id           String   @id @default(uuid())
+  role         String
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@unique([role, permissionId])
+}
+
+model Location {
+  id                String   @id @default(uuid())
+  code              String   @unique
+  name              String
+  address           String?
+  city              String
+  state             String
+  postalCode        String?
+  country           String   @default("IN")
+  timezone          String   @default("Asia/Kolkata")
+  phone             String?
+  email             String?
+  isActive          Boolean  @default(true)
+  maxCapacity       Int      @default(100)
+  operationalTarget Int      @default(70)
+  currency          String   @default("INR")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  facilities        Facility[]
+  operatingHours    OperatingHours[]
+  holidays          Holiday[]
+  maintenance       Maintenance[]
+  bookings          Booking[]
+  families          Family[]
+  resourceGroups    ResourceGroup[]
+  holds             ReservationHold[]
+  scheduleTemplates ScheduleTemplate[]
+  slots             Slot[]
+}
+
+model Facility {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  category    String   // fit, cafe, farm, shop
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  isActive    Boolean  @default(true)
+  maxCapacity Int?
+  resources   Resource[]
+  operatingHours OperatingHours[]
+  maintenances   Maintenance[]
+}
+
+model Resource {
+  id               String   @id @default(uuid())
+  code             String   @unique
+  name             String
+  category         ResourceCategory
+  facilityId       String
+  facility         Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  capacity         Int      @default(1)
+  quantity         Int      @default(1)
+  isActive         Boolean  @default(true)
+  underMaintenance Boolean  @default(false)
+  configJson       Json?    // dimensions, editable configuration
+  effectiveFrom    DateTime @default(now())
+  effectiveTo      DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  groups           ResourceGroupMember[]
+  slots            SlotResource[]
+  allocations      BookingResource[]
+  capacityAllocations CapacityAllocation[]
+  maintenances     Maintenance[]
+  scheduleTemplates ScheduleTemplate[]
+  packageResources PackageResource[]
+  operatingHours OperatingHours[]
+}
+
+model ResourceGroup {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  members     ResourceGroupMember[]
+}
+
+model ResourceGroupMember {
+  id            String @id @default(uuid())
+  resourceGroupId String
+  resourceGroup ResourceGroup @relation(fields: [resourceGroupId], references: [id], onDelete: Cascade)
+  resourceId    String
+  resource      Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  @@unique([resourceGroupId, resourceId])
+}
+
+model OperatingHours {
+  id          String   @id @default(uuid())
+  locationId  String?
+  facilityId  String?
+  resourceId  String?
+  location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  facility    Facility? @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  resource    Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  dayOfWeek   Int      // 0=Sunday .. 6=Saturday
+  openTime    String   // HH:MM
+  closeTime   String   // HH:MM
+  isClosed    Boolean  @default(false)
+  breakStart  String?
+  breakEnd    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Family {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  leaderId    String
+  leader      User     @relation(fields: [leaderId], references: [id])
+  locationId  String?
+  location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  maxMembers  Int      @default(6)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  members     FamilyMember[]
+  bookings    Booking[]
+}
+
+model FamilyMember {
+  id          String   @id @default(uuid())
+  familyId    String
+  family      Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  relationship String // adult, child, guardian
+  isGuardian  Boolean  @default(false)
+  joinedAt    DateTime @default(now())
+  @@unique([familyId, userId])
+}
+
+model BookingCategory {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  maxParticipants Int?
+  packages    BookingPackage[]
+  rules       BookingRule[]
+  bookings    Booking[]
+}
+
+model BookingPackage {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  categoryId  String
+  category    BookingCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  description String?
+  currency    String   @default("INR")
+  isActive    Boolean  @default(true)
+  resources   PackageResource[]
+  prices      BookingPrice[]
+  bookings    Booking[]
+}
+
+model PackageResource {
+  id          String   @id @default(uuid())
+  packageId   String
+  package     BookingPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  resourceId  String
+  resource    Resource @relation(fields: [resourceId], references: [id])
+  quantity    Int      @default(1)
+  @@unique([packageId, resourceId])
+}
+
+model BookingPrice {
+  id          String   @id @default(uuid())
+  packageId   String
+  package     BookingPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  price       Decimal
+  currency    String   @default("INR")
+  effectiveFrom DateTime @default(now())
+  effectiveTo   DateTime?
+  isActive    Boolean  @default(true)
+}
+
+model BookingRule {
+  id          String   @id @default(uuid())
+  categoryId  String
+  category    BookingCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  advanceBookingDays Int   @default(0)
+  maxAdvanceDays   Int?
+  maxDurationMinutes Int?
+  cancellationAllowed Boolean @default(true)
+  rescheduleAllowed   Boolean @default(true)
+  requiresPayment     Boolean @default(false)
+  requiresApproval    Boolean @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model ScheduleTemplate {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  resourceId  String?
+  resource    Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  operatingDays Int[]   // [1,2,3,4,5]
+  openTime    String   // HH:MM
+  closeTime   String   // HH:MM
+  slotDurationMinutes Int @default(120)
+  breakDurationMinutes Int @default(0)
+  bufferDurationMinutes Int @default(0)
+  maxBookingsPerSlot Int @default(10)
+  maxParticipants   Int?
+  effectiveFrom DateTime @default(now())
+  effectiveTo   DateTime?
+  isActive    Boolean  @default(true)
+  slots       Slot[]
+  jobs        SlotGenerationJob[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Slot {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  templateId  String?
+  template    ScheduleTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  slotDate    DateTime
+  startTime   String   // HH:MM
+  endTime     String   // HH:MM
+  slotType    SlotType @default(STANDARD)
+  capacity    Int
+  bookedCount Int      @default(0)
+  isAvailable Boolean  @default(true)
+  isExclusive Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  resources   SlotResource[]
+  bookings    BookingSlot[]
+  holds       ReservationHold[]
+  allocations CapacityAllocation[]
+  slotGenerationLogs SlotGenerationLog[]
+  @@unique([locationId, slotDate, startTime, endTime])
+}
+
+model SlotResource {
+  id          String   @id @default(uuid())
+  slotId      String
+  slot        Slot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  resourceId  String
+  resource    Resource @relation(fields: [resourceId], references: [id])
+  quantityAllocated Int @default(1)
+  @@unique([slotId, resourceId])
+}
+
+model SlotGenerationJob {
+  id          String   @id @default(uuid())
+  templateId  String
+  template    ScheduleTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  status      String   // PENDING, COMPLETED, FAILED
+  generatedCount Int @default(0)
+  skippedCount  Int @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  error       String?
+  logs        SlotGenerationLog[]
+  createdAt   DateTime @default(now())
+}
+
+model SlotGenerationLog {
+  id          String   @id @default(uuid())
+  jobId       String
+  job         SlotGenerationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  slotId      String?
+  slot        Slot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  action      String   // CREATED, SKIPPED, ERROR
+  message     String?
+  createdAt   DateTime @default(now())
+}
+
+model Holiday {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  locationId  String?
+  location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  holidayDate DateTime
+  isRecurring Boolean  @default(false)
+  recurrenceRule String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Maintenance {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  title       String
+  locationId  String?
+  facilityId  String?
+  resourceId  String?
+  location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  facility    Facility? @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  resource    Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  startDate   DateTime
+  endDate     DateTime
+  reason      String?
+  status      String   // SCHEDULED, IN_PROGRESS, COMPLETED, EMERGENCY
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Booking {
+  id                String   @id @default(uuid())
+  reference         String   @unique
+  customerId        String
+  customer          User     @relation(fields: [customerId], references: [id])
+  locationId        String
+  location          Location @relation(fields: [locationId], references: [id])
+  familyId          String?
+  family            Family? @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  categoryId        String
+  category          BookingCategory @relation(fields: [categoryId], references: [id])
+  packageId         String?
+  package           BookingPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  bookingType       String   // STANDARD, HALF_DAY, FULL_DAY_EXCLUSIVE, MULTI_FACILITY
+  slotDate          DateTime
+  startTime         String   // HH:MM
+  endTime           String   // HH:MM
+  status            BookingStatus @default(PENDING)
+  participantCount  Int
+  priceSnapshot     Json     // immutable package price + currency + breakdown
+  totalAmount       Decimal
+  currency          String   @default("INR")
+  paymentStatus     PaymentStatus @default(PENDING)
+  bookedAt          DateTime @default(now())
+  confirmedAt       DateTime?
+  cancelledAt       DateTime?
+  cancellationReason String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  slots             BookingSlot[]
+  resources         BookingResource[]
+  events            BookingEvent[]
+  payments          Payment[]
+  receipts          Receipt[]
+  qr                BookingQR?
+  attendance        Attendance[]
+  checkIns          CheckIn[]
+  capacityAllocations CapacityAllocation[]
+  cancellations     BookingCancellation[]
+  confirmedHold     ReservationHold?
+  fromReschedules   BookingReschedule[] @relation("FromBooking")
+  toReschedules     BookingReschedule[] @relation("ToBooking")
+}
+
+model BookingSlot {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  slotId      String
+  slot        Slot @relation(fields: [slotId], references: [id])
+  @@unique([bookingId, slotId])
+}
+
+model BookingResource {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  resourceId  String
+  resource    Resource @relation(fields: [resourceId], references: [id])
+  quantity    Int      @default(1)
+  @@unique([bookingId, resourceId])
+}
+
+model ReservationHold {
+  id          String   @id @default(uuid())
+  reference   String   @unique
+  customerId  String
+  customer    User     @relation(fields: [customerId], references: [id])
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  slotId      String?
+  slot        Slot? @relation(fields: [slotId], references: [id])
+  status      HoldStatus @default(ACTIVE)
+  expiresAt   DateTime
+  participantCount Int
+  resourcesJson Json?
+  confirmedBookingId String? @unique
+  confirmedBooking   Booking? @relation(fields: [confirmedBookingId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  capacityAllocations CapacityAllocation[]
+}
+
+model CapacityAllocation {
+  id          String   @id @default(uuid())
+  holdId      String?
+  hold        ReservationHold? @relation(fields: [holdId], references: [id], onDelete: SetNull)
+  bookingId   String?
+  booking     Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  slotId      String
+  slot        Slot @relation(fields: [slotId], references: [id])
+  resourceId  String?
+  resource    Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  quantity    Int      @default(1)
+  allocatedAt DateTime @default(now())
+  releasedAt  DateTime?
+}
+
+model BookingEvent {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actorId     String?
+  action      String
+  details     Json?
+  createdAt   DateTime @default(now())
+}
+
+model BookingCancellation {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actorId     String?
+  reason      String?
+  refundAmount Decimal?
+  refundedAt  DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model BookingReschedule {
+  id          String   @id @default(uuid())
+  fromBookingId String
+  fromBooking Booking @relation("FromBooking", fields: [fromBookingId], references: [id], onDelete: Cascade)
+  toBookingId String
+  toBooking   Booking @relation("ToBooking", fields: [toBookingId], references: [id], onDelete: Cascade)
+  reason      String?
+  createdAt   DateTime @default(now())
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  reference   String   @unique
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    User     @relation(fields: [customerId], references: [id])
+  amount      Decimal
+  currency    String   @default("INR")
+  method      PaymentMethod
+  status      PaymentStatus @default(PENDING)
+  transactionId String?
+  paidAt      DateTime?
+  verifiedBy  String?
+  verifiedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  refunds     Refund[]
+  receipt     Receipt?
+}
+
+model Receipt {
+  id          String   @id @default(uuid())
+  receiptNumber String   @unique
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  paymentId   String? @unique
+  payment     Payment? @relation(fields: [paymentId], references: [id])
+  amount      Decimal
+  currency    String   @default("INR")
+  issuedAt    DateTime @default(now())
+  pdfUrl      String?
+}
+
+model Refund {
+  id          String   @id @default(uuid())
+  paymentId   String
+  payment     Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  amount      Decimal
+  currency    String   @default("INR")
+  reason      String?
+  status      String   // PENDING, APPROVED, COMPLETED, REJECTED
+  createdAt   DateTime @default(now())
+  processedAt DateTime?
+}
+
+model BookingQR {
+  id          String   @id @default(uuid())
+  bookingId   String   @unique
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  tokenHash   String   @unique
+  expiresAt   DateTime?
+  scannedAt   DateTime?
+  scanCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model CheckIn {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  participantId String?
+  actorId     String?
+  actor       User?   @relation(fields: [actorId], references: [id])
+  method      CheckInMethod
+  scannedAt   DateTime @default(now())
+  locationId  String?
+}
+
+model Attendance {
+  id          String   @id @default(uuid())
+  bookingId   String
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  participantId String?
+  userId      String?
+  user        User?   @relation(fields: [userId], references: [id])
+  status      AttendanceStatus
+  checkedInAt DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String?
+  bookingId   String?
+  type        String
+  channel     String   // EMAIL, SMS, PUSH, IN_APP
+  recipient   String?
+  subject     String?
+  content     String?
+  status      String   // PENDING, SENT, FAILED
+  sentAt      DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model NotificationTemplate {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  channel     String
+  subject     String?
+  body        String
+  isActive    Boolean  @default(true)
+}
+
+model OperationalIssue {
+  id          String   @id @default(uuid())
+  locationId  String?
+  title       String
+  description String?
+  status      String   // OPEN, INVESTIGATING, RESOLVED
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+}
+
+// Preserve existing models (User, RefreshToken, AuditLog) unchanged.
 
 model User {
   id          String       @id @default(uuid())
@@ -23,6 +664,13 @@ model User {
   updatedAt   DateTime     @updatedAt
   refreshTokens RefreshToken[]
   auditLogs     AuditLog[]
+  bookings      Booking[]
+  holds         ReservationHold[]
+  payments      Payment[]
+  checkIns      CheckIn[]
+  attendance    Attendance[]
+  ledFamilies   Family[]
+  familyMembers FamilyMember[]
 }
 
 model RefreshToken {

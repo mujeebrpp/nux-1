@@ -1,44 +1,528 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import {
-  CreateUserDto,
-  DatabaseHealthResponse,
   HealthResponse,
+  DatabaseHealthResponse,
+  User,
+  CreateUserDto,
   UpdateUserDto,
-  User
+  AuthResponse,
+  LoginDto,
+  RegisterDto,
+  ApiError,
+  Paged,
+  Location,
+  CreateLocationDto,
+  Facility,
+  CreateFacilityDto,
+  Resource,
+  CreateResourceDto,
+  Slot,
+  AvailabilitySlot,
+  BookingCategory,
+  BookingPackage,
+  Booking,
+  CreateBookingDto,
+  ConfirmBookingDto,
+  CancelBookingDto,
+  RescheduleBookingDto,
+  ReservationHold,
+  CreateReservationHoldDto,
+  Payment,
+  CreatePaymentDto,
+  VerifyPaymentDto,
+  RefundPaymentDto,
+  Receipt,
+  CheckIn,
+  ScanQrDto,
+  ManualCheckInDto,
+  AttendanceRecord,
+  Family,
+  FamilyMember,
+  CreateFamilyDto,
+  AddFamilyMemberDto,
+  Holiday,
+  CreateHolidayDto,
+  Maintenance,
+  CreateMaintenanceDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ApiService {
   private readonly apiUrl: string = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
+  private handleError = (error: HttpErrorResponse) => {
+    let apiError: ApiError;
+    if (error.error instanceof ErrorEvent) {
+      apiError = {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+        details: {},
+        timestamp: new Date().toISOString(),
+        path: '',
+      };
+    } else {
+      const body = error.error as any;
+      apiError = body?.error ?? {
+        code: String(error.status),
+        message: body?.message ?? 'Request failed',
+        details: {},
+        timestamp: new Date().toISOString(),
+        path: '',
+      };
+    }
+    return throwError(() => apiError);
+  };
+
+  // ---- Health ----
   getHealth(): Observable<HealthResponse> {
-    return this.http.get<HealthResponse>(`${this.apiUrl}/health`);
+    return this.http.get<HealthResponse>(`${this.apiUrl}/health`).pipe(catchError(this.handleError));
   }
 
   getDatabaseHealth(): Observable<DatabaseHealthResponse> {
-    return this.http.get<DatabaseHealthResponse>(`${this.apiUrl}/health/database`);
+    return this.http
+      .get<DatabaseHealthResponse>(`${this.apiUrl}/health/database`)
+      .pipe(catchError(this.handleError));
   }
 
+  // ---- Auth ----
+  login(dto: LoginDto): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, dto).pipe(catchError(this.handleError));
+  }
+
+  register(dto: RegisterDto): Observable<User> {
+    return this.http.post<User>(`${this.apiUrl}/auth/register`, dto).pipe(catchError(this.handleError));
+  }
+
+  refresh(refreshToken: string): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/auth/refresh`, { refreshToken })
+      .pipe(catchError(this.handleError));
+  }
+
+  logout(refreshToken?: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiUrl}/auth/logout`, { refreshToken })
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Users ----
   createUser(dto: CreateUserDto): Observable<User> {
-    return this.http.post<User>(`${this.apiUrl}/users`, dto);
+    return this.http.post<User>(`${this.apiUrl}/users`, dto).pipe(catchError(this.handleError));
   }
 
   listUsers(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/users`);
+    return this.http.get<User[]>(`${this.apiUrl}/users`).pipe(catchError(this.handleError));
+  }
+
+  getUser(id: string): Observable<User> {
+    return this.http.get<User>(`${this.apiUrl}/users/${id}`).pipe(catchError(this.handleError));
   }
 
   updateUser(id: string, dto: UpdateUserDto): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/users/${id}`, dto);
+    return this.http
+      .put<User>(`${this.apiUrl}/users/${id}`, dto)
+      .pipe(catchError(this.handleError));
   }
 
   deleteUser(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/users/${id}`);
+    return this.http.delete<void>(`${this.apiUrl}/users/${id}`).pipe(catchError(this.handleError));
+  }
+
+  // ---- Locations ----
+  listLocations(params?: { code?: string; isActive?: boolean; page?: number; limit?: number }): Observable<Paged<Location>> {
+    let httpParams = new HttpParams();
+    if (params?.code) httpParams = httpParams.set('code', params.code);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Location>>(`${this.apiUrl}/locations`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getLocation(id: string): Observable<Location> {
+    return this.http.get<Location>(`${this.apiUrl}/locations/${id}`).pipe(catchError(this.handleError));
+  }
+
+  createLocation(dto: CreateLocationDto): Observable<Location> {
+    return this.http.post<Location>(`${this.apiUrl}/locations`, dto).pipe(catchError(this.handleError));
+  }
+
+  updateLocation(id: string, dto: Partial<CreateLocationDto>): Observable<Location> {
+    return this.http.put<Location>(`${this.apiUrl}/locations/${id}`, dto).pipe(catchError(this.handleError));
+  }
+
+  deleteLocation(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/locations/${id}`).pipe(catchError(this.handleError));
+  }
+
+  // ---- Facilities ----
+  listFacilities(params?: {
+    locationId?: string;
+    category?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Facility>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.category) httpParams = httpParams.set('category', params.category);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Facility>>(`${this.apiUrl}/facilities`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getFacility(id: string): Observable<Facility> {
+    return this.http.get<Facility>(`${this.apiUrl}/facilities/${id}`).pipe(catchError(this.handleError));
+  }
+
+  createFacility(dto: CreateFacilityDto): Observable<Facility> {
+    return this.http.post<Facility>(`${this.apiUrl}/facilities`, dto).pipe(catchError(this.handleError));
+  }
+
+  updateFacility(id: string, dto: Partial<CreateFacilityDto>): Observable<Facility> {
+    return this.http.put<Facility>(`${this.apiUrl}/facilities/${id}`, dto).pipe(catchError(this.handleError));
+  }
+
+  deleteFacility(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/facilities/${id}`).pipe(catchError(this.handleError));
+  }
+
+  // ---- Resources ----
+  listResources(params?: {
+    facilityId?: string;
+    category?: string;
+    isActive?: boolean;
+    underMaintenance?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Resource>> {
+    let httpParams = new HttpParams();
+    if (params?.facilityId) httpParams = httpParams.set('facilityId', params.facilityId);
+    if (params?.category) httpParams = httpParams.set('category', params.category);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.underMaintenance !== undefined)
+      httpParams = httpParams.set('underMaintenance', String(params.underMaintenance));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Resource>>(`${this.apiUrl}/resources`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getResource(id: string): Observable<Resource> {
+    return this.http.get<Resource>(`${this.apiUrl}/resources/${id}`).pipe(catchError(this.handleError));
+  }
+
+  createResource(dto: CreateResourceDto): Observable<Resource> {
+    return this.http.post<Resource>(`${this.apiUrl}/resources`, dto).pipe(catchError(this.handleError));
+  }
+
+  updateResource(id: string, dto: Partial<CreateResourceDto>): Observable<Resource> {
+    return this.http.put<Resource>(`${this.apiUrl}/resources/${id}`, dto).pipe(catchError(this.handleError));
+  }
+
+  deleteResource(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/resources/${id}`).pipe(catchError(this.handleError));
+  }
+
+  // ---- Slots / Availability ----
+  listSlots(params?: {
+    locationId?: string;
+    date?: string;
+    resourceId?: string;
+    isAvailable?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Slot>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.date) httpParams = httpParams.set('date', params.date);
+    if (params?.resourceId) httpParams = httpParams.set('resourceId', params.resourceId);
+    if (params?.isAvailable !== undefined) httpParams = httpParams.set('isAvailable', String(params.isAvailable));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http.get<Paged<Slot>>(`${this.apiUrl}/scheduling/slots`, { params: httpParams }).pipe(catchError(this.handleError));
+  }
+
+  getSlot(id: string): Observable<Slot> {
+    return this.http.get<Slot>(`${this.apiUrl}/scheduling/slots/${id}`).pipe(catchError(this.handleError));
+  }
+
+  availability(params: {
+    locationId: string;
+    date: string;
+    participants?: number;
+    category?: string;
+  }): Observable<AvailabilitySlot[]> {
+    let httpParams = new HttpParams();
+    httpParams = httpParams.set('locationId', params.locationId);
+    httpParams = httpParams.set('date', params.date);
+    if (params.participants) httpParams = httpParams.set('participants', String(params.participants));
+    if (params.category) httpParams = httpParams.set('category', params.category);
+    return this.http
+      .get<AvailabilitySlot[]>(`${this.apiUrl}/availability`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  validateAvailability(slotId: string, participants?: number, resourceIds?: string[]): Observable<any> {
+    let httpParams = new HttpParams();
+    if (participants) httpParams = httpParams.set('participants', String(participants));
+    if (resourceIds) httpParams = httpParams.set('resourceIds', resourceIds.join(','));
+    return this.http
+      .post(`${this.apiUrl}/availability/validate`, { slotId, participants, resourceIds }, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Booking catalog ----
+  listCategories(params?: { page?: number; limit?: number }): Observable<Paged<BookingCategory>> {
+    let httpParams = new HttpParams();
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<BookingCategory>>(`${this.apiUrl}/booking-catalog/categories`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getCategory(id: string): Observable<BookingCategory> {
+    return this.http
+      .get<BookingCategory>(`${this.apiUrl}/booking-catalog/categories/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listPackages(params?: { page?: number; limit?: number }): Observable<Paged<BookingPackage>> {
+    let httpParams = new HttpParams();
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<BookingPackage>>(`${this.apiUrl}/booking-catalog/packages`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getPackage(id: string): Observable<BookingPackage> {
+    return this.http
+      .get<BookingPackage>(`${this.apiUrl}/booking-catalog/packages/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Bookings ----
+  listBookings(params?: {
+    locationId?: string;
+    customerId?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Booking>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.customerId) httpParams = httpParams.set('customerId', params.customerId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Booking>>(`${this.apiUrl}/bookings`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getBooking(id: string): Observable<Booking> {
+    return this.http.get<Booking>(`${this.apiUrl}/bookings/${id}`).pipe(catchError(this.handleError));
+  }
+
+  createBooking(dto: CreateBookingDto): Observable<Booking> {
+    return this.http.post<Booking>(`${this.apiUrl}/bookings`, dto).pipe(catchError(this.handleError));
+  }
+
+  confirmBooking(id: string, dto?: ConfirmBookingDto): Observable<Booking> {
+    return this.http
+      .post<Booking>(`${this.apiUrl}/bookings/${id}/confirm`, dto ?? {})
+      .pipe(catchError(this.handleError));
+  }
+
+  cancelBooking(id: string, dto: CancelBookingDto): Observable<Booking> {
+    return this.http
+      .post<Booking>(`${this.apiUrl}/bookings/${id}/cancel`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  rescheduleBooking(id: string, dto: RescheduleBookingDto): Observable<Booking> {
+    return this.http
+      .post<Booking>(`${this.apiUrl}/bookings/${id}/reschedule`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getBookingReceipts(id: string): Observable<Receipt[]> {
+    return this.http.get<Receipt[]>(`${this.apiUrl}/bookings/${id}/receipts`).pipe(catchError(this.handleError));
+  }
+
+  generateBookingReceipt(id: string): Observable<Receipt> {
+    return this.http.post<Receipt>(`${this.apiUrl}/bookings/${id}/receipts`, {}).pipe(catchError(this.handleError));
+  }
+
+  // ---- Reservation holds ----
+  createHold(dto: CreateReservationHoldDto): Observable<ReservationHold> {
+    return this.http
+      .post<ReservationHold>(`${this.apiUrl}/reservations/holds`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getHold(id: string): Observable<ReservationHold> {
+    return this.http.get<ReservationHold>(`${this.apiUrl}/reservations/holds/${id}`).pipe(catchError(this.handleError));
+  }
+
+  confirmHold(id: string, bookingReference?: string): Observable<ReservationHold> {
+    return this.http
+      .post<ReservationHold>(`${this.apiUrl}/reservations/holds/${id}/confirm`, { bookingReference })
+      .pipe(catchError(this.handleError));
+  }
+
+  releaseHold(id: string, reason?: string): Observable<ReservationHold> {
+    return this.http
+      .post<ReservationHold>(`${this.apiUrl}/reservations/holds/${id}/release`, { reason })
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Payments ----
+  createPayment(dto: CreatePaymentDto): Observable<Payment> {
+    return this.http.post<Payment>(`${this.apiUrl}/payments`, dto).pipe(catchError(this.handleError));
+  }
+
+  listPayments(params?: { bookingId?: string; customerId?: string; page?: number; limit?: number }): Observable<Paged<Payment>> {
+    let httpParams = new HttpParams();
+    if (params?.bookingId) httpParams = httpParams.set('bookingId', params.bookingId);
+    if (params?.customerId) httpParams = httpParams.set('customerId', params.customerId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Payment>>(`${this.apiUrl}/payments`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getPayment(id: string): Observable<Payment> {
+    return this.http.get<Payment>(`${this.apiUrl}/payments/${id}`).pipe(catchError(this.handleError));
+  }
+
+  verifyPayment(id: string, dto?: VerifyPaymentDto): Observable<Payment> {
+    return this.http
+      .post<Payment>(`${this.apiUrl}/payments/${id}/verify`, dto ?? {})
+      .pipe(catchError(this.handleError));
+  }
+
+  refundPayment(id: string, dto: RefundPaymentDto): Observable<Payment> {
+    return this.http
+      .post<Payment>(`${this.apiUrl}/payments/${id}/refund`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Check-in ----
+  generateQr(bookingId: string): Observable<any> {
+    return this.http
+      .post(`${this.apiUrl}/check-in/qr/generate`, { bookingId })
+      .pipe(catchError(this.handleError));
+  }
+
+  scanQr(dto: ScanQrDto): Observable<any> {
+    return this.http.post(`${this.apiUrl}/check-in/scan`, dto).pipe(catchError(this.handleError));
+  }
+
+  manualCheckIn(dto: ManualCheckInDto): Observable<any> {
+    return this.http.post(`${this.apiUrl}/check-in/manual`, dto).pipe(catchError(this.handleError));
+  }
+
+  getAttendance(bookingId: string): Observable<AttendanceRecord[]> {
+    return this.http
+      .get<AttendanceRecord[]>(`${this.apiUrl}/check-in/bookings/${bookingId}/attendance`)
+      .pipe(catchError(this.handleError));
+  }
+
+  completeBooking(id: string, noShow?: boolean): Observable<Booking> {
+    return this.http
+      .post<Booking>(`${this.apiUrl}/check-in/bookings/${id}/complete`, { noShow })
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Families ----
+  listFamilies(params?: { locationId?: string; isActive?: boolean; page?: number; limit?: number }): Observable<Paged<Family>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Family>>(`${this.apiUrl}/families`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  getFamily(id: string): Observable<Family> {
+    return this.http.get<Family>(`${this.apiUrl}/families/${id}`).pipe(catchError(this.handleError));
+  }
+
+  createFamily(dto: CreateFamilyDto): Observable<Family> {
+    return this.http.post<Family>(`${this.apiUrl}/families`, dto).pipe(catchError(this.handleError));
+  }
+
+  updateFamily(id: string, dto: Partial<CreateFamilyDto>): Observable<Family> {
+    return this.http.put<Family>(`${this.apiUrl}/families/${id}`, dto).pipe(catchError(this.handleError));
+  }
+
+  deleteFamily(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/families/${id}`).pipe(catchError(this.handleError));
+  }
+
+  addFamilyMember(familyId: string, dto: AddFamilyMemberDto): Observable<FamilyMember> {
+    return this.http
+      .post<FamilyMember>(`${this.apiUrl}/families/${familyId}/members`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateFamilyMember(familyId: string, memberId: string, dto: { relationship?: string; isGuardian?: boolean }): Observable<FamilyMember> {
+    return this.http
+      .patch<FamilyMember>(`${this.apiUrl}/families/${familyId}/members/${memberId}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  removeFamilyMember(familyId: string, memberId: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/families/${familyId}/members/${memberId}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Holidays ----
+  listHolidays(params?: { locationId?: string; page?: number; limit?: number }): Observable<Paged<Holiday>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Holiday>>(`${this.apiUrl}/holidays`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createHoliday(dto: CreateHolidayDto): Observable<Holiday> {
+    return this.http.post<Holiday>(`${this.apiUrl}/holidays`, dto).pipe(catchError(this.handleError));
+  }
+
+  // ---- Maintenance ----
+  listMaintenance(params?: { page?: number; limit?: number }): Observable<Paged<Maintenance>> {
+    let httpParams = new HttpParams();
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Maintenance>>(`${this.apiUrl}/maintenance`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createMaintenance(dto: CreateMaintenanceDto): Observable<Maintenance> {
+    return this.http.post<Maintenance>(`${this.apiUrl}/maintenance`, dto).pipe(catchError(this.handleError));
   }
 }
