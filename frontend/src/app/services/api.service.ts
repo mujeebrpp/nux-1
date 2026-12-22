@@ -127,6 +127,15 @@ import {
   ProductReturnItem,
   UpdateSalesOrderDto,
   ShopQueryDto,
+  StaffAssignment,
+  CreateStaffAssignmentDto,
+  UpdateStaffAssignmentDto,
+  StaffAssignmentQueryDto,
+  Incident,
+  CreateIncidentDto,
+  UpdateIncidentDto,
+  ResolveIncidentDto,
+  IncidentQueryDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -1588,6 +1597,102 @@ export class ApiService {
   addProductReturnItem(returnId: string, dto: CreateProductReturnItemDto): Observable<ProductReturnItem> {
     return this.http
       .post<ProductReturnItem>(`${this.apiUrl}/shop/returns/${returnId}/items`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Staff ----
+  listStaffAssignments(params?: {
+    locationId?: string;
+    userId?: string;
+    role?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<StaffAssignment>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.userId) httpParams = httpParams.set('userId', params.userId);
+    if (params?.role) httpParams = httpParams.set('role', params.role);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<StaffAssignment>>(`${this.apiUrl}/staff/assignments`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createStaffAssignment(dto: CreateStaffAssignmentDto): Observable<StaffAssignment> {
+    return this.http
+      .post<StaffAssignment>(`${this.apiUrl}/staff/assignments`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getStaffAssignment(id: string): Observable<StaffAssignment> {
+    return this.http
+      .get<StaffAssignment>(`${this.apiUrl}/staff/assignments/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateStaffAssignment(id: string, dto: Partial<CreateStaffAssignmentDto>): Observable<StaffAssignment> {
+    return this.http
+      .put<StaffAssignment>(`${this.apiUrl}/staff/assignments/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  deleteStaffAssignment(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/staff/assignments/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Incidents ----
+  listIncidents(params?: {
+    locationId?: string;
+    facilityId?: string;
+    status?: string;
+    severity?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Incident>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.facilityId) httpParams = httpParams.set('facilityId', params.facilityId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.severity) httpParams = httpParams.set('severity', params.severity);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Incident>>(`${this.apiUrl}/staff/incidents`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createIncident(dto: CreateIncidentDto): Observable<Incident> {
+    return this.http
+      .post<Incident>(`${this.apiUrl}/staff/incidents`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getIncident(id: string): Observable<Incident> {
+    return this.http
+      .get<Incident>(`${this.apiUrl}/staff/incidents/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateIncident(id: string, dto: Partial<CreateIncidentDto>): Observable<Incident> {
+    return this.http
+      .put<Incident>(`${this.apiUrl}/staff/incidents/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  resolveIncident(id: string, dto: ResolveIncidentDto): Observable<Incident> {
+    return this.http
+      .post<Incident>(`${this.apiUrl}/staff/incidents/${id}/resolve`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  deleteIncident(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/staff/incidents/${id}`)
       .pipe(catchError(this.handleError));
   }
 }

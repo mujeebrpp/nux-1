@@ -144,6 +144,8 @@ model Location {
   purchaseOrders       PurchaseOrder[]
   salesOrders          SalesOrder[]
   productReturns       ProductReturn[]
+  staffAssignments     StaffAssignment[]
+  incidents            Incident[]
 }
 
 model Facility {
@@ -158,6 +160,7 @@ model Facility {
   resources   Resource[]
   operatingHours OperatingHours[]
   maintenances   Maintenance[]
+  incidents      Incident[]
 }
 
 model Resource {
@@ -806,6 +809,10 @@ model User {
   productReturns    ProductReturn[]
   stockMovements    StockMovement[]
   purchaseOrders    PurchaseOrder[]
+  staffAssignments  StaffAssignment[]
+  incidents         Incident[] @relation("IncidentReportedBy")
+  assignmentsGiven  StaffAssignment[] @relation("StaffAssignedBy")
+  incidentsResolved Incident[] @relation("IncidentResolvedBy")
 }
 
 model RefreshToken {
@@ -1408,4 +1415,52 @@ model ProductReturnItem {
   updatedAt   DateTime @updatedAt
   @@index([returnId])
   @@index([productId])
+}
+
+// ============ OPERATIONS ============
+
+model StaffAssignment {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  role        String   // TRAINER, CARETAKER, STAFF
+  isPrimary   Boolean  @default(false)
+  assignedAt  DateTime @default(now())
+  assignedBy  String?
+  assignedByUser User? @relation("StaffAssignedBy", fields: [assignedBy], references: [id], onDelete: SetNull)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@unique([userId, locationId])
+  @@index([userId])
+  @@index([locationId])
+  @@index([isActive])
+}
+
+model Incident {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  title       String
+  description String?
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  facilityId  String?
+  facility    Facility? @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  reportedBy  String
+  reportedByUser User? @relation("IncidentReportedBy", fields: [reportedBy], references: [id], onDelete: SetNull)
+  status      String   // OPEN, INVESTIGATING, RESOLVED, CLOSED
+  severity    String   // LOW, MEDIUM, HIGH, CRITICAL
+  resolvedAt  DateTime?
+  resolvedBy  String?
+  resolvedByUser User? @relation("IncidentResolvedBy", fields: [resolvedBy], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([locationId])
+  @@index([facilityId])
+  @@index([reportedBy])
+  @@index([status])
+  @@index([severity])
+  @@index([code])
 }

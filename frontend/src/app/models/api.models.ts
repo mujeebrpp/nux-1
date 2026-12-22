@@ -1343,3 +1343,87 @@ export interface ShopQueryDto {
   page?: number;
   limit?: number;
 }
+
+export interface StaffAssignment {
+  id: string;
+  userId: string;
+  locationId: string;
+  role: string;
+  isPrimary: boolean;
+  assignedAt: string;
+  assignedBy?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateStaffAssignmentDto {
+  userId: string;
+  locationId: string;
+  role: string;
+  isPrimary?: boolean;
+  isActive?: boolean;
+}
+
+export interface UpdateStaffAssignmentDto {
+  role?: string;
+  isPrimary?: boolean;
+  isActive?: boolean;
+}
+
+export interface StaffAssignmentQueryDto {
+  locationId?: string;
+  userId?: string;
+  role?: string;
+  isActive?: boolean;
+  page?: number;
+  limit?: number;
+}
+
+export interface Incident {
+  id: string;
+  code: string;
+  title: string;
+  description?: string | null;
+  locationId: string;
+  facilityId?: string | null;
+  reportedBy: string;
+  status: string;
+  severity: string;
+  resolvedAt?: string | null;
+  resolvedBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateIncidentDto {
+  code: string;
+  title: string;
+  description?: string;
+  locationId: string;
+  facilityId?: string;
+  severity: string;
+  status?: string;
+}
+
+export interface UpdateIncidentDto {
+  title?: string;
+  description?: string;
+  facilityId?: string;
+  status?: string;
+  severity?: string;
+}
+
+export interface ResolveIncidentDto {
+  status: string;
+  resolutionNotes?: string;
+}
+
+export interface IncidentQueryDto {
+  locationId?: string;
+  facilityId?: string;
+  status?: string;
+  severity?: string;
+  page?: number;
+  limit?: number;
+}
