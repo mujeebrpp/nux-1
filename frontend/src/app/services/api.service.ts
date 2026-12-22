@@ -60,6 +60,9 @@ import {
   AssignMembershipDto,
   MembershipUsage,
   RecordMembershipUsageDto,
+  Refund,
+  FinancialEvent,
+  PaymentQueryDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -405,38 +408,6 @@ export class ApiService {
       .pipe(catchError(this.handleError));
   }
 
-  // ---- Payments ----
-  createPayment(dto: CreatePaymentDto): Observable<Payment> {
-    return this.http.post<Payment>(`${this.apiUrl}/payments`, dto).pipe(catchError(this.handleError));
-  }
-
-  listPayments(params?: { bookingId?: string; customerId?: string; page?: number; limit?: number }): Observable<Paged<Payment>> {
-    let httpParams = new HttpParams();
-    if (params?.bookingId) httpParams = httpParams.set('bookingId', params.bookingId);
-    if (params?.customerId) httpParams = httpParams.set('customerId', params.customerId);
-    if (params?.page) httpParams = httpParams.set('page', String(params.page));
-    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
-    return this.http
-      .get<Paged<Payment>>(`${this.apiUrl}/payments`, { params: httpParams })
-      .pipe(catchError(this.handleError));
-  }
-
-  getPayment(id: string): Observable<Payment> {
-    return this.http.get<Payment>(`${this.apiUrl}/payments/${id}`).pipe(catchError(this.handleError));
-  }
-
-  verifyPayment(id: string, dto?: VerifyPaymentDto): Observable<Payment> {
-    return this.http
-      .post<Payment>(`${this.apiUrl}/payments/${id}/verify`, dto ?? {})
-      .pipe(catchError(this.handleError));
-  }
-
-  refundPayment(id: string, dto: RefundPaymentDto): Observable<Payment> {
-    return this.http
-      .post<Payment>(`${this.apiUrl}/payments/${id}/refund`, dto)
-      .pipe(catchError(this.handleError));
-  }
-
   // ---- Check-in ----
   generateQr(bookingId: string): Observable<any> {
     return this.http
@@ -717,6 +688,109 @@ export class ApiService {
         `${this.apiUrl}/memberships/${membershipId}/usage`,
         { params: httpParams },
       )
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Payments ----
+  listPayments(params?: {
+    bookingId?: string;
+    customerId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Payment>> {
+    let httpParams = new HttpParams();
+    if (params?.bookingId) httpParams = httpParams.set('bookingId', params.bookingId);
+    if (params?.customerId) httpParams = httpParams.set('customerId', params.customerId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Payment>>(`${this.apiUrl}/payments`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createPayment(dto: CreatePaymentDto): Observable<Payment> {
+    return this.http
+      .post<Payment>(`${this.apiUrl}/payments`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getPayment(id: string): Observable<Payment> {
+    return this.http
+      .get<Payment>(`${this.apiUrl}/payments/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  verifyPayment(id: string, dto: VerifyPaymentDto): Observable<Payment> {
+    return this.http
+      .post<Payment>(`${this.apiUrl}/payments/${id}/verify`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  refundPayment(id: string, dto: RefundPaymentDto): Observable<Refund> {
+    return this.http
+      .post<Refund>(`${this.apiUrl}/payments/${id}/refund`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  approveRefund(refundId: string): Observable<Refund> {
+    return this.http
+      .post<Refund>(`${this.apiUrl}/payments/${refundId}/approve`, {})
+      .pipe(catchError(this.handleError));
+  }
+
+  completeRefund(refundId: string): Observable<Refund> {
+    return this.http
+      .post<Refund>(`${this.apiUrl}/payments/${refundId}/complete`, {})
+      .pipe(catchError(this.handleError));
+  }
+
+  rejectRefund(refundId: string, reason?: string): Observable<Refund> {
+    let httpParams = new HttpParams();
+    if (reason) httpParams = httpParams.set('reason', reason);
+    return this.http
+      .post<Refund>(
+        `${this.apiUrl}/payments/${refundId}/reject`,
+        {},
+        { params: httpParams },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  generateReceipt(bookingId: string, idempotencyKey?: string): Observable<Receipt> {
+    let httpParams = new HttpParams();
+    if (idempotencyKey) httpParams = httpParams.set('idempotencyKey', idempotencyKey);
+    return this.http
+      .post<Receipt>(
+        `${this.apiUrl}/payments/${bookingId}/receipts`,
+        {},
+        { params: httpParams },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  getReceipts(bookingId: string): Observable<Receipt[]> {
+    return this.http
+      .get<Receipt[]>(`${this.apiUrl}/payments/${bookingId}/receipts`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listFinancialEvents(params?: {
+    bookingId?: string;
+    paymentId?: string;
+    refundId?: string;
+    type?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<FinancialEvent>> {
+    let httpParams = new HttpParams();
+    if (params?.bookingId) httpParams = httpParams.set('bookingId', params.bookingId);
+    if (params?.paymentId) httpParams = httpParams.set('paymentId', params.paymentId);
+    if (params?.refundId) httpParams = httpParams.set('refundId', params.refundId);
+    if (params?.type) httpParams = httpParams.set('type', params.type);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<FinancialEvent>>(`${this.apiUrl}/financial-events`, { params: httpParams })
       .pipe(catchError(this.handleError));
   }
 }

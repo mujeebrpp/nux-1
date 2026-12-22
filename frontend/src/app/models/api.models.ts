@@ -296,6 +296,7 @@ export interface Payment {
   paidAt?: string | null;
   verifiedBy?: string | null;
   verifiedAt?: string | null;
+  idempotencyKey?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -306,6 +307,7 @@ export interface CreatePaymentDto {
   currency?: string;
   method: string;
   transactionId?: string;
+  idempotencyKey?: string;
 }
 
 export interface VerifyPaymentDto {
@@ -327,6 +329,7 @@ export interface Receipt {
   currency: string;
   issuedAt: string;
   pdfUrl?: string | null;
+  idempotencyKey?: string | null;
 }
 
 export interface CheckIn {
@@ -601,4 +604,37 @@ export interface RecordMembershipUsageDto {
   bookingId: string;
   benefitType?: string;
   amountSaved?: string;
+}
+
+export interface Refund {
+  id: string;
+  paymentId: string;
+  amount: string;
+  currency: string;
+  reason?: string | null;
+  status: string;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  processedAt?: string | null;
+  createdAt: string;
+}
+
+export interface FinancialEvent {
+  id: string;
+  type: string;
+  amount: string;
+  currency: string;
+  reference?: string | null;
+  bookingId?: string | null;
+  paymentId?: string | null;
+  refundId?: string | null;
+  actorId?: string | null;
+  createdAt: string;
+}
+
+export interface PaymentQueryDto {
+  bookingId?: string;
+  customerId?: string;
+  page?: number;
+  limit?: number;
 }

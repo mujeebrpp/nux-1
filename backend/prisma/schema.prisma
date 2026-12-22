@@ -123,6 +123,7 @@ model Location {
   scheduleTemplates ScheduleTemplate[]
   slots             Slot[]
   locationAssignments UserLocationAssignment[]
+  paymentReconciliations PaymentReconciliation[]
 }
 
 model Facility {
@@ -494,6 +495,7 @@ model Booking {
   capacityAllocations CapacityAllocation[]
   cancellations     BookingCancellation[]
   membershipUsages  MembershipUsage[]
+  financialEvents   FinancialEvent[]
   confirmedHold     ReservationHold?
   fromReschedules   BookingReschedule[] @relation("FromBooking")
   toReschedules     BookingReschedule[] @relation("ToBooking")
@@ -599,6 +601,8 @@ model Payment {
   paidAt      DateTime?
   verifiedBy  String?
   verifiedAt  DateTime?
+  idempotencyKey String? @unique
+  financialEvents FinancialEvent[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   refunds     Refund[]
@@ -616,6 +620,8 @@ model Receipt {
   currency    String   @default("INR")
   issuedAt    DateTime @default(now())
   pdfUrl      String?
+  idempotencyKey String? @unique
+  financialEvents FinancialEvent[]
 }
 
 model Refund {
@@ -625,9 +631,51 @@ model Refund {
   amount      Decimal
   currency    String   @default("INR")
   reason      String?
-  status      String   // PENDING, APPROVED, COMPLETED, REJECTED
+  status      RefundStatus @default(PENDING)
   createdAt   DateTime @default(now())
   processedAt DateTime?
+  approvedBy  String?
+  approvedAt  DateTime?
+  financialEvents FinancialEvent[]
+}
+
+enum RefundStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+  REJECTED
+}
+
+model FinancialEvent {
+  id          String   @id @default(uuid())
+  type        String   // PAYMENT_RECORDED, PAYMENT_VERIFIED, REFUND_REQUESTED, REFUND_APPROVED, REFUND_COMPLETED, REFUND_REJECTED, RECEIPT_GENERATED
+  amount      Decimal
+  currency    String   @default("INR")
+  reference   String?
+  bookingId   String?
+  booking     Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  paymentId   String?
+  payment     Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  refundId    String?
+  refund      Refund?  @relation(fields: [refundId], references: [id], onDelete: SetNull)
+  actorId     String?
+  actor       User? @relation(fields: [actorId], references: [id])
+  metadata    Json?
+  createdAt   DateTime @default(now())
+}
+
+model PaymentReconciliation {
+  id          String   @id @default(uuid())
+  date        DateTime @default(now())
+  locationId  String?
+  location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  totalCollected Decimal @default(0)
+  totalRefunded Decimal @default(0)
+  netAmount   Decimal @default(0)
+  currency    String   @default("INR")
+  reconciliationId String @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model BookingQR {
@@ -723,6 +771,7 @@ model User {
   locationAssignments UserLocationAssignment[]
   memberships Membership[]
   membershipUsages MembershipUsage[]
+  financialEvents FinancialEvent[]
 }
 
 model RefreshToken {

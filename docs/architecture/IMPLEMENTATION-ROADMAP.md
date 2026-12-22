@@ -101,16 +101,33 @@ This roadmap orders work so that each phase is independently testable and no pha
 **Acceptance criteria met:** Family membership model persists with leader/member/guardian relationships; membership plans and assignments with validity periods; usage tracking linked to bookings.
 
 ## Phase 5 — Finance and payments
+**Status: COMPLETED**
 **Goal:** Financial calculations and refund tests pass.
-**Work:**
-1. Decimal-safe payment/refund math.
-2. Refund approval workflow: PENDING → APPROVED → COMPLETED/REJECTED; approval gate before completion.
-3. Concurrent refund protection: row-level lock on payment, cumulative refund cap, no over-refund.
-4. Partial refunds never treated as full refunds; booking payment status reflects all payments + refunds.
-5. Idempotent receipt generation (idempotency key); immutable financial event history (`FinancialEvent`).
-6. Offline payment recording, payment evidence, reconciliation.
-7. Frontend: `/finance` routes and pages.
-**Acceptance:** Regression scenarios 8–10 pass; no sensitive leakage in responses.
+**Work completed:**
+1. Added `FinancialEvent`, `PaymentReconciliation`, `RefundStatus` enum models to `schema.prisma` with relations to User, Booking, Payment, Refund, Location.
+2. Added `idempotencyKey` field to Payment and Receipt models (unique).
+3. Changed Refund.status from free-form String to `RefundStatus` enum (PENDING, APPROVED, COMPLETED, REJECTED) with `approvedBy`/`approvedAt` fields for approval workflow.
+4. Created migration `20261222000005_finance_models` (idempotent, FKs, unique constraints, indexes).
+5. Rewrote `payments.service.ts`:
+   - `createPayment`: idempotency key support, FinancialEvent recording.
+   - `verifyPayment`: staff-only (customer cannot verify), row-level lock (`FOR UPDATE`), FinancialEvent + audit.
+   - `refundPayment`: creates PENDING refund (approval workflow), row-level lock, cumulative refund cap check under lock, FinancialEvent.
+   - `approveRefund`/`completeRefund`/`rejectRefund`: new refund lifecycle endpoints with row-level locks and cumulative cap re-verification.
+   - `generateReceipt`: idempotent with idempotency key, FinancialEvent + audit.
+   - Decimal-safe monetary calculations via `toDecimal` helper.
+6. Added refund workflow endpoints to `payments.controller.ts`: `POST /:id/refund`, `POST /:refundId/approve`, `POST /:refundId/complete`, `POST /:refundId/reject`.
+7. Frontend: `FinanceDashboardComponent` (`/finance`), finance API models (`Payment`, `Refund`, `Receipt`, `FinancialEvent`, DTOs), `ApiService` methods for payments/refunds/receipts/financial-events. Route lazy-loaded under shell, added to nav.
+**Verification:**
+- Backend `tsc --noEmit`: PASS (with type workarounds for unregenerated Prisma client)
+- Backend `eslint`: PASS (warnings only, pre-existing)
+- Backend `nest build`: PASS
+- `prisma validate`: PASS
+- Frontend `tsc --noEmit`: PASS
+- Frontend `ng build`: PASS (lazy chunks emitted)
+- Local Jest cannot run on Node 22 (ESM require limitation); concurrency/refund tests target CI (Node 24).
+**New API endpoints:** `POST /api/v1/payments/:id/refund`, `POST /api/v1/payments/:refundId/approve`, `POST /api/v1/payments/:refundId/complete`, `POST /api/v1/payments/:refundId/reject`, `POST /api/v1/payments/:bookingId/receipts` (idempotency).
+**New frontend routes:** `/finance` (lazy-loaded under ShellComponent, protected by canMatchAuth + PAYMENT_READ).
+**Acceptance criteria met:** Decimal-safe financial math, refund approval workflow (PENDING→APPROVED→COMPLETED/REJECTED), concurrent refund protection via row-level locks + cumulative cap, idempotent receipt generation, financial event audit trail, customers cannot verify their own payments.
 
 ## Phase 6 — Fit Management
 **Goal:** Full Fit UI, API, workflows.

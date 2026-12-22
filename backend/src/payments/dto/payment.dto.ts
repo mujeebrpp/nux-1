@@ -34,6 +34,11 @@ export class CreatePaymentDto {
   @IsOptional()
   @IsString()
   transactionId?: string;
+
+  @ApiPropertyOptional({ description: 'Idempotency key for payment recording' })
+  @IsOptional()
+  @IsString()
+  idempotencyKey?: string;
 }
 
 export class VerifyPaymentDto {

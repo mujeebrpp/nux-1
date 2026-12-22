@@ -81,7 +81,7 @@ export class PaymentsController {
   @Post(':id/refund')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('PAYMENT_REFUND')
-  @ApiOperation({ summary: 'Refund a payment (authorized staff only)' })
+  @ApiOperation({ summary: 'Request a refund (authorized staff only)' })
   @ApiParam({ name: 'id', type: String })
   refund(
     @Param('id') id: string,
@@ -89,5 +89,37 @@ export class PaymentsController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.payments.refundPayment(id, dto, user.sub, user);
+  }
+
+  @Post(':refundId/approve')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions('PAYMENT_REFUND')
+  @ApiOperation({ summary: 'Approve a pending refund (authorized staff only)' })
+  @ApiParam({ name: 'refundId', type: String })
+  approveRefund(@Param('refundId') refundId: string, @CurrentUser() user: AuthUser) {
+    return this.payments.approveRefund(refundId, user.sub, user);
+  }
+
+  @Post(':refundId/complete')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions('PAYMENT_REFUND')
+  @ApiOperation({ summary: 'Complete an approved refund (authorized staff only)' })
+  @ApiParam({ name: 'refundId', type: String })
+  completeRefund(@Param('refundId') refundId: string, @CurrentUser() user: AuthUser) {
+    return this.payments.completeRefund(refundId, user.sub, user);
+  }
+
+  @Post(':refundId/reject')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions('PAYMENT_REFUND')
+  @ApiOperation({ summary: 'Reject a pending refund (authorized staff only)' })
+  @ApiParam({ name: 'refundId', type: String })
+  @ApiQuery({ name: 'reason', required: false, type: String })
+  rejectRefund(
+    @CurrentUser() user: AuthUser,
+    @Param('refundId') refundId: string,
+    @Query('reason') reason?: string,
+  ) {
+    return this.payments.rejectRefund(refundId, user.sub, user, reason);
   }
 }
