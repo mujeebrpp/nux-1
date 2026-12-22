@@ -136,6 +136,24 @@ import {
   UpdateIncidentDto,
   ResolveIncidentDto,
   IncidentQueryDto,
+  Notification,
+  CreateNotificationDto,
+  NotificationPreference,
+  CreateNotificationPreferenceDto,
+  UpdateNotificationPreferenceDto,
+  NotificationDelivery,
+  CreateNotificationDeliveryDto,
+  OutboxEvent,
+  CreateOutboxEventDto,
+  OutboxEventQueryDto,
+  BookingAnalyticsResponse,
+  CapacityAnalyticsResponse,
+  RevenueAnalyticsResponse,
+  MemberAnalyticsResponse,
+  CafeAnalyticsResponse,
+  FarmAnalyticsResponse,
+  ShopAnalyticsResponse,
+  AnalyticsQueryDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -1693,6 +1711,277 @@ export class ApiService {
   deleteIncident(id: string): Observable<void> {
     return this.http
       .delete<void>(`${this.apiUrl}/staff/incidents/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Notifications ----
+  listNotifications(params?: {
+    userId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Notification>> {
+    let httpParams = new HttpParams();
+    if (params?.userId) httpParams = httpParams.set('userId', params.userId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Notification>>(`${this.apiUrl}/notifications`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createNotification(dto: CreateNotificationDto): Observable<Notification> {
+    return this.http
+      .post<Notification>(`${this.apiUrl}/notifications`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  markNotificationSent(id: string): Observable<Notification> {
+    return this.http
+      .post<Notification>(`${this.apiUrl}/notifications/${id}/sent`, {})
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Notification Preferences ----
+  getNotificationPreference(userId: string): Observable<NotificationPreference> {
+    return this.http
+      .get<NotificationPreference>(`${this.apiUrl}/notifications/preferences/${userId}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateNotificationPreference(
+    userId: string,
+    dto: Partial<CreateNotificationPreferenceDto>,
+  ): Observable<NotificationPreference> {
+    return this.http
+      .put<NotificationPreference>(
+        `${this.apiUrl}/notifications/preferences/${userId}`,
+        dto,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Notification Deliveries ----
+  listNotificationDeliveries(params?: {
+    notificationId?: string;
+    channel?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<NotificationDelivery>> {
+    let httpParams = new HttpParams();
+    if (params?.notificationId)
+      httpParams = httpParams.set('notificationId', params.notificationId);
+    if (params?.channel) httpParams = httpParams.set('channel', params.channel);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<NotificationDelivery>>(
+        `${this.apiUrl}/notifications/deliveries`,
+        { params: httpParams },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  createNotificationDelivery(
+    dto: CreateNotificationDeliveryDto,
+  ): Observable<NotificationDelivery> {
+    return this.http
+      .post<NotificationDelivery>(`${this.apiUrl}/notifications/deliveries`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  markDeliverySent(id: string, providerRef?: string): Observable<NotificationDelivery> {
+    let httpParams = new HttpParams();
+    if (providerRef) httpParams = httpParams.set('providerRef', providerRef);
+    return this.http
+      .post<NotificationDelivery>(
+        `${this.apiUrl}/notifications/deliveries/${id}/sent`,
+        {},
+        { params: httpParams },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  markDeliveryFailed(id: string, errorMessage?: string): Observable<NotificationDelivery> {
+    let httpParams = new HttpParams();
+    if (errorMessage) httpParams = httpParams.set('errorMessage', errorMessage);
+    return this.http
+      .post<NotificationDelivery>(
+        `${this.apiUrl}/notifications/deliveries/${id}/failed`,
+        {},
+        { params: httpParams },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Outbox Events ----
+  createOutboxEvent(dto: CreateOutboxEventDto): Observable<OutboxEvent> {
+    return this.http
+      .post<OutboxEvent>(`${this.apiUrl}/notifications/outbox`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listOutboxEvents(params?: {
+    aggregateType?: string;
+    aggregateId?: string;
+    eventType?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<OutboxEvent>> {
+    let httpParams = new HttpParams();
+    if (params?.aggregateType)
+      httpParams = httpParams.set('aggregateType', params.aggregateType);
+    if (params?.aggregateId)
+      httpParams = httpParams.set('aggregateId', params.aggregateId);
+    if (params?.eventType) httpParams = httpParams.set('eventType', params.eventType);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<OutboxEvent>>(`${this.apiUrl}/notifications/outbox`, {
+        params: httpParams,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  markOutboxPublished(id: string): Observable<OutboxEvent> {
+    return this.http
+      .post<OutboxEvent>(
+        `${this.apiUrl}/notifications/outbox/${id}/published`,
+        {},
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  markOutboxFailed(id: string, errorMessage?: string): Observable<OutboxEvent> {
+    let httpParams = new HttpParams();
+    if (errorMessage) httpParams = httpParams.set('errorMessage', errorMessage);
+    return this.http
+      .post<OutboxEvent>(
+        `${this.apiUrl}/notifications/outbox/${id}/failed`,
+        {},
+        { params: httpParams },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Analytics ----
+  bookingAnalytics(params?: AnalyticsQueryDto): Observable<BookingAnalyticsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.startDate) httpParams = httpParams.set('startDate', params.startDate);
+    if (params?.endDate) httpParams = httpParams.set('endDate', params.endDate);
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.businessArea)
+      httpParams = httpParams.set('businessArea', params.businessArea);
+    if (params?.facilityId) httpParams = httpParams.set('facilityId', params.facilityId);
+    if (params?.bookingType) httpParams = httpParams.set('bookingType', params.bookingType);
+    if (params?.bookingStatus)
+      httpParams = httpParams.set('bookingStatus', params.bookingStatus);
+    if (params?.paymentStatus)
+      httpParams = httpParams.set('paymentStatus', params.paymentStatus);
+    if (params?.staffId) httpParams = httpParams.set('staffId', params.staffId);
+    return this.http
+      .get<BookingAnalyticsResponse>(`${this.apiUrl}/analytics/bookings`, {
+        params: httpParams,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  capacityAnalytics(params?: {
+    startDate?: string;
+    endDate?: string;
+    locationId?: string;
+  }): Observable<CapacityAnalyticsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.startDate) httpParams = httpParams.set('startDate', params.startDate);
+    if (params?.endDate) httpParams = httpParams.set('endDate', params.endDate);
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    return this.http
+      .get<CapacityAnalyticsResponse>(`${this.apiUrl}/analytics/capacity`, {
+        params: httpParams,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  revenueAnalytics(params?: {
+    startDate?: string;
+    endDate?: string;
+    locationId?: string;
+  }): Observable<RevenueAnalyticsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.startDate) httpParams = httpParams.set('startDate', params.startDate);
+    if (params?.endDate) httpParams = httpParams.set('endDate', params.endDate);
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    return this.http
+      .get<RevenueAnalyticsResponse>(`${this.apiUrl}/analytics/revenue`, {
+        params: httpParams,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  memberAnalytics(params?: {
+    startDate?: string;
+    endDate?: string;
+    locationId?: string;
+  }): Observable<MemberAnalyticsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.startDate) httpParams = httpParams.set('startDate', params.startDate);
+    if (params?.endDate) httpParams = httpParams.set('endDate', params.endDate);
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    return this.http
+      .get<MemberAnalyticsResponse>(`${this.apiUrl}/analytics/members`, {
+        params: httpParams,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  cafeAnalytics(params?: {
+    startDate?: string;
+    endDate?: string;
+    locationId?: string;
+  }): Observable<CafeAnalyticsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.startDate) httpParams = httpParams.set('startDate', params.startDate);
+    if (params?.endDate) httpParams = httpParams.set('endDate', params.endDate);
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    return this.http
+      .get<CafeAnalyticsResponse>(`${this.apiUrl}/analytics/cafe`, {
+        params: httpParams,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  farmAnalytics(params?: {
+    startDate?: string;
+    endDate?: string;
+    locationId?: string;
+  }): Observable<FarmAnalyticsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.startDate) httpParams = httpParams.set('startDate', params.startDate);
+    if (params?.endDate) httpParams = httpParams.set('endDate', params.endDate);
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    return this.http
+      .get<FarmAnalyticsResponse>(`${this.apiUrl}/analytics/farm`, {
+        params: httpParams,
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  shopAnalytics(params?: {
+    startDate?: string;
+    endDate?: string;
+    locationId?: string;
+  }): Observable<ShopAnalyticsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.startDate) httpParams = httpParams.set('startDate', params.startDate);
+    if (params?.endDate) httpParams = httpParams.set('endDate', params.endDate);
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    return this.http
+      .get<ShopAnalyticsResponse>(`${this.apiUrl}/analytics/shop`, {
+        params: httpParams,
+      })
       .pipe(catchError(this.handleError));
   }
 }

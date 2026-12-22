@@ -36,6 +36,7 @@ import { CafeModule } from './cafe/cafe.module';
 import { FarmModule } from './farm/farm.module';
 import { ShopModule } from './shop/shop.module';
 import { StaffModule } from './staff/staff.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { StaffModule } from './staff/staff.module';
     FarmModule,
     ShopModule,
     StaffModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [PermissionsGuard, LocationScopeGuard, HoldExpiryScheduler],

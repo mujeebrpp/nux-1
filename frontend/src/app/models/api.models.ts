@@ -1427,3 +1427,236 @@ export interface IncidentQueryDto {
   page?: number;
   limit?: number;
 }
+
+export interface Notification {
+  id: string;
+  userId?: string | null;
+  bookingId?: string | null;
+  type: string;
+  channel: string;
+  recipient?: string | null;
+  subject?: string | null;
+  content?: string | null;
+  status: string;
+  sentAt?: string | null;
+  createdAt: string;
+}
+
+export interface CreateNotificationDto {
+  userId?: string;
+  bookingId?: string;
+  type: string;
+  channel: string;
+  recipient?: string;
+  subject?: string;
+  content: string;
+  status?: string;
+}
+
+export interface NotificationPreference {
+  id: string;
+  userId: string;
+  email: boolean;
+  sms: boolean;
+  whatsapp: boolean;
+  inApp: boolean;
+  bookingCreated: boolean;
+  holdExpiring: boolean;
+  bookingConfirmed: boolean;
+  paymentRecorded: boolean;
+  paymentVerified: boolean;
+  receiptGenerated: boolean;
+  bookingCancelled: boolean;
+  bookingRescheduled: boolean;
+  maintenanceClosure: boolean;
+  reminder: boolean;
+  checkIn: boolean;
+  membershipExpiry: boolean;
+  orderConfirmation: boolean;
+  orderStatus: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateNotificationPreferenceDto {
+  userId: string;
+  email?: boolean;
+  sms?: boolean;
+  whatsapp?: boolean;
+  inApp?: boolean;
+  bookingCreated?: boolean;
+  holdExpiring?: boolean;
+  bookingConfirmed?: boolean;
+  paymentRecorded?: boolean;
+  paymentVerified?: boolean;
+  receiptGenerated?: boolean;
+  bookingCancelled?: boolean;
+  bookingRescheduled?: boolean;
+  maintenanceClosure?: boolean;
+  reminder?: boolean;
+  checkIn?: boolean;
+  membershipExpiry?: boolean;
+  orderConfirmation?: boolean;
+  orderStatus?: boolean;
+}
+
+export interface UpdateNotificationPreferenceDto {
+  email?: boolean;
+  sms?: boolean;
+  whatsapp?: boolean;
+  inApp?: boolean;
+  bookingCreated?: boolean;
+  holdExpiring?: boolean;
+  bookingConfirmed?: boolean;
+  paymentRecorded?: boolean;
+  paymentVerified?: boolean;
+  receiptGenerated?: boolean;
+  bookingCancelled?: boolean;
+  bookingRescheduled?: boolean;
+  maintenanceClosure?: boolean;
+  reminder?: boolean;
+  checkIn?: boolean;
+  membershipExpiry?: boolean;
+  orderConfirmation?: boolean;
+  orderStatus?: boolean;
+}
+
+export interface NotificationDelivery {
+  id: string;
+  notificationId: string;
+  userId?: string | null;
+  channel: string;
+  recipient: string;
+  status: string;
+  providerRef?: string | null;
+  errorMessage?: string | null;
+  sentAt?: string | null;
+  createdAt: string;
+}
+
+export interface CreateNotificationDeliveryDto {
+  notificationId: string;
+  userId?: string;
+  channel: string;
+  recipient: string;
+  status?: string;
+  providerRef?: string;
+  errorMessage?: string;
+  sentAt?: string;
+}
+
+export interface OutboxEvent {
+  id: string;
+  aggregateType: string;
+  aggregateId: string;
+  eventType: string;
+  payload: any;
+  status: string;
+  publishedAt?: string | null;
+  errorMessage?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateOutboxEventDto {
+  aggregateType: string;
+  aggregateId: string;
+  eventType: string;
+  payload: any;
+  status?: string;
+}
+
+export interface OutboxEventQueryDto {
+  aggregateType?: string;
+  aggregateId?: string;
+  eventType?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface BookingAnalyticsResponse {
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  completedBookings: number;
+  noShowBookings: number;
+  totalRevenue: string;
+  totalRefunded: string;
+  netRevenue: string;
+  averageBookingValue: string;
+  occupancyRate: string;
+  byStatus: { status: string; count: number }[];
+  byType: { type: string; count: number }[];
+  byDay: { date: string; count: number; revenue: string }[];
+}
+
+export interface CapacityAnalyticsResponse {
+  totalCapacity: number;
+  consumedCapacity: number;
+  remainingCapacity: number;
+  utilizationRate: string;
+  bySlot: { slotId: string; startTime: string; endTime: string; capacity: number; consumed: number; remaining: number }[];
+  byResource: { resourceId: string; name: string; capacity: number; consumed: number; utilization: string }[];
+}
+
+export interface RevenueAnalyticsResponse {
+  totalRevenue: string;
+  totalRefunded: string;
+  netRevenue: string;
+  byPaymentMethod: { method: string; amount: string; count: number }[];
+  byPaymentStatus: { status: string; amount: string; count: number }[];
+  byDay: { date: string; revenue: string; refunded: string; net: string }[];
+  byLocation: { locationId: string; name: string; revenue: string }[];
+}
+
+export interface MemberAnalyticsResponse {
+  totalMembers: number;
+  activeMembers: number;
+  expiredMembers: number;
+  expiringSoon: number;
+  byPlan: { planId: string; planName: string; count: number }[];
+  usageByDay: { date: string; count: number }[];
+}
+
+export interface CafeAnalyticsResponse {
+  totalOrders: number;
+  totalRevenue: string;
+  averageOrderValue: string;
+  byStatus: { status: string; count: number }[];
+  byDay: { date: string; count: number; revenue: string }[];
+  topItems: { itemId: string; name: string; quantity: number; revenue: string }[];
+}
+
+export interface FarmAnalyticsResponse {
+  totalVisits: number;
+  totalParticipants: number;
+  totalTrainingSessions: number;
+  totalTrainingAttendees: number;
+  byStatus: { status: string; count: number }[];
+  byZone: { zoneId: string; name: string; visits: number }[];
+  byDay: { date: string; visits: number }[];
+}
+
+export interface ShopAnalyticsResponse {
+  totalOrders: number;
+  totalRevenue: string;
+  totalRefunded: string;
+  netRevenue: string;
+  byStatus: { status: string; count: number }[];
+  byPaymentStatus: { status: string; amount: string; count: number }[];
+  topProducts: { productId: string; name: string; quantity: number; revenue: string }[];
+  lowStock: { productId: string; name: string; sku: string; stock: number; minStock: number }[];
+}
+
+export interface AnalyticsQueryDto {
+  startDate?: string;
+  endDate?: string;
+  locationId?: string;
+  businessArea?: string;
+  facilityId?: string;
+  bookingType?: string;
+  bookingStatus?: string;
+  paymentStatus?: string;
+  staffId?: string;
+}

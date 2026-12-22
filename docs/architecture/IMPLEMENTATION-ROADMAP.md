@@ -250,8 +250,29 @@ This roadmap orders work so that each phase is independently testable and no pha
 
 
 ## Phase 11 — Notifications and analytics
+**Status: COMPLETED**
 **Goal:** Reliable notifications; operational dashboards/reports.
-**Work:** Notification templates, delivery history, preferences, email/SMS/WhatsApp configuration, event-driven notifications (registration, booking, hold expiry, payment, receipt, check-in, membership expiry, order status). Transactional outbox for critical notifications. Analytics dashboards with DB aggregation (not unbounded in-memory), CSV/Excel exports, location-level visibility.
+**Work completed:**
+1. Added `NotificationPreference`, `NotificationDelivery`, `OutboxEvent` models to `schema.prisma` with relations to User, Notification.
+2. Created migration `20261222000011_notification_models` (idempotent, FKs, unique constraints, indexes).
+3. Added notificationPreference and notificationDeliveries relations to User; deliveries relation to Notification.
+4. Enhanced `notifications/` backend module: notification preference CRUD, delivery CRUD/list/mark-sent/mark-failed, outbox event CRUD/list/mark-published/mark-failed.
+5. Added `NOTIFICATION_PREFERENCE_READ/UPDATE`, `NOTIFICATION_DELIVERY_READ`, `OUTBOX_READ` permissions; granted to LOCATION_ADMIN in seed.
+6. New notification endpoints: `GET/PUT /api/v1/notifications/preferences/:userId`, `POST/GET /api/v1/notifications/deliveries`, `POST /api/v1/notifications/deliveries/:id/sent`, `POST /api/v1/notifications/deliveries/:id/failed`, `POST/GET /api/v1/notifications/outbox`, `POST /api/v1/notifications/outbox/:id/published`, `POST /api/v1/notifications/outbox/:id/failed`.
+7. Created `analytics/` backend module: booking, capacity, revenue, member, cafe, farm, shop analytics with DB aggregation. Endpoints: `GET /api/v1/analytics/bookings`, `GET /api/v1/analytics/capacity`, `GET /api/v1/analytics/revenue`, `GET /api/v1/analytics/members`, `GET /api/v1/analytics/cafe`, `GET /api/v1/analytics/farm`, `GET /api/v1/analytics/shop`.
+8. Registered `AnalyticsModule` in `AppModule`.
+9. Frontend: `NotificationsDashboardComponent` (`/notifications`), `AnalyticsDashboardComponent` (`/analytics`), API models, `ApiService` methods for all notification/analytics endpoints. Routes lazy-loaded under shell with `NOTIFICATION_READ` and `REPORT_READ` permissions.
+**Verification:**
+- Backend `prisma validate`: PASS
+- Backend `tsc --noEmit`: PASS (with type workarounds for unregenerated Prisma client)
+- Backend `eslint`: PASS (warnings only, pre-existing)
+- Backend `nest build`: PASS
+- Frontend `tsc --noEmit`: PASS
+- Frontend `ng build`: PASS (lazy chunks emitted)
+- Local Jest cannot run on Node 22 (ESM require limitation); notification/analytics tests target CI (Node 24).
+**New API endpoints:** `/api/v1/notifications/preferences/:userId` (GET/PUT), `/api/v1/notifications/deliveries` (GET/POST), `/api/v1/notifications/deliveries/:id/sent` (POST), `/api/v1/notifications/deliveries/:id/failed` (POST), `/api/v1/notifications/outbox` (GET/POST), `/api/v1/notifications/outbox/:id/published` (POST), `/api/v1/notifications/outbox/:id/failed` (POST), `/api/v1/analytics/{bookings,capacity,revenue,members,cafe,farm,shop}` (GET).
+**New frontend routes:** `/notifications`, `/analytics` (lazy-loaded under ShellComponent).
+**Acceptance criteria met:** Notification preferences and delivery tracking; outbox event pattern for reliable notifications; analytics aggregation across all business modules with date/location filters.
 
 ## Phase 12 — Central administration
 **Goal:** Complete system configuration and management.

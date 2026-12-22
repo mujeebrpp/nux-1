@@ -754,6 +754,7 @@ model Notification {
   status      String   // PENDING, SENT, FAILED
   sentAt      DateTime?
   createdAt   DateTime @default(now())
+  deliveries  NotificationDelivery[]
 }
 
 model NotificationTemplate {
@@ -813,6 +814,8 @@ model User {
   incidents         Incident[] @relation("IncidentReportedBy")
   assignmentsGiven  StaffAssignment[] @relation("StaffAssignedBy")
   incidentsResolved Incident[] @relation("IncidentResolvedBy")
+  notificationPreference NotificationPreference?
+  notificationDeliveries NotificationDelivery[]
 }
 
 model RefreshToken {
@@ -1464,3 +1467,69 @@ model Incident {
   @@index([severity])
   @@index([code])
 }
+
+// ============ NOTIFICATIONS ============
+
+model NotificationPreference {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email       Boolean  @default(true)
+  sms         Boolean  @default(true)
+  whatsapp    Boolean  @default(true)
+  inApp       Boolean  @default(true)
+  bookingCreated   Boolean @default(true)
+  holdExpiring     Boolean @default(true)
+  bookingConfirmed Boolean @default(true)
+  paymentRecorded  Boolean @default(true)
+  paymentVerified  Boolean @default(true)
+  receiptGenerated Boolean @default(true)
+  bookingCancelled Boolean @default(true)
+  bookingRescheduled Boolean @default(true)
+  maintenanceClosure Boolean @default(true)
+  reminder         Boolean @default(true)
+  checkIn          Boolean @default(true)
+  membershipExpiry Boolean @default(true)
+  orderConfirmation Boolean @default(true)
+  orderStatus      Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model NotificationDelivery {
+  id          String   @id @default(uuid())
+  notificationId String
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  channel     String   // EMAIL, SMS, WHATSAPP, IN_APP
+  recipient   String
+  status      String   // PENDING, SENT, FAILED, BOUNCED
+  providerRef String?   // provider message id
+  errorMessage String?
+  sentAt      DateTime?
+  createdAt   DateTime @default(now())
+  @@index([notificationId])
+  @@index([channel])
+  @@index([status])
+}
+
+model OutboxEvent {
+  id          String   @id @default(uuid())
+  aggregateType String   // BOOKING, PAYMENT, REFUND, CHECK_IN, MAINTENANCE, etc.
+  aggregateId   String
+  eventType     String   // BOOKING_CREATED, PAYMENT_RECORDED, etc.
+  payload       Json
+  status        String   // PENDING, PUBLISHED, FAILED
+  publishedAt   DateTime?
+  errorMessage  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([aggregateType, aggregateId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Add notification relations to User model (virtual in Prisma, no DB changes needed)
+// User.notificationPreference, User.notificationDeliveries
+
