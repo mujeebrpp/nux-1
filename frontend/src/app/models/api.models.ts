@@ -540,3 +540,65 @@ export interface UpdateResourceGroupDto {
 export interface AddGroupResourceDto {
   resourceId: string;
 }
+
+export interface MembershipPlan {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  price: string;
+  currency: string;
+  durationMonths: number;
+  benefits?: any;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateMembershipPlanDto {
+  code: string;
+  name: string;
+  description?: string;
+  price: string;
+  currency?: string;
+  durationMonths: number;
+  benefits?: any;
+  isActive?: boolean;
+}
+
+export interface Membership {
+  id: string;
+  planId: string;
+  userId: string;
+  familyId?: string | null;
+  startDate: string;
+  endDate: string;
+  isActive: boolean;
+  usageCount: number;
+  plan?: MembershipPlan | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssignMembershipDto {
+  userId: string;
+  planId: string;
+  familyId?: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface MembershipUsage {
+  id: string;
+  membershipId: string;
+  bookingId?: string | null;
+  usedAt: string;
+  benefitType?: string | null;
+  amountSaved?: string | null;
+}
+
+export interface RecordMembershipUsageDto {
+  bookingId: string;
+  benefitType?: string;
+  amountSaved?: string;
+}

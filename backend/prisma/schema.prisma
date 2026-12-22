@@ -214,6 +214,7 @@ model Family {
   updatedAt   DateTime @updatedAt
   members     FamilyMember[]
   bookings    Booking[]
+  memberships Membership[]
 }
 
 model FamilyMember {
@@ -226,6 +227,52 @@ model FamilyMember {
   isGuardian  Boolean  @default(false)
   joinedAt    DateTime @default(now())
   @@unique([familyId, userId])
+}
+
+model MembershipPlan {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  price       Decimal
+  currency    String   @default("INR")
+  durationMonths Int   // validity period in months
+  benefits    Json?    // membership benefits (discount, priority booking, etc.)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  memberships Membership[]
+}
+
+model Membership {
+  id            String   @id @default(uuid())
+  planId        String
+  plan          MembershipPlan @relation(fields: [planId], references: [id])
+  userId        String
+  user          User @relation(fields: [userId], references: [id])
+  familyId      String?
+  family        Family? @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  startDate     DateTime
+  endDate       DateTime
+  isActive      Boolean  @default(true)
+  usageCount    Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  usages        MembershipUsage[]
+  @@unique([userId, planId, familyId])
+}
+
+model MembershipUsage {
+  id          String   @id @default(uuid())
+  membershipId String
+  membership  Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User @relation(fields: [userId], references: [id])
+  bookingId   String?
+  booking     Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  usedAt      DateTime @default(now())
+  benefitType String?
+  amountSaved Decimal?
 }
 
 model BookingCategory {
@@ -446,6 +493,7 @@ model Booking {
   checkIns          CheckIn[]
   capacityAllocations CapacityAllocation[]
   cancellations     BookingCancellation[]
+  membershipUsages  MembershipUsage[]
   confirmedHold     ReservationHold?
   fromReschedules   BookingReschedule[] @relation("FromBooking")
   toReschedules     BookingReschedule[] @relation("ToBooking")
@@ -673,6 +721,8 @@ model User {
   ledFamilies   Family[]
   familyMembers FamilyMember[]
   locationAssignments UserLocationAssignment[]
+  memberships Membership[]
+  membershipUsages MembershipUsage[]
 }
 
 model RefreshToken {

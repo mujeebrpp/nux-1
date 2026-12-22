@@ -30,6 +30,7 @@ import { CheckInModule } from './check-in/check-in.module';
 import { HolidaysModule } from './holidays/holidays.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { MembershipsModule } from './memberships/memberships.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     HolidaysModule,
     MaintenanceModule,
     NotificationsModule,
+    MembershipsModule,
   ],
   controllers: [AppController],
   providers: [PermissionsGuard, LocationScopeGuard, HoldExpiryScheduler],

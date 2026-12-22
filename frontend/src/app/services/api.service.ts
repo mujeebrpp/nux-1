@@ -54,6 +54,12 @@ import {
   CreateResourceGroupDto,
   UpdateResourceGroupDto,
   AddGroupResourceDto,
+  MembershipPlan,
+  CreateMembershipPlanDto,
+  Membership,
+  AssignMembershipDto,
+  MembershipUsage,
+  RecordMembershipUsageDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -625,6 +631,91 @@ export class ApiService {
     return this.http
       .delete<void>(
         `${this.apiUrl}/resource-groups/${groupId}/resources/${resourceId}`,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Membership Plans ----
+  listMembershipPlans(): Observable<MembershipPlan[]> {
+    return this.http
+      .get<MembershipPlan[]>(`${this.apiUrl}/memberships/plans`)
+      .pipe(catchError(this.handleError));
+  }
+
+  createMembershipPlan(dto: CreateMembershipPlanDto): Observable<MembershipPlan> {
+    return this.http
+      .post<MembershipPlan>(`${this.apiUrl}/memberships/plans`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Memberships ----
+  listMemberships(params?: {
+    userId?: string;
+    familyId?: string;
+    planId?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Membership>> {
+    let httpParams = new HttpParams();
+    if (params?.userId) httpParams = httpParams.set('userId', params.userId);
+    if (params?.familyId) httpParams = httpParams.set('familyId', params.familyId);
+    if (params?.planId) httpParams = httpParams.set('planId', params.planId);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Membership>>(`${this.apiUrl}/memberships`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  assignMembership(dto: AssignMembershipDto): Observable<Membership> {
+    return this.http
+      .post<Membership>(`${this.apiUrl}/memberships`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getMyMembership(): Observable<Membership> {
+    return this.http
+      .get<Membership>(`${this.apiUrl}/memberships/me`)
+      .pipe(catchError(this.handleError));
+  }
+
+  getMembership(id: string): Observable<Membership> {
+    return this.http
+      .get<Membership>(`${this.apiUrl}/memberships/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  deactivateMembership(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/memberships/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  recordMembershipUsage(
+    membershipId: string,
+    dto: RecordMembershipUsageDto,
+  ): Observable<MembershipUsage> {
+    return this.http
+      .post<MembershipUsage>(
+        `${this.apiUrl}/memberships/${membershipId}/usage`,
+        dto,
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  listMembershipUsage(
+    membershipId: string,
+    params?: { page?: number; limit?: number },
+  ): Observable<Paged<MembershipUsage>> {
+    let httpParams = new HttpParams();
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<MembershipUsage>>(
+        `${this.apiUrl}/memberships/${membershipId}/usage`,
+        { params: httpParams },
       )
       .pipe(catchError(this.handleError));
   }
