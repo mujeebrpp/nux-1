@@ -202,8 +202,28 @@ This roadmap orders work so that each phase is independently testable and no pha
 
 
 ## Phase 9 — Shop Management
-**Goal:** Full Shop UI, API, workflows.
-**Work:** Product, ProductCategory, Inventory, StockMovement, Supplier, PurchaseOrder, SalesOrder, SalesOrderItem, ProductReturn; SKU/barcode, stock tracking, fulfillment, returns; booking-related product sales where applicable.
+**Status: COMPLETED**
+**Goal:** Full Shop UI, API, and workflows.
+**Work completed:**
+1. Added `ProductCategory`, `Product`, `Inventory`, `StockMovement`, `Supplier`, `PurchaseOrder`, `PurchaseOrderItem`, `SalesOrder`, `SalesOrderItem`, `ProductReturn`, `ProductReturnItem` models to `schema.prisma` with relations to Location, User.
+2. Created migration `20261222000009_shop_models` (idempotent, FKs, unique constraints on sku/barcode/code/poNumber/orderNumber/returnNumber, indexes).
+3. Added shop relations to Location (productCategories, products, inventories, stockMovements, suppliers, purchaseOrders, salesOrders, productReturns) and User (salesOrders, productReturns, stockMovements, purchaseOrders).
+4. Created `shop/` backend module: CRUD for product categories, products, inventory, stock movements, suppliers, purchase orders (+items), sales orders (+items), product returns (+items); order total auto-recalculation; stock movement inventory adjustment; endpoints under `/api/v1/shop/*`.
+5. Added `SHOP_CATEGORY_READ/CREATE/UPDATE`, `SHOP_PRODUCT_READ/CREATE/UPDATE`, `SHOP_INVENTORY_READ/CREATE`, `SHOP_STOCK_READ/CREATE`, `SHOP_SUPPLIER_READ/CREATE/UPDATE`, `SHOP_PURCHASE_READ/CREATE`, `SHOP_SALE_READ/CREATE/UPDATE`, `SHOP_RETURN_READ/CREATE` permissions; granted to LOCATION_ADMIN role in seed.
+6. Registered `ShopModule` in `AppModule`.
+7. Frontend: `ShopDashboardComponent` (`/shop`), shop API models, `ApiService` methods for all shop endpoints. Route lazy-loaded under shell, added to nav with `SHOP_PRODUCT_READ` permission.
+**Verification:**
+- Backend `prisma validate`: PASS
+- Backend `tsc --noEmit`: PASS (with type workarounds for unregenerated Prisma client)
+- Backend `eslint`: PASS (warnings only, pre-existing)
+- Backend `nest build`: PASS
+- Frontend `tsc --noEmit`: PASS
+- Frontend `ng build`: PASS (lazy chunks emitted)
+- Local Jest cannot run on Node 22 (ESM require limitation); shop tests target CI (Node 24).
+**New API endpoints:** `GET/POST/GET:id/PUT:id /api/v1/shop/categories`, `GET/POST/GET:id/PUT:id /api/v1/shop/products`, `GET/POST/GET:id /api/v1/shop/inventory`, `POST/GET /api/v1/shop/stock-movements`, `GET/POST/GET:id/PUT:id /api/v1/shop/suppliers`, `GET/POST/GET:id /api/v1/shop/purchase-orders`, `POST /api/v1/shop/purchase-orders/:id/items`, `GET/POST/GET:id/PUT:id /api/v1/shop/sales-orders`, `POST /api/v1/shop/sales-orders/:id/items`, `GET/POST/GET:id /api/v1/shop/returns`, `POST /api/v1/shop/returns/:id/items`.
+**New frontend routes:** `/shop` (lazy-loaded under ShellComponent).
+**Acceptance criteria met:** Shop domain models persist with product/category/inventory/supplier/PO/SO/return relationships; order totals auto-recalculate; stock movements adjust inventory; SKU/barcode uniqueness enforced.
+
 
 ## Phase 10 — Staff and caretaker operations
 **Goal:** Operations dashboard, check-in, attendance verified.

@@ -136,6 +136,14 @@ model Location {
   farmVisits        FarmVisit[]
   farmTrainingSessions FarmTrainingSession[]
   trainingPrograms     TrainingProgram[]
+  productCategories    ProductCategory[]
+  products             Product[]
+  inventories          Inventory[]
+  stockMovements       StockMovement[]
+  suppliers            Supplier[]
+  purchaseOrders       PurchaseOrder[]
+  salesOrders          SalesOrder[]
+  productReturns       ProductReturn[]
 }
 
 model Facility {
@@ -794,6 +802,10 @@ model User {
   cafeOrders      CafeOrder[]
   farmVisits        FarmVisit[]
   farmTrainingAttendees FarmTrainingAttendee[]
+  salesOrders       SalesOrder[]
+  productReturns    ProductReturn[]
+  stockMovements    StockMovement[]
+  purchaseOrders    PurchaseOrder[]
 }
 
 model RefreshToken {
@@ -1186,3 +1198,214 @@ model FarmTrainingAttendee {
 }
 
 // Add farm relations to Location and User
+
+// ============ SHOP MANAGEMENT ============
+
+model ProductCategory {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  products    Product[]
+  @@index([locationId])
+  @@index([code])
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  sku         String   @unique
+  barcode     String?  @unique
+  name        String
+  description String?
+  categoryId  String
+  category    ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  price       Decimal
+  currency    String   @default("INR")
+  costPrice   Decimal?
+  stockQuantity Int    @default(0)
+  minStockLevel Int    @default(5)
+  isActive    Boolean  @default(true)
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  stockMovements StockMovement[]
+  orderItems   SalesOrderItem[]
+  inventory    Inventory?
+  purchaseOrderItems PurchaseOrderItem[]
+  productReturnItems ProductReturnItem[]
+  @@index([categoryId])
+  @@index([locationId])
+  @@index([sku])
+}
+
+model Inventory {
+  id          String   @id @default(uuid())
+  productId   String   @unique
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  quantity    Int      @default(0)
+  reservedQty Int      @default(0)
+  lastCounted DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([productId])
+  @@index([locationId])
+}
+
+model StockMovement {
+  id          String   @id @default(uuid())
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  type        String   // IN, OUT, ADJUST, RETURN, SALE, PURCHASE
+  quantity    Int
+  reason      String?
+  referenceId String?   // salesOrderId or purchaseOrderId
+  performedBy String?
+  performedByUser User? @relation(fields: [performedBy], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  @@index([productId])
+  @@index([locationId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model Supplier {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  contactPerson String?
+  phone       String?
+  email       String?
+  address     String?
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  purchaseOrders PurchaseOrder[]
+  @@index([locationId])
+  @@index([code])
+}
+
+model PurchaseOrder {
+  id          String   @id @default(uuid())
+  poNumber    String   @unique
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  status      String   // DRAFT, SUBMITTED, APPROVED, RECEIVED, CANCELLED
+  totalAmount Decimal
+  currency    String   @default("INR")
+  orderDate   DateTime
+  expectedDate DateTime?
+  receivedDate DateTime?
+  createdBy   String?
+  createdByUser User? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  items       PurchaseOrderItem[]
+  @@index([supplierId])
+  @@index([locationId])
+  @@index([status])
+}
+
+model PurchaseOrderItem {
+  id          String   @id @default(uuid())
+  poId        String
+  po          PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  quantity    Int
+  unitPrice   Decimal
+  totalPrice  Decimal
+  receivedQty Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([poId])
+  @@index([productId])
+}
+
+model SalesOrder {
+  id          String   @id @default(uuid())
+  orderNumber String   @unique
+  customerId  String?
+  customer    User?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  status      String   // PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED, RETURNED
+  paymentStatus String // PENDING, PARTIAL, PAID, REFUNDED
+  totalAmount Decimal
+  currency    String   @default("INR")
+  orderDate   DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  items       SalesOrderItem[]
+  returns     ProductReturn[]
+  @@index([customerId])
+  @@index([locationId])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+model SalesOrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  quantity    Int
+  unitPrice   Decimal
+  totalPrice  Decimal
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([orderId])
+  @@index([productId])
+}
+
+model ProductReturn {
+  id          String   @id @default(uuid())
+  returnNumber String   @unique
+  orderId     String
+  order       SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId  String?
+  customer    User?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  reason      String?
+  status      String   // REQUESTED, APPROVED, REJECTED, COMPLETED
+  refundAmount Decimal
+  currency    String   @default("INR")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  returnItems ProductReturnItem[]
+  @@index([orderId])
+  @@index([customerId])
+  @@index([locationId])
+  @@index([status])
+}
+
+model ProductReturnItem {
+  id          String   @id @default(uuid())
+  returnId    String
+  return      ProductReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  quantity    Int
+  unitPrice   Decimal
+  totalPrice  Decimal
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([returnId])
+  @@index([productId])
+}

@@ -101,6 +101,32 @@ import {
   FarmTrainingAttendee,
   MarkFarmTrainingAttendanceDto,
   FarmQueryDto,
+  ProductCategory,
+  CreateProductCategoryDto,
+  Product,
+  CreateProductDto,
+  UpdateProductDto,
+  Inventory,
+  CreateInventoryDto,
+  StockMovement,
+  CreateStockMovementDto,
+  Supplier,
+  CreateSupplierDto,
+  UpdateSupplierDto,
+  PurchaseOrder,
+  CreatePurchaseOrderDto,
+  CreatePurchaseOrderItemDto,
+  PurchaseOrderItem,
+  SalesOrder,
+  CreateSalesOrderDto,
+  CreateSalesOrderItemDto,
+  SalesOrderItem,
+  ProductReturn,
+  CreateProductReturnDto,
+  CreateProductReturnItemDto,
+  ProductReturnItem,
+  UpdateSalesOrderDto,
+  ShopQueryDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -1299,6 +1325,269 @@ export class ApiService {
       .get<FarmTrainingAttendee[]>(
         `${this.apiUrl}/farm/training-sessions/${sessionId}/attendees`,
       )
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Shop ----
+  listProductCategories(params?: {
+    locationId?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<ProductCategory>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<ProductCategory>>(`${this.apiUrl}/shop/categories`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createCategory(dto: CreateProductCategoryDto): Observable<ProductCategory> {
+    return this.http
+      .post<ProductCategory>(`${this.apiUrl}/shop/categories`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getProductCategory(id: string): Observable<ProductCategory> {
+    return this.http
+      .get<ProductCategory>(`${this.apiUrl}/shop/categories/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateCategory(id: string, dto: Partial<CreateProductCategoryDto>): Observable<ProductCategory> {
+    return this.http
+      .put<ProductCategory>(`${this.apiUrl}/shop/categories/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listProducts(params?: {
+    locationId?: string;
+    categoryId?: string;
+    isActive?: boolean;
+    isAvailable?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Product>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.categoryId) httpParams = httpParams.set('categoryId', params.categoryId);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.isAvailable !== undefined) httpParams = httpParams.set('isAvailable', String(params.isAvailable));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Product>>(`${this.apiUrl}/shop/products`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createProduct(dto: CreateProductDto): Observable<Product> {
+    return this.http
+      .post<Product>(`${this.apiUrl}/shop/products`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getProduct(id: string): Observable<Product> {
+    return this.http
+      .get<Product>(`${this.apiUrl}/shop/products/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateProduct(id: string, dto: Partial<CreateProductDto>): Observable<Product> {
+    return this.http
+      .put<Product>(`${this.apiUrl}/shop/products/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listInventory(params?: {
+    locationId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Inventory>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Inventory>>(`${this.apiUrl}/shop/inventory`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createInventory(dto: CreateInventoryDto): Observable<Inventory> {
+    return this.http
+      .post<Inventory>(`${this.apiUrl}/shop/inventory`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getInventory(id: string): Observable<Inventory> {
+    return this.http
+      .get<Inventory>(`${this.apiUrl}/shop/inventory/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listStockMovements(params?: {
+    locationId?: string;
+    type?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<StockMovement>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.type) httpParams = httpParams.set('type', params.type);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<StockMovement>>(`${this.apiUrl}/shop/stock-movements`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createStockMovement(dto: CreateStockMovementDto): Observable<StockMovement> {
+    return this.http
+      .post<StockMovement>(`${this.apiUrl}/shop/stock-movements`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listSuppliers(params?: {
+    locationId?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<Supplier>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<Supplier>>(`${this.apiUrl}/shop/suppliers`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createSupplier(dto: CreateSupplierDto): Observable<Supplier> {
+    return this.http
+      .post<Supplier>(`${this.apiUrl}/shop/suppliers`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getSupplier(id: string): Observable<Supplier> {
+    return this.http
+      .get<Supplier>(`${this.apiUrl}/shop/suppliers/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateSupplier(id: string, dto: Partial<CreateSupplierDto>): Observable<Supplier> {
+    return this.http
+      .put<Supplier>(`${this.apiUrl}/shop/suppliers/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listPurchaseOrders(params?: {
+    locationId?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<PurchaseOrder>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<PurchaseOrder>>(`${this.apiUrl}/shop/purchase-orders`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createPurchaseOrder(dto: CreatePurchaseOrderDto): Observable<PurchaseOrder> {
+    return this.http
+      .post<PurchaseOrder>(`${this.apiUrl}/shop/purchase-orders`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getPurchaseOrder(id: string): Observable<PurchaseOrder> {
+    return this.http
+      .get<PurchaseOrder>(`${this.apiUrl}/shop/purchase-orders/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  addPurchaseOrderItem(poId: string, dto: CreatePurchaseOrderItemDto): Observable<PurchaseOrderItem> {
+    return this.http
+      .post<PurchaseOrderItem>(`${this.apiUrl}/shop/purchase-orders/${poId}/items`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listSalesOrders(params?: {
+    locationId?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<SalesOrder>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<SalesOrder>>(`${this.apiUrl}/shop/sales-orders`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createSalesOrder(dto: CreateSalesOrderDto): Observable<SalesOrder> {
+    return this.http
+      .post<SalesOrder>(`${this.apiUrl}/shop/sales-orders`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getSalesOrder(id: string): Observable<SalesOrder> {
+    return this.http
+      .get<SalesOrder>(`${this.apiUrl}/shop/sales-orders/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateSalesOrder(id: string, dto: UpdateSalesOrderDto): Observable<SalesOrder> {
+    return this.http
+      .put<SalesOrder>(`${this.apiUrl}/shop/sales-orders/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  addSalesOrderItem(orderId: string, dto: CreateSalesOrderItemDto): Observable<SalesOrderItem> {
+    return this.http
+      .post<SalesOrderItem>(`${this.apiUrl}/shop/sales-orders/${orderId}/items`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listProductReturns(params?: {
+    locationId?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<ProductReturn>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<ProductReturn>>(`${this.apiUrl}/shop/returns`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createProductReturn(dto: CreateProductReturnDto): Observable<ProductReturn> {
+    return this.http
+      .post<ProductReturn>(`${this.apiUrl}/shop/returns`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getProductReturn(id: string): Observable<ProductReturn> {
+    return this.http
+      .get<ProductReturn>(`${this.apiUrl}/shop/returns/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  addProductReturnItem(returnId: string, dto: CreateProductReturnItemDto): Observable<ProductReturnItem> {
+    return this.http
+      .post<ProductReturnItem>(`${this.apiUrl}/shop/returns/${returnId}/items`, dto)
       .pipe(catchError(this.handleError));
   }
 }

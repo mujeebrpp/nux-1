@@ -1075,3 +1075,271 @@ export interface FarmQueryDto {
   page?: number;
   limit?: number;
 }
+
+export interface ProductCategory {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  locationId: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateProductCategoryDto {
+  code: string;
+  name: string;
+  description?: string;
+  locationId: string;
+  isActive?: boolean;
+}
+
+export interface Product {
+  id: string;
+  sku: string;
+  barcode?: string | null;
+  name: string;
+  description?: string | null;
+  categoryId: string;
+  locationId: string;
+  price: string;
+  currency: string;
+  costPrice?: string | null;
+  stockQuantity: number;
+  minStockLevel: number;
+  isActive: boolean;
+  isAvailable: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateProductDto {
+  sku: string;
+  barcode?: string;
+  name: string;
+  description?: string;
+  categoryId: string;
+  locationId: string;
+  price: string;
+  costPrice?: string;
+  stockQuantity?: number;
+  minStockLevel?: number;
+  isActive?: boolean;
+  isAvailable?: boolean;
+}
+
+export interface UpdateProductDto {
+  name?: string;
+  description?: string;
+  categoryId?: string;
+  price?: string;
+  costPrice?: string;
+  stockQuantity?: number;
+  minStockLevel?: number;
+  isActive?: boolean;
+  isAvailable?: boolean;
+}
+
+export interface Inventory {
+  id: string;
+  productId: string;
+  locationId: string;
+  quantity: number;
+  reservedQty: number;
+  lastCounted?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateInventoryDto {
+  productId: string;
+  locationId: string;
+  quantity?: number;
+}
+
+export interface StockMovement {
+  id: string;
+  productId: string;
+  locationId: string;
+  type: string;
+  quantity: number;
+  reason?: string | null;
+  referenceId?: string | null;
+  performedBy?: string | null;
+  createdAt: string;
+}
+
+export interface CreateStockMovementDto {
+  productId: string;
+  type: string;
+  quantity: number;
+  reason?: string;
+  referenceId?: string;
+  performedBy?: string;
+}
+
+export interface Supplier {
+  id: string;
+  code: string;
+  name: string;
+  contactPerson?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  locationId: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSupplierDto {
+  code: string;
+  name: string;
+  contactPerson?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  locationId: string;
+  isActive?: boolean;
+}
+
+export interface UpdateSupplierDto {
+  name?: string;
+  contactPerson?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  isActive?: boolean;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  poNumber: string;
+  supplierId: string;
+  locationId: string;
+  status: string;
+  totalAmount: string;
+  currency: string;
+  orderDate: string;
+  expectedDate?: string | null;
+  receivedDate?: string | null;
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePurchaseOrderDto {
+  supplierId: string;
+  locationId: string;
+  orderDate: string;
+  expectedDate?: string;
+}
+
+export interface CreatePurchaseOrderItemDto {
+  productId: string;
+  quantity: number;
+  unitPrice: string;
+}
+
+export interface PurchaseOrderItem {
+  id: string;
+  poId: string;
+  productId: string;
+  quantity: number;
+  unitPrice: string;
+  totalPrice: string;
+  receivedQty: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SalesOrder {
+  id: string;
+  orderNumber: string;
+  customerId?: string | null;
+  locationId: string;
+  status: string;
+  paymentStatus: string;
+  totalAmount: string;
+  currency: string;
+  orderDate: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSalesOrderDto {
+  customerId?: string;
+  locationId: string;
+}
+
+export interface CreateSalesOrderItemDto {
+  productId: string;
+  quantity: number;
+  unitPrice?: string;
+}
+
+export interface SalesOrderItem {
+  id: string;
+  orderId: string;
+  productId: string;
+  quantity: number;
+  unitPrice: string;
+  totalPrice: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductReturn {
+  id: string;
+  returnNumber: string;
+  orderId: string;
+  customerId?: string | null;
+  locationId: string;
+  reason?: string | null;
+  status: string;
+  refundAmount: string;
+  currency: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateProductReturnDto {
+  orderId: string;
+  customerId?: string;
+  locationId: string;
+  reason?: string;
+}
+
+export interface CreateProductReturnItemDto {
+  productId: string;
+  quantity: number;
+  unitPrice?: string;
+}
+
+export interface ProductReturnItem {
+  id: string;
+  returnId: string;
+  productId: string;
+  quantity: number;
+  unitPrice: string;
+  totalPrice: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateSalesOrderDto {
+  status?: string;
+  paymentStatus?: string;
+}
+
+export interface ShopQueryDto {
+  locationId?: string;
+  categoryId?: string;
+  status?: string;
+  type?: string;
+  isActive?: boolean;
+  isAvailable?: boolean;
+  page?: number;
+  limit?: number;
+}
