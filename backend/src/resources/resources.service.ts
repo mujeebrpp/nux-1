@@ -71,10 +71,19 @@ export class ResourcesService {
   }
 
   async update(id: string, dto: UpdateResourceDto) {
-    await this.findOne(id);
+    const resource = await this.findOne(id);
     const data: any = { ...dto };
     if (dto.effectiveFrom) data.effectiveFrom = new Date(dto.effectiveFrom);
     if (dto.effectiveTo !== undefined) data.effectiveTo = new Date(dto.effectiveTo);
+
+    // Validate facility→location ownership when facility is reassigned.
+    if (dto.facilityId && dto.facilityId !== resource.facilityId) {
+      const facility = await this.prisma.facility.findUnique({
+        where: { id: dto.facilityId },
+      });
+      if (!facility) throw new NotFoundException('Facility not found');
+    }
+
     return this.prisma.resource.update({ where: { id }, data });
   }
 

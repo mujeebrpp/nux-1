@@ -15,6 +15,8 @@ import { SeedModule } from './seed/seed.module';
 import { LocationsModule } from './locations/locations.module';
 import { FacilitiesModule } from './facilities/facilities.module';
 import { ResourcesModule } from './resources/resources.module';
+import { OperatingHoursModule } from './operating-hours/operating-hours.module';
+import { ResourceGroupsModule } from './resource-groups/resource-groups.module';
 import { FamiliesModule } from './families/families.module';
 import { BookingCatalogModule } from './booking-catalog/booking-catalog.module';
 import { SchedulingModule } from './scheduling/scheduling.module';
@@ -45,6 +47,8 @@ import { NotificationsModule } from './notifications/notifications.module';
     LocationsModule,
     FacilitiesModule,
     ResourcesModule,
+    OperatingHoursModule,
+    ResourceGroupsModule,
     FamiliesModule,
     BookingCatalogModule,
     SchedulingModule,

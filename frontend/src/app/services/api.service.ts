@@ -47,6 +47,13 @@ import {
   CreateHolidayDto,
   Maintenance,
   CreateMaintenanceDto,
+  OperatingHours,
+  CreateOperatingHoursDto,
+  UpdateOperatingHoursDto,
+  ResourceGroup,
+  CreateResourceGroupDto,
+  UpdateResourceGroupDto,
+  AddGroupResourceDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -524,5 +531,101 @@ export class ApiService {
 
   createMaintenance(dto: CreateMaintenanceDto): Observable<Maintenance> {
     return this.http.post<Maintenance>(`${this.apiUrl}/maintenance`, dto).pipe(catchError(this.handleError));
+  }
+
+  // ---- Operating Hours ----
+  listOperatingHours(params?: {
+    locationId?: string;
+    facilityId?: string;
+    resourceId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<OperatingHours>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.facilityId) httpParams = httpParams.set('facilityId', params.facilityId);
+    if (params?.resourceId) httpParams = httpParams.set('resourceId', params.resourceId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<OperatingHours>>(`${this.apiUrl}/operating-hours`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createOperatingHours(dto: CreateOperatingHoursDto): Observable<OperatingHours> {
+    return this.http
+      .post<OperatingHours>(`${this.apiUrl}/operating-hours`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getOperatingHours(id: string): Observable<OperatingHours> {
+    return this.http
+      .get<OperatingHours>(`${this.apiUrl}/operating-hours/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateOperatingHours(id: string, dto: UpdateOperatingHoursDto): Observable<OperatingHours> {
+    return this.http
+      .put<OperatingHours>(`${this.apiUrl}/operating-hours/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  deleteOperatingHours(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/operating-hours/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Resource Groups ----
+  listResourceGroups(params?: {
+    locationId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<ResourceGroup>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<ResourceGroup>>(`${this.apiUrl}/resource-groups`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createResourceGroup(dto: CreateResourceGroupDto): Observable<ResourceGroup> {
+    return this.http
+      .post<ResourceGroup>(`${this.apiUrl}/resource-groups`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getResourceGroup(id: string): Observable<ResourceGroup> {
+    return this.http
+      .get<ResourceGroup>(`${this.apiUrl}/resource-groups/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateResourceGroup(id: string, dto: UpdateResourceGroupDto): Observable<ResourceGroup> {
+    return this.http
+      .put<ResourceGroup>(`${this.apiUrl}/resource-groups/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  deleteResourceGroup(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/resource-groups/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  addGroupResource(groupId: string, dto: AddGroupResourceDto): Observable<ResourceGroup> {
+    return this.http
+      .post<ResourceGroup>(`${this.apiUrl}/resource-groups/${groupId}/resources`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  removeGroupResource(groupId: string, resourceId: string): Observable<void> {
+    return this.http
+      .delete<void>(
+        `${this.apiUrl}/resource-groups/${groupId}/resources/${resourceId}`,
+      )
+      .pipe(catchError(this.handleError));
   }
 }

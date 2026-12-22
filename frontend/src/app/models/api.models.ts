@@ -478,3 +478,65 @@ export interface UserLocationAssignment {
   assignedAt: string;
   assignedBy?: string | null;
 }
+
+export interface OperatingHours {
+  id: string;
+  locationId: string | null;
+  facilityId: string | null;
+  resourceId: string | null;
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+  isClosed: boolean;
+  breakStart: string | null;
+  breakEnd: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateOperatingHoursDto {
+  locationId: string;
+  facilityId?: string;
+  resourceId?: string;
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+  isClosed?: boolean;
+  breakStart?: string;
+  breakEnd?: string;
+}
+
+export interface UpdateOperatingHoursDto {
+  facilityId?: string;
+  resourceId?: string;
+  dayOfWeek?: number;
+  openTime?: string;
+  closeTime?: string;
+  isClosed?: boolean;
+  breakStart?: string;
+  breakEnd?: string;
+}
+
+export interface ResourceGroup {
+  id: string;
+  code: string;
+  name: string;
+  locationId: string;
+  members: { id: string; resourceId: string }[];
+}
+
+export interface CreateResourceGroupDto {
+  code: string;
+  name: string;
+  locationId: string;
+  resourceIds?: string[];
+}
+
+export interface UpdateResourceGroupDto {
+  name?: string;
+  locationId?: string;
+}
+
+export interface AddGroupResourceDto {
+  resourceId: string;
+}

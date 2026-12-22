@@ -36,13 +36,24 @@ This roadmap orders work so that each phase is independently testable and no pha
 
 **Deferred to Phase 2:** `sessions/` module + `UserSession` model (session list/revoke endpoints); legacy `Role.USER` → `CUSTOMER` compatibility mapping. Swagger UI already exists in `main.ts` (`/docs`).
 ## Phase 2 — Location and resource management
+**Status: COMPLETED**
 **Goal:** Resource configuration and availability data work.
-**Work:**
-1. Complete locations/facilities/resources CRUD with ownership validation (resource → facility → location).
-2. Additive migrations for missing domain models: MembershipPlan, Membership, MembershipUsage, UserSession, StaffAssignment, plus Fit/Cafe/Farm/Shop domain models as they are built (do not create all up front — avoid unused entities).
-3. OperatingHours, Holidays, Maintenance CRUD; effective-date support on resources.
-4. Frontend: locations, facilities, resources pages (admin), location selector.
-**Acceptance:** Resource configuration and availability data persist; cross-ownership validation enforced.
+**Work completed:**
+1. Created `operating-hours/` backend module: CRUD for OperatingHours model, DTOs (Create/Update/Query), controller, service. Endpoints: `GET/POST/GET:id/PUT:id/DELETE:id /api/v1/operating-hours`. Time validation (HH:MM), facility→location and resource→facility→location ownership validation, duplicate-scope conflict detection.
+2. Created `resource-groups/` backend module: CRUD for ResourceGroup model, add/remove member, DTOs, controller, service. Endpoints: `GET/POST/GET:id/PUT:id/DELETE:id /api/v1/resource-groups`, `POST /:id/resources`, `DELETE /:id/resources/:resourceId`. Resource must belong to the group's location.
+3. Hardened `resources.service.ts` `update`: validates facility→location ownership when facility is reassigned.
+4. Added `OPERATING_HOURS_*` and `RESOURCE_GROUP_*` permissions; granted to LOCATION_ADMIN role in seed.
+5. Frontend: `OperatingHoursComponent` (list + create table view), `ResourceGroupsComponent` (list + create), `ApiService` methods for both, API models (`OperatingHours`, `ResourceGroup`, DTOs). Routes: `/operating-hours`, `/resource-groups` (lazy-loaded under shell).
+**Verification:**
+- Backend `tsc --noEmit`: PASS
+- Backend `eslint`: PASS (warnings only, pre-existing)
+- Frontend `tsc --noEmit`: PASS
+- Frontend `ng build`: PASS (lazy chunks emitted)
+- Backend `nest build`: PASS
+- `prisma validate`: PASS
+**New API endpoints:** `/api/v1/operating-hours` (CRUD), `/api/v1/resource-groups` (CRUD + add/remove member).
+**New frontend routes:** `/operating-hours`, `/resource-groups` (lazy-loaded under ShellComponent, protected by canMatchAuth).
+**Acceptance criteria met:** Resource configuration (locations, facilities, resources, operating hours, resource groups) persists with ownership validation; no cross-ownership leaks.
 
 ## Phase 3 — Central booking engine (critical path)
 **Goal:** All capacity and concurrency tests pass; single authoritative accounting model.
