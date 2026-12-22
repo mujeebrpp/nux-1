@@ -48,46 +48,46 @@ export class PaymentsController {
 
   @Get()
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'List payments' })
+  @ApiOperation({ summary: 'List payments (own payments; admin may filter by customer)' })
   @ApiQuery({ name: 'bookingId', required: false, type: String })
   @ApiQuery({ name: 'customerId', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  list(@Query() query: PaymentQueryDto) {
-    return this.payments.listPayments(query);
+  list(@Query() query: PaymentQueryDto, @CurrentUser() user: AuthUser) {
+    return this.payments.listPayments(query, user);
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Get a payment' })
+  @ApiOperation({ summary: 'Get a payment (owner or admin)' })
   @ApiParam({ name: 'id', type: String })
-  get(@Param('id') id: string) {
-    return this.payments.getPayment(id);
+  get(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.payments.getPayment(id, user);
   }
 
   @Post(':id/verify')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('PAYMENT_VERIFY')
-  @ApiOperation({ summary: 'Verify a payment' })
+  @ApiOperation({ summary: 'Verify a payment (authorized staff only)' })
   @ApiParam({ name: 'id', type: String })
   verify(
     @Param('id') id: string,
     @Body() dto: VerifyPaymentDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.payments.verifyPayment(id, dto, user.sub);
+    return this.payments.verifyPayment(id, dto, user.sub, user);
   }
 
   @Post(':id/refund')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('PAYMENT_REFUND')
-  @ApiOperation({ summary: 'Refund a payment' })
+  @ApiOperation({ summary: 'Refund a payment (authorized staff only)' })
   @ApiParam({ name: 'id', type: String })
   refund(
     @Param('id') id: string,
     @Body() dto: RefundPaymentDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.payments.refundPayment(id, dto, user.sub);
+    return this.payments.refundPayment(id, dto, user.sub, user);
   }
 }

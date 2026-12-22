@@ -23,6 +23,11 @@ export class ScanQrDto {
   @IsOptional()
   @IsString()
   locationId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  participantId?: string;
 }
 
 export class ManualCheckInDto {

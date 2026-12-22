@@ -2,7 +2,8 @@
 module.exports = {
   testEnvironment: 'node',
   transform: {
-    '^.+\\.(ts|js)$': ['ts-jest', { tsconfig: 'tsconfig.spec.json', diagnostics: false }],
+    '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.spec.json', diagnostics: false }],
+    '^.+\\.js$': ['babel-jest', { presets: [['@babel/preset-env', { targets: { node: 'current' } }]] }],
   },
   transformIgnorePatterns: [],
   moduleFileExtensions: ['js', 'json', 'ts'],

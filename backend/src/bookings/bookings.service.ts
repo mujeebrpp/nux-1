@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import {
   Injectable,
   NotFoundException,
@@ -13,13 +14,14 @@ import {
   RescheduleBookingDto,
   BookingQueryDto,
 } from './dto/booking.dto';
+import type { AuthUser } from '../common/decorators/auth.decorators';
 
 export interface Paged<T> {
   data: T[];
   meta: { page: number; limit: number; total: number };
 }
 
-function paged(page: number, limit: number) {
+function paged(page?: string | number, limit?: string | number) {
   const p = Math.max(parseInt(String(page ?? '1'), 10), 1);
   const l = Math.min(Math.max(parseInt(String(limit ?? '10'), 10), 1), 100);
   return { page: p, limit: l, skip: (p - 1) * l };
@@ -29,9 +31,63 @@ function reference(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
 }
 
+// Canonical booking state machine: current status -> allowed next statuses.
+const BOOKING_TRANSITIONS: Record<string, string[]> = {
+  PENDING: ['CONFIRMED', 'CANCELLED', 'REJECTED'],
+  HELD: ['CONFIRMED', 'EXPIRED', 'RELEASED'],
+  CONFIRMED: ['CANCELLED', 'COMPLETED', 'NO_SHOW'],
+  CANCELLED: [],
+  REJECTED: [],
+  COMPLETED: [],
+  NO_SHOW: [],
+  EXPIRED: [],
+  RELEASED: [],
+};
+
+function isValidTransition(from: string, to: string): boolean {
+  return BOOKING_TRANSITIONS[from]?.includes(to) ?? false;
+}
+
+function isGlobalRole(role: string): boolean {
+  return role === 'SUPERADMIN' || role === 'ADMIN';
+}
+
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  // ---- Access helpers ----
+
+  private async bookingOwnedByOrAccessible(
+    tx: Prisma.TransactionClient,
+    bookingId: string,
+    user: AuthUser | null,
+  ) {
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+      select: {
+        id: true,
+        customerId: true,
+        locationId: true,
+        status: true,
+        categoryId: true,
+        familyId: true,
+        packageId: true,
+        bookingType: true,
+        slotDate: true,
+        participantCount: true,
+        totalAmount: true,
+        currency: true,
+        paymentStatus: true,
+        priceSnapshot: true,
+        slots: { select: { slotId: true } },
+      },
+    });
+    if (!booking) return null;
+    const isOwner = user ? booking.customerId === user.sub : false;
+    const isAdmin = isGlobalRole(user?.role ?? '');
+    return { booking, isOwner, isAdmin };
+  }
 
   // ---- Create ----
   async createBooking(dto: CreateBookingDto, customerId: string) {
@@ -61,7 +117,6 @@ export class BookingsService {
       throw new BadRequestException('Requested participants exceed slot capacity');
     }
 
-    // Category rule checks
     const category = await this.prisma.bookingCategory.findUnique({
       where: { id: dto.categoryId },
     });
@@ -91,7 +146,7 @@ export class BookingsService {
       }
     }
 
-    // Price snapshot
+    // Price snapshot (immutable at booking time).
     let totalAmount = 0;
     let priceSnapshot: any = { currency: 'INR', items: [] };
     if (dto.packageId) {
@@ -116,6 +171,43 @@ export class BookingsService {
       }
     }
 
+    // Validate resources belong to the requested location/facility; never
+    // silently ignore unknown, inactive or unavailable resources.
+    const resourceIds = (dto.resourceIds ?? []).filter(Boolean);
+    const validatedResources: { id: string; quantity: number }[] = [];
+    if (resourceIds.length > 0) {
+      const resources = await this.prisma.resource.findMany({
+        where: { id: { in: resourceIds } },
+        include: { facility: true },
+      });
+      const requestedSet = new Set(resourceIds);
+      const foundSet = new Set(resources.map((r) => r.id));
+      const unknown = [...requestedSet].filter((id) => !foundSet.has(id));
+      if (unknown.length > 0) {
+        throw new BadRequestException(
+          `Unknown or unavailable resources: ${unknown.join(', ')}`,
+        );
+      }
+      for (const resource of resources) {
+        if (!resource.isActive) {
+          throw new BadRequestException(
+            `Resource ${resource.code} is inactive`,
+          );
+        }
+        if (resource.underMaintenance) {
+          throw new BadRequestException(
+            `Resource ${resource.code} is under maintenance`,
+          );
+        }
+        if (resource.facility.locationId !== dto.locationId) {
+          throw new BadRequestException(
+            `Resource ${resource.code} does not belong to location ${dto.locationId}`,
+          );
+        }
+        validatedResources.push({ id: resource.id, quantity: 1 });
+      }
+    }
+
     return await this.prisma.$transaction(async (tx) => {
       // Row-level lock on the slot to prevent concurrent overbooking.
       await tx.$queryRawUnsafe(
@@ -135,7 +227,10 @@ export class BookingsService {
           hold: { status: 'ACTIVE' },
         },
       });
-      const remaining = Math.max(lockedSlot.capacity - lockedSlot.bookedCount - activeHolds, 0);
+      const remaining = Math.max(
+        lockedSlot.capacity - lockedSlot.bookedCount - activeHolds,
+        0,
+      );
       if (participants > remaining) {
         throw new ConflictException('Insufficient remaining capacity');
       }
@@ -170,22 +265,18 @@ export class BookingsService {
         data: { bookedCount: lockedSlot.bookedCount + participants },
       });
 
-      if (dto.resourceIds && dto.resourceIds.length > 0) {
-        for (const resourceId of dto.resourceIds) {
-          const resource = await tx.resource.findUnique({ where: { id: resourceId } });
-          if (!resource) continue;
-          await tx.bookingResource.create({
-            data: { bookingId: booking.id, resourceId, quantity: 1 },
-          });
-          await tx.capacityAllocation.create({
-            data: {
-              bookingId: booking.id,
-              slotId: lockedSlot.id,
-              resourceId,
-              quantity: 1,
-            },
-          });
-        }
+      for (const resource of validatedResources) {
+        await tx.bookingResource.create({
+          data: { bookingId: booking.id, resourceId: resource.id, quantity: resource.quantity },
+        });
+        await tx.capacityAllocation.create({
+          data: {
+            bookingId: booking.id,
+            slotId: lockedSlot.id,
+            resourceId: resource.id,
+            quantity: resource.quantity,
+          },
+        });
       }
 
       await tx.bookingEvent.create({
@@ -202,17 +293,44 @@ export class BookingsService {
   }
 
   // ---- Confirm ----
-  async confirmBooking(id: string, actorId: string, dto?: ConfirmBookingDto) {
-    const booking = await this.prisma.booking.findUnique({ where: { id } });
-    if (!booking) throw new NotFoundException('Booking not found');
-    if (booking.status === 'CONFIRMED') {
-      throw new ConflictException('Booking already confirmed');
-    }
-    if (booking.status === 'CANCELLED') {
-      throw new BadRequestException('Cannot confirm a cancelled booking');
-    }
-
+  async confirmBooking(id: string, actorId: string, dto?: ConfirmBookingDto, user?: AuthUser | null) {
     return await this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({ where: { id } });
+      if (!booking) throw new NotFoundException('Booking not found');
+
+      // Ownership or admin check.
+      const isOwner = user ? booking.customerId === user.sub : false;
+      const isAdmin = isGlobalRole(user?.role ?? '');
+      if (!isOwner && !isAdmin) {
+        throw new ForbiddenException('Booking belongs to another customer');
+      }
+
+      if (!isValidTransition(booking.status, 'CONFIRMED')) {
+        throw new ConflictException(
+          `Cannot confirm booking in status ${booking.status}`,
+        );
+      }
+
+      // Approval requirement check.
+      const rule = await this.prisma.bookingRule.findFirst({
+        where: { categoryId: booking.categoryId },
+      });
+      if (rule?.requiresApproval && !isAdmin) {
+        throw new BadRequestException(
+          'Booking requires administrative approval before confirmation',
+        );
+      }
+
+      // Payment requirement check.
+      if (rule?.requiresPayment) {
+        const payment = await tx.payment.findFirst({
+          where: { bookingId: id, status: 'PAID' },
+        });
+        if (!payment) {
+          throw new BadRequestException('Payment is required before confirmation');
+        }
+      }
+
       const updated = await tx.booking.update({
         where: { id },
         data: { status: 'CONFIRMED', confirmedAt: new Date() },
@@ -230,11 +348,19 @@ export class BookingsService {
   }
 
   // ---- List ----
-  async listBookings(query: BookingQueryDto): Promise<Paged<any>> {
-    const { skip, page: p, limit: l } = paged(query.page ?? 1, query.limit ?? 10);
+  async listBookings(query: BookingQueryDto, user: AuthUser | null) {
+    const { skip, page: p, limit: l } = paged(query.page, query.limit);
     const where: any = {};
+
+    // Derive customer identity from the authenticated principal; never trust
+    // a client-supplied customerId for non-admin users.
+    if (user && !isGlobalRole(user.role)) {
+      where.customerId = user.sub;
+    } else if (query.customerId) {
+      where.customerId = query.customerId;
+    }
+
     if (query.locationId) where.locationId = query.locationId;
-    if (query.customerId) where.customerId = query.customerId;
     if (query.status) where.status = query.status;
 
     const [data, total] = await this.prisma.$transaction([
@@ -243,18 +369,28 @@ export class BookingsService {
         skip,
         take: l,
         orderBy: { createdAt: 'desc' } as any,
-        include: { customer: true, location: true, category: true, package: true, slots: { include: { slot: true } } },
+        include: {
+          customer: {
+            select: { id: true, name: true, email: true, role: true, isActive: true },
+          },
+          location: true,
+          category: true,
+          package: true,
+          slots: { include: { slot: true } },
+        },
       }),
       this.prisma.booking.count({ where }),
     ]);
     return { data, meta: { page: p, limit: l, total } };
   }
 
-  async getBooking(id: string) {
+  async getBooking(id: string, user: AuthUser | null) {
     const booking = await this.prisma.booking.findUnique({
       where: { id },
       include: {
-        customer: true,
+        customer: {
+          select: { id: true, name: true, email: true, role: true, isActive: true },
+        },
         location: true,
         category: true,
         package: true,
@@ -267,21 +403,31 @@ export class BookingsService {
       },
     });
     if (!booking) throw new NotFoundException('Booking not found');
+
+    const isOwner = user ? booking.customerId === user.sub : false;
+    const isAdmin = isGlobalRole(user?.role ?? '');
+    if (!isOwner && !isAdmin) {
+      throw new ForbiddenException('Booking belongs to another customer');
+    }
     return booking;
   }
 
   // ---- Cancel ----
-  async cancelBooking(id: string, dto: CancelBookingDto, actorId: string) {
-    const booking = await this.prisma.booking.findUnique({ where: { id } });
-    if (!booking) throw new NotFoundException('Booking not found');
-    if (booking.status === 'CANCELLED') {
-      throw new ConflictException('Booking already cancelled');
-    }
-    if (booking.status === 'CONFIRMED' && booking.confirmedAt) {
-      // allow cancellation but release capacity
-    }
-
+  async cancelBooking(id: string, dto: CancelBookingDto, actorId: string, user: AuthUser | null) {
     return await this.prisma.$transaction(async (tx) => {
+      const check = await this.bookingOwnedByOrAccessible(tx, id, user);
+      if (!check) throw new NotFoundException('Booking not found');
+      const { booking, isOwner, isAdmin } = check;
+      if (!isOwner && !isAdmin) {
+        throw new ForbiddenException('Booking belongs to another customer');
+      }
+
+      if (!isValidTransition(booking.status, 'CANCELLED')) {
+        throw new ConflictException(
+          `Cannot cancel booking in status ${booking.status}`,
+        );
+      }
+
       const updated = await tx.booking.update({
         where: { id },
         data: {
@@ -291,7 +437,7 @@ export class BookingsService {
         },
       });
 
-      // Release capacity and allocations
+      // Release every allocation exactly once.
       const allocations = await tx.capacityAllocation.findMany({
         where: { bookingId: id, releasedAt: null },
       });
@@ -304,7 +450,9 @@ export class BookingsService {
           const s = await tx.slot.findUnique({ where: { id: alloc.slotId } });
           await tx.slot.update({
             where: { id: alloc.slotId },
-            data: { bookedCount: Math.max(0, (s?.bookedCount ?? 0) - alloc.quantity) },
+            data: {
+              bookedCount: Math.max(0, (s?.bookedCount ?? 0) - alloc.quantity),
+            },
           });
         }
       }
@@ -317,30 +465,42 @@ export class BookingsService {
           details: { reason: dto.reason },
         },
       });
-
       return updated;
     });
   }
 
   // ---- Reschedule (atomic) ----
-  async rescheduleBooking(id: string, dto: RescheduleBookingDto, actorId: string) {
-    const booking = await this.prisma.booking.findUnique({
-      where: { id },
-      include: { slots: true },
-    });
-    if (!booking) throw new NotFoundException('Booking not found');
-    if (booking.status !== 'CONFIRMED') {
-      throw new BadRequestException('Only confirmed bookings can be rescheduled');
-    }
-
-    const newSlot = await this.prisma.slot.findUnique({ where: { id: dto.slotId } });
-    if (!newSlot) throw new NotFoundException('New slot not found');
-    if (!newSlot.isAvailable || newSlot.isExclusive) {
-      throw new BadRequestException('New slot is not available');
-    }
-
+  async rescheduleBooking(id: string, dto: RescheduleBookingDto, actorId: string, user: AuthUser | null) {
     return await this.prisma.$transaction(async (tx) => {
-      // Lock both slots
+      const check = await this.bookingOwnedByOrAccessible(tx, id, user);
+      if (!check) throw new NotFoundException('Booking not found');
+      const { booking, isOwner, isAdmin } = check;
+      if (!isOwner && !isAdmin) {
+        throw new ForbiddenException('Booking belongs to another customer');
+      }
+
+      if (booking.status !== 'CONFIRMED') {
+        throw new BadRequestException('Only confirmed bookings can be rescheduled');
+      }
+
+      const rule = await this.prisma.bookingRule.findFirst({
+        where: { categoryId: booking.categoryId },
+      });
+      if (rule?.rescheduleAllowed === false && !isAdmin) {
+        throw new BadRequestException('Rescheduling is not allowed for this booking category');
+      }
+
+      const newSlot = await this.prisma.slot.findUnique({ where: { id: dto.slotId } });
+      if (!newSlot) throw new NotFoundException('New slot not found');
+      if (!newSlot.isAvailable || newSlot.isExclusive) {
+        throw new BadRequestException('New slot is not available');
+      }
+      // New slot must belong to the same location.
+      if (newSlot.locationId !== booking.locationId) {
+        throw new BadRequestException('New slot does not belong to the booking location');
+      }
+
+      // Lock both slots atomically.
       await tx.$queryRawUnsafe(
         'SELECT * FROM "Slot" WHERE id IN ($1, $2) FOR UPDATE',
         booking.slots[0]?.slotId,
@@ -362,12 +522,15 @@ export class BookingsService {
           hold: { status: 'ACTIVE' },
         },
       });
-      const remaining = Math.max(lockedNewSlot.capacity - lockedNewSlot.bookedCount - activeHolds, 0);
+      const remaining = Math.max(
+        lockedNewSlot.capacity - lockedNewSlot.bookedCount - activeHolds,
+        0,
+      );
       if (participants > remaining) {
         throw new ConflictException('Insufficient capacity in the new slot');
       }
 
-      // Create the new booking
+      // Allocate new slot.
       const newBooking = await tx.booking.create({
         data: {
           reference: reference('BK'),
@@ -399,7 +562,7 @@ export class BookingsService {
         data: { bookedCount: lockedNewSlot.bookedCount + participants },
       });
 
-      // Mark old booking cancelled and release its capacity
+      // Release old allocation exactly once and cancel old booking.
       await tx.booking.update({
         where: { id },
         data: { status: 'CANCELLED', cancelledAt: new Date(), cancellationReason: 'Rescheduled' },
@@ -417,7 +580,9 @@ export class BookingsService {
           const s = await tx.slot.findUnique({ where: { id: alloc.slotId } });
           await tx.slot.update({
             where: { id: alloc.slotId },
-            data: { bookedCount: Math.max(0, (s?.bookedCount ?? 0) - alloc.quantity) },
+            data: {
+              bookedCount: Math.max(0, (s?.bookedCount ?? 0) - alloc.quantity),
+            },
           });
         }
       }

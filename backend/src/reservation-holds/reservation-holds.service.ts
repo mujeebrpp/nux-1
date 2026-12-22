@@ -3,12 +3,18 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReservationHoldDto, ConfirmHoldDto, ReleaseHoldDto } from './dto/hold.dto';
+import type { AuthUser } from '../common/decorators/auth.decorators';
 
 function reference(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+}
+
+function isGlobalRole(role: string): boolean {
+  return role === 'SUPERADMIN' || role === 'ADMIN';
 }
 
 @Injectable()
@@ -32,6 +38,15 @@ export class ReservationHoldsService {
 
     const defaultTtlMs = 15 * 60 * 1000; // 15 minutes default hold
     const expiresAt = dto.expiresAt ? new Date(dto.expiresAt) : new Date(Date.now() + defaultTtlMs);
+
+    // Validate future expiration and permitted TTL (max 24 hours).
+    const maxTtlMs = 24 * 60 * 60 * 1000;
+    if (expiresAt <= new Date()) {
+      throw new BadRequestException('Hold expiration must be in the future');
+    }
+    if (expiresAt.getTime() - Date.now() > maxTtlMs) {
+      throw new BadRequestException('Hold TTL cannot exceed 24 hours');
+    }
 
     return await this.prisma.$transaction(async (tx) => {
       await tx.$queryRawUnsafe('SELECT * FROM "Slot" WHERE id = $1 FOR UPDATE', slot.id);
@@ -78,56 +93,81 @@ export class ReservationHoldsService {
     });
   }
 
-  async getHold(id: string) {
+  async getHold(id: string, user: AuthUser | null) {
     const hold = await this.prisma.reservationHold.findUnique({ where: { id } });
     if (!hold) throw new NotFoundException('Hold not found');
+
+    const isOwner = user ? hold.customerId === user.sub : false;
+    const isAdmin = isGlobalRole(user?.role ?? '');
+    if (!isOwner && !isAdmin) {
+      throw new ForbiddenException('Hold belongs to another customer');
+    }
     return hold;
   }
 
-  async confirmHold(id: string, actorId: string, dto?: ConfirmHoldDto) {
-    const hold = await this.prisma.reservationHold.findUnique({ where: { id } });
-    if (!hold) throw new NotFoundException('Hold not found');
-    if (hold.status !== 'ACTIVE') {
-      throw new ConflictException('Hold is not active');
-    }
-    if (hold.expiresAt < new Date()) {
-      await this.prisma.reservationHold.update({
-        where: { id },
-        data: { status: 'EXPIRED' },
-      });
-      throw new ConflictException('Reservation hold expired');
-    }
-
+  async confirmHold(id: string, actorId: string, dto?: ConfirmHoldDto, user?: AuthUser | null) {
     return await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.reservationHold.update({
-        where: { id },
-        data: { status: 'CONFIRMED' },
-      });
+      const hold = await tx.reservationHold.findUnique({ where: { id } });
+      if (!hold) throw new NotFoundException('Hold not found');
 
-      // Move allocation from hold to booking if a booking reference is provided
+      const isOwner = user ? hold.customerId === user.sub : false;
+      const isAdmin = isGlobalRole(user?.role ?? '');
+      if (!isOwner && !isAdmin) {
+        throw new ForbiddenException('Hold belongs to another customer');
+      }
+
+      if (hold.status !== 'ACTIVE') {
+        throw new ConflictException('Hold is not active');
+      }
+      if (hold.expiresAt < new Date()) {
+        await tx.reservationHold.update({
+          where: { id },
+          data: { status: 'EXPIRED' },
+        });
+        throw new ConflictException('Reservation hold expired');
+      }
+
+      // Prevent multiple confirmations.
+      if (hold.confirmedBookingId) {
+        throw new ConflictException('Hold already confirmed');
+      }
+
+      // Atomically transfer allocation to a booking; booking owner must match hold owner
+      // unless an approved administrative workflow permits otherwise.
       if (dto?.bookingReference) {
         const booking = await tx.booking.findUnique({ where: { reference: dto.bookingReference } });
-        if (booking) {
-          await tx.capacityAllocation.updateMany({
-            where: { holdId: id, releasedAt: null },
-            data: { bookingId: booking.id, holdId: null },
-          });
-          await tx.reservationHold.update({
-            where: { id },
-            data: { confirmedBookingId: booking.id },
-          });
-          await tx.bookingEvent.create({
-            data: {
-              bookingId: booking.id,
-              actorId,
-              action: 'HOLD_CONFIRMED',
-              details: { holdId: id },
-            },
-          });
+        if (!booking) {
+          throw new BadRequestException('Referenced booking not found');
         }
+        if (!isAdmin && booking.customerId !== hold.customerId) {
+          throw new ForbiddenException('Booking does not belong to the hold customer');
+        }
+
+        await tx.capacityAllocation.updateMany({
+          where: { holdId: id, releasedAt: null },
+          data: { bookingId: booking.id, holdId: null },
+        });
+        await tx.reservationHold.update({
+          where: { id },
+          data: { status: 'CONFIRMED', confirmedBookingId: booking.id },
+        });
+
+        await tx.bookingEvent.create({
+          data: {
+            bookingId: booking.id,
+            actorId,
+            action: 'HOLD_CONFIRMED',
+            details: { holdId: id },
+          },
+        });
       } else {
+        await tx.reservationHold.update({
+          where: { id },
+          data: { status: 'CONFIRMED' },
+        });
         await tx.auditLog.create({
           data: {
+            userId: actorId,
             action: 'HOLD_CONFIRMED',
             target: id,
             details: { actorId },
@@ -135,18 +175,26 @@ export class ReservationHoldsService {
         });
       }
 
-      return updated;
+      return tx.reservationHold.findUnique({ where: { id } });
     });
   }
 
-  async releaseHold(id: string, actorId: string, dto?: ReleaseHoldDto) {
-    const hold = await this.prisma.reservationHold.findUnique({ where: { id } });
-    if (!hold) throw new NotFoundException('Hold not found');
-    if (hold.status !== 'ACTIVE') {
-      throw new ConflictException('Hold is not active');
-    }
-
+  async releaseHold(id: string, actorId: string, dto?: ReleaseHoldDto, user?: AuthUser | null) {
     return await this.prisma.$transaction(async (tx) => {
+      const hold = await tx.reservationHold.findUnique({ where: { id } });
+      if (!hold) throw new NotFoundException('Hold not found');
+
+      const isOwner = user ? hold.customerId === user.sub : false;
+      const isAdmin = isGlobalRole(user?.role ?? '');
+      if (!isOwner && !isAdmin) {
+        throw new ForbiddenException('Hold belongs to another customer');
+      }
+
+      // Idempotent: already released/expired/confirmed is a no-op success.
+      if (hold.status !== 'ACTIVE') {
+        return hold;
+      }
+
       const updated = await tx.reservationHold.update({
         where: { id },
         data: { status: 'RELEASED' },

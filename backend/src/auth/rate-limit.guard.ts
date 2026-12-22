@@ -3,37 +3,53 @@ import {
   ExecutionContext,
   Injectable,
   Logger,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
-
-interface RateLimitEntry {
-  count: number;
-  resetTime: number;
-}
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AuthRateLimitGuard implements CanActivate {
+  constructor(private readonly prisma: PrismaService) {}
   private readonly logger = new Logger(AuthRateLimitGuard.name);
-  private readonly store = new Map<string, RateLimitEntry>();
   private readonly limit = 10;
   private readonly ttlMs = 60000;
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const ip = request.ip || request.connection?.remoteAddress || 'unknown';
-    const now = Date.now();
+    const resetAt = new Date(Date.now() + this.ttlMs);
 
-    const entry = this.store.get(ip);
-    if (!entry || now > entry.resetTime) {
-      this.store.set(ip, { count: 1, resetTime: now + this.ttlMs });
-      return true;
-    }
+    // Atomic upsert + increment shared across all API instances via PostgreSQL.
+    const result = await this.prisma.$queryRawUnsafe<any[]>(
+      `
+      INSERT INTO "RateLimit" (identifier, count, resetAt, createdAt, updatedAt)
+      VALUES ($1, 1, $2, NOW(), NOW())
+      ON CONFLICT (identifier) DO UPDATE
+      SET count = CASE
+        WHEN NOW() > "RateLimit"."resetAt" THEN 1
+        ELSE "RateLimit"."count" + 1
+      END,
+      "resetAt" = CASE
+        WHEN NOW() > "RateLimit"."resetAt" THEN $2
+        ELSE "RateLimit"."resetAt"
+      END,
+      "updatedAt" = NOW()
+      RETURNING "count", "resetAt"
+      `,
+      ip,
+      resetAt,
+    );
 
-    if (entry.count >= this.limit) {
+    const count = Number(result?.[0]?.count ?? 1);
+    if (count > this.limit) {
       this.logger.warn(`Rate limit exceeded for IP ${ip}`);
-      return false;
+      throw new HttpException(
+        'Too many requests. Please try again later.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
-    entry.count++;
     return true;
   }
 }

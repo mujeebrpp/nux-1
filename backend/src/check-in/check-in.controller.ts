@@ -20,6 +20,8 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
 import { RequirePermissions } from '../common/decorators/auth.decorators';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import type { AuthUser } from '../common/decorators/auth.decorators';
 import { CheckInService } from './check-in.service';
 import { ScanQrDto, ManualCheckInDto, AttendanceUpdateDto, CompleteBookingDto } from './dto/checkin.dto';
 
@@ -34,51 +36,51 @@ export class CheckInController {
   @RequirePermissions('QR_GENERATE')
   @ApiOperation({ summary: 'Generate a QR code for a confirmed booking' })
   @ApiCreatedResponse({ description: 'QR generated' })
-  generateQr(@Body('bookingId') bookingId: string) {
-    return this.checkIn.generateQr(bookingId, 'system');
+  generateQr(@Body('bookingId') bookingId: string, @CurrentUser() user: AuthUser) {
+    return this.checkIn.generateQr(bookingId, user.sub);
   }
 
   @Post('scan')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('CHECK_IN')
-  @ApiOperation({ summary: 'Scan a QR code to check in' })
+  @ApiOperation({ summary: 'Scan a QR code to check in (authenticated actor)' })
   @ApiCreatedResponse({ description: 'Checked in' })
-  scan(@Body() dto: ScanQrDto) {
-    return this.checkIn.scan(dto);
+  scan(@Body() dto: ScanQrDto, @CurrentUser() user: AuthUser) {
+    return this.checkIn.scan(dto, user);
   }
 
   @Post('manual')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('CHECK_IN')
-  @ApiOperation({ summary: 'Manual check-in by booking reference' })
+  @ApiOperation({ summary: 'Manual check-in by booking reference (authenticated actor)' })
   @ApiCreatedResponse({ description: 'Checked in' })
-  manual(@Body() dto: ManualCheckInDto) {
-    return this.checkIn.manual(dto);
+  manual(@Body() dto: ManualCheckInDto, @CurrentUser() user: AuthUser) {
+    return this.checkIn.manual(dto, user);
   }
 
   @Get('bookings/:id/attendance')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'List attendance for a booking' })
+  @ApiOperation({ summary: 'List attendance for a booking (owner or staff)' })
   @ApiParam({ name: 'id', type: String })
-  attendance(@Param('id') id: string) {
-    return this.checkIn.attendance(id);
+  attendance(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.checkIn.attendance(id, user);
   }
 
   @Patch('attendance/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('ATTENDANCE_UPDATE')
-  @ApiOperation({ summary: 'Update attendance status' })
+  @ApiOperation({ summary: 'Update attendance status (authorized and audited)' })
   @ApiParam({ name: 'id', type: String })
-  updateAttendance(@Param('id') id: string, @Body() dto: AttendanceUpdateDto) {
-    return this.checkIn.updateAttendance(id, dto, 'system');
+  updateAttendance(@Param('id') id: string, @Body() dto: AttendanceUpdateDto, @CurrentUser() user: AuthUser) {
+    return this.checkIn.updateAttendance(id, dto, user);
   }
 
   @Post('bookings/:id/complete')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('BOOKING_COMPLETE')
-  @ApiOperation({ summary: 'Complete a booking session' })
+  @ApiOperation({ summary: 'Complete a booking session (authorized staff)' })
   @ApiParam({ name: 'id', type: String })
-  complete(@Param('id') id: string, @Body() dto: CompleteBookingDto) {
-    return this.checkIn.completeBooking(id, dto, 'system');
+  complete(@Param('id') id: string, @Body() dto: CompleteBookingDto, @CurrentUser() user: AuthUser) {
+    return this.checkIn.completeBooking(id, dto, user);
   }
 }

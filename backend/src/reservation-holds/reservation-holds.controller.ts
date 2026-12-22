@@ -41,36 +41,36 @@ export class ReservationHoldsController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Get a reservation hold' })
+  @ApiOperation({ summary: 'Get a reservation hold (owner or admin)' })
   @ApiParam({ name: 'id', type: String })
-  get(@Param('id') id: string) {
-    return this.holds.getHold(id);
+  get(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.holds.getHold(id, user);
   }
 
   @Post(':id/confirm')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('HOLD_CONFIRM')
-  @ApiOperation({ summary: 'Confirm a reservation hold' })
+  @ApiOperation({ summary: 'Confirm a reservation hold (owner or admin)' })
   @ApiParam({ name: 'id', type: String })
   confirm(
     @Param('id') id: string,
     @Body() dto: ConfirmHoldDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.holds.confirmHold(id, user.sub, dto);
+    return this.holds.confirmHold(id, user.sub, dto, user);
   }
 
   @Post(':id/release')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('HOLD_RELEASE')
-  @ApiOperation({ summary: 'Release a reservation hold' })
+  @ApiOperation({ summary: 'Release a reservation hold (owner or admin)' })
   @ApiParam({ name: 'id', type: String })
   release(
     @Param('id') id: string,
     @Body() dto: ReleaseHoldDto,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.holds.releaseHold(id, user.sub, dto);
+    return this.holds.releaseHold(id, user.sub, dto, user);
   }
 
   @Post('expire-expired')

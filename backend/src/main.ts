@@ -11,7 +11,7 @@ import { validateEnvironment } from './config/env.validation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import helmet from 'helmet';
 
-const PORT = 3060;
+const PORT = parseInt(process.env.PORT ?? '3060', 10);
 const HOST = '0.0.0.0';
 
 async function bootstrap(): Promise<void> {

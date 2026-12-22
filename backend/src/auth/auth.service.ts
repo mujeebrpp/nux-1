@@ -68,29 +68,99 @@ export class AuthService {
 
   async refresh(dto: RefreshDto): Promise<TokenPair> {
     const hashedToken = this.hashToken(dto.refreshToken);
-    const stored = await this.prisma.refreshToken.findFirst({
-      where: {
+
+    return await this.prisma.$transaction(async (tx) => {
+      const stored = await tx.refreshToken.findFirst({
+        where: {
+          hashedToken,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        include: { user: true },
+      });
+
+      if (!stored) {
+        // Token reuse detection: a revoked token with this hash was presented again.
+        const revoked = await tx.refreshToken.findFirst({
+          where: { hashedToken, revokedAt: { not: null } },
+        });
+        if (revoked && revoked.tokenFamily) {
+          // Revoke the entire family — token reuse / theft suspected.
+          await tx.refreshToken.updateMany({
+            where: { tokenFamily: revoked.tokenFamily, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
+        }
+        throw new UnauthorizedException('Invalid or revoked refresh token');
+      }
+
+      if (!stored.user.isActive) {
+        throw new UnauthorizedException('Account is deactivated');
+      }
+
+      // Rotate the entire token family atomically.
+      const familyId = stored.tokenFamily ?? crypto.randomUUID();
+      await tx.refreshToken.updateMany({
+        where: { tokenFamily: familyId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+      // Issue a new access + refresh token under a new family.
+      const newFamilyId = crypto.randomUUID();
+      const rawRefreshToken = crypto.randomBytes(32).toString('hex');
+      const hashedTokenNew = this.hashToken(rawRefreshToken);
+      const expiresInMs = this.parseExpiresIn(
+        this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d',
+      );
+      const expiresAt = new Date(Date.now() + expiresInMs);
+
+      await tx.refreshToken.create({
+        data: {
+          userId: stored.user.id,
+          hashedToken: hashedTokenNew,
+          tokenFamily: newFamilyId,
+          expiresAt,
+        },
+      });
+
+      return {
+        accessToken: this.signAccessToken(stored.user),
+        refreshToken: rawRefreshToken,
+      };
+    });
+  }
+
+  private signAccessToken(user: { id: string; email: string; role: string }): string {
+    return this.jwtService.sign(
+      { sub: user.id, email: user.email, role: user.role },
+      {
+        expiresIn:
+          this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m',
+      } as Parameters<JwtService['sign']>[1],
+    );
+  }
+
+  private async generateTokens(user: any): Promise<TokenPair> {
+    const familyId = crypto.randomUUID();
+    const accessToken = this.signAccessToken(user);
+
+    const rawRefreshToken = crypto.randomBytes(32).toString('hex');
+    const hashedToken = this.hashToken(rawRefreshToken);
+    const expiresInMs = this.parseExpiresIn(
+      this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d',
+    );
+    const expiresAt = new Date(Date.now() + expiresInMs);
+
+    await this.prisma.refreshToken.create({
+      data: {
+        userId: user.id,
         hashedToken,
-        revokedAt: null,
-        expiresAt: { gt: new Date() },
+        tokenFamily: familyId,
+        expiresAt,
       },
-      include: { user: true },
     });
 
-    if (!stored) {
-      throw new UnauthorizedException('Invalid or revoked refresh token');
-    }
-
-    if (!stored.user.isActive) {
-      throw new UnauthorizedException('Account is deactivated');
-    }
-
-    await this.prisma.refreshToken.update({
-      where: { id: stored.id },
-      data: { revokedAt: new Date() },
-    });
-
-    return this.generateTokens(stored.user);
+    return { accessToken, refreshToken: rawRefreshToken };
   }
 
   async logout(refreshToken?: string, userId?: string): Promise<void> {
@@ -111,33 +181,6 @@ export class AuthService {
 
   async revokeAll(userId: string): Promise<void> {
     await this.logout(undefined, userId);
-  }
-
-  private async generateTokens(user: any): Promise<TokenPair> {
-    const payload = { sub: user.id, email: user.email, role: user.role };
-    const accessToken = this.jwtService.sign(
-      { sub: user.id, email: user.email, role: user.role },
-      {
-        expiresIn: this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m',
-      } as Parameters<JwtService['sign']>[1],
-    );
-
-    const rawRefreshToken = crypto.randomBytes(32).toString('hex');
-    const hashedToken = this.hashToken(rawRefreshToken);
-    const expiresInMs = this.parseExpiresIn(
-      this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d',
-    );
-    const expiresAt = new Date(Date.now() + expiresInMs);
-
-    await this.prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        hashedToken,
-        expiresAt,
-      },
-    });
-
-    return { accessToken, refreshToken: rawRefreshToken };
   }
 
   private hashToken(token: string): string {

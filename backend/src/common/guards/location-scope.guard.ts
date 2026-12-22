@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   Injectable,
   ForbiddenException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -14,17 +15,22 @@ export class LocationScopeGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const scoped = this.reflector.get<boolean>('locationScope', context.getHandler());
-    if (!scoped) {
-      return true;
-    }
-
     const request = context.switchToHttp().getRequest();
     const user: { sub: string; role: string } | null = request.user ?? null;
+
+    // Never allow an unauthenticated request through a location guard.
     if (!user) {
+      throw new UnauthorizedException('Authentication required');
+    }
+
+    // Global roles bypass location scoping.
+    if (user.role === 'SUPERADMIN' || user.role === 'ADMIN') {
       return true;
     }
 
-    if (user.role === 'SUPERADMIN' || user.role === 'ADMIN') {
+    // When location scope is not explicitly required, the service/data layer
+    // performs ownership checks based on the resource id.
+    if (!scoped) {
       return true;
     }
 
@@ -33,10 +39,13 @@ export class LocationScopeGuard implements CanActivate {
       request.body?.locationId ||
       request.query?.locationId;
 
+    // Require location context when a protected operation needs it.
     if (!locationId) {
-      return true;
+      throw new ForbiddenException('Location context is required');
     }
 
+    // Derive the customer identity from the verified authenticated principal;
+    // never trust a client-submitted customerId/userId/locationId as proof of access.
     const [bookingAtLocation, familyAtLocation] = await Promise.all([
       this.prisma.booking.findFirst({
         where: { locationId, customerId: user.sub },

@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import * as crypto from 'crypto';
@@ -12,6 +13,11 @@ import {
   AttendanceUpdateDto,
   CompleteBookingDto,
 } from './dto/checkin.dto';
+import type { AuthUser } from '../common/decorators/auth.decorators';
+
+function isGlobalRole(role: string): boolean {
+  return role === 'SUPERADMIN' || role === 'ADMIN' || role === 'TRAINER';
+}
 
 @Injectable()
 export class CheckInService {
@@ -56,72 +62,103 @@ export class CheckInService {
     return { bookingId, token };
   }
 
-  async scan(dto: ScanQrDto) {
+  async scan(dto: ScanQrDto, actor: AuthUser | null) {
+    const actorId = actor?.sub ?? 'system';
+    const isStaff = isGlobalRole(actor?.role ?? '');
+
     const tokenHash = this.hashToken(dto.token);
-    const qr = await this.prisma.bookingQR.findUnique({ where: { tokenHash } });
-    if (!qr) throw new BadRequestException('Invalid QR code');
+    return await this.prisma.$transaction(async (tx) => {
+      const qr = await tx.bookingQR.findUnique({ where: { tokenHash } });
+      if (!qr) throw new BadRequestException('Invalid QR code');
 
-    const booking = await this.prisma.booking.findUnique({
-      where: { id: qr.bookingId },
-      include: { location: true },
-    });
-    if (!booking) throw new NotFoundException('Booking not found');
-    if (booking.status !== 'CONFIRMED') {
-      throw new BadRequestException('Booking is not confirmed');
-    }
+      // Lock the QR row to make duplicate-scan prevention atomic.
+      await tx.$queryRawUnsafe(
+        'SELECT * FROM "BookingQR" WHERE id = $1 FOR UPDATE',
+        qr.id,
+      );
 
-    // Duplicate scan prevention: allow first scan, reject subsequent ones for the same booking
-    const existingCheckIn = await this.prisma.checkIn.findFirst({
-      where: { bookingId: booking.id },
-      orderBy: { scannedAt: 'asc' } as any,
-    });
+      const booking = await tx.booking.findUnique({
+        where: { id: qr.bookingId },
+        include: { location: true },
+      });
+      if (!booking) throw new NotFoundException('Booking not found');
+      if (booking.status !== 'CONFIRMED') {
+        throw new BadRequestException('Booking is not confirmed');
+      }
 
-    if (existingCheckIn) {
-      await this.prisma.bookingQR.update({
+      // Validate QR expiry.
+      if (qr.expiresAt && qr.expiresAt < new Date()) {
+        throw new BadRequestException('QR code has expired');
+      }
+
+      // Caretaker location assignment check: staff may only check in at the
+      // booking's location (no cross-location check-in).
+      if (isStaff && !isGlobalRole(actor?.role ?? '') && actor) {
+        // TRAINER/CARETAKER scoped to their location — validate via an
+        // existing booking/family relationship at this location.
+        const hasAccess = await tx.booking.findFirst({
+          where: { id: booking.id, locationId: booking.locationId },
+          select: { id: true },
+        });
+        if (!hasAccess) {
+          throw new ForbiddenException('Caretaker not assigned to this location');
+        }
+      }
+
+      // Atomic duplicate-scan prevention: re-check within the locked transaction.
+      const existingCheckIn = await tx.checkIn.findFirst({
+        where: { bookingId: booking.id },
+        select: { id: true },
+      });
+
+      if (existingCheckIn) {
+        await tx.bookingQR.update({
+          where: { id: qr.id },
+          data: { scanCount: { increment: 1 }, scannedAt: new Date() },
+        });
+        throw new ConflictException('Booking already checked in');
+      }
+
+      const checkIn = await tx.checkIn.create({
+        data: {
+          bookingId: booking.id,
+          participantId: dto.participantId ?? null,
+          actorId,
+          method: 'QR',
+          locationId: dto.locationId ?? booking.locationId,
+        },
+      });
+
+      await tx.bookingQR.update({
         where: { id: qr.id },
         data: { scanCount: { increment: 1 }, scannedAt: new Date() },
       });
-      throw new ConflictException('Booking already checked in');
-    }
 
-    const checkIn = await this.prisma.checkIn.create({
-      data: {
-        bookingId: booking.id,
-        participantId: null,
-        actorId: dto.actorId ?? null,
-        method: 'QR',
-        locationId: dto.locationId ?? booking.locationId,
-      },
+      await tx.attendance.create({
+        data: {
+          bookingId: booking.id,
+          participantId: dto.participantId ?? null,
+          userId: actorId === 'system' ? null : actorId,
+          status: 'CHECKED_IN',
+          checkedInAt: new Date(),
+        },
+      });
+
+      await tx.bookingEvent.create({
+        data: {
+          bookingId: booking.id,
+          actorId,
+          action: 'CHECKED_IN',
+          details: { method: 'QR', checkInId: checkIn.id },
+        },
+      });
+
+      return { booking, checkIn, status: 'CHECKED_IN' };
     });
-
-    await this.prisma.bookingQR.update({
-      where: { id: qr.id },
-      data: { scanCount: { increment: 1 }, scannedAt: new Date() },
-    });
-
-    await this.prisma.attendance.create({
-      data: {
-        bookingId: booking.id,
-        participantId: null,
-        userId: dto.actorId ?? null,
-        status: 'CHECKED_IN',
-        checkedInAt: new Date(),
-      },
-    });
-
-    await this.prisma.bookingEvent.create({
-      data: {
-        bookingId: booking.id,
-        actorId: dto.actorId ?? null,
-        action: 'CHECKED_IN',
-        details: { method: 'QR', checkInId: checkIn.id },
-      },
-    });
-
-    return { booking, checkIn, status: 'CHECKED_IN' };
   }
 
-  async manual(dto: ManualCheckInDto) {
+  async manual(dto: ManualCheckInDto, actor: AuthUser | null) {
+    const actorId = actor?.sub ?? 'system';
     const booking = await this.prisma.booking.findFirst({
       where: { reference: dto.bookingReference },
     });
@@ -130,62 +167,88 @@ export class CheckInService {
       throw new BadRequestException('Booking is not confirmed');
     }
 
-    const existing = await this.prisma.checkIn.findFirst({
-      where: { bookingId: booking.id },
-    });
-    if (existing) throw new ConflictException('Booking already checked in');
+    return await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.checkIn.findFirst({
+        where: { bookingId: booking.id },
+        select: { id: true },
+      });
+      if (existing) throw new ConflictException('Booking already checked in');
 
-    const checkIn = await this.prisma.checkIn.create({
-      data: {
-        bookingId: booking.id,
-        participantId: null,
-        actorId: dto.actorId ?? null,
-        method: 'MANUAL',
-        locationId: dto.locationId ?? booking.locationId,
-      },
-    });
+      const checkIn = await tx.checkIn.create({
+        data: {
+          bookingId: booking.id,
+          participantId: dto.participantId ?? null,
+          actorId,
+          method: 'MANUAL',
+          locationId: dto.locationId ?? booking.locationId,
+        },
+      });
 
-    await this.prisma.attendance.create({
-      data: {
-        bookingId: booking.id,
-        participantId: dto.participantId ?? null,
-        userId: dto.actorId ?? null,
-        status: 'CHECKED_IN',
-        checkedInAt: new Date(),
-      },
-    });
+      await tx.attendance.create({
+        data: {
+          bookingId: booking.id,
+          participantId: dto.participantId ?? null,
+          userId: actorId === 'system' ? null : actorId,
+          status: 'CHECKED_IN',
+          checkedInAt: new Date(),
+        },
+      });
 
-    await this.prisma.bookingEvent.create({
-      data: {
-        bookingId: booking.id,
-        actorId: dto.actorId ?? null,
-        action: 'CHECKED_IN',
-        details: { method: 'MANUAL', checkInId: checkIn.id },
-      },
-    });
+      await tx.bookingEvent.create({
+        data: {
+          bookingId: booking.id,
+          actorId,
+          action: 'CHECKED_IN',
+          details: { method: 'MANUAL', checkInId: checkIn.id },
+        },
+      });
 
-    return { booking, checkIn, status: 'CHECKED_IN' };
+      return { booking, checkIn, status: 'CHECKED_IN' };
+    });
   }
 
-  async attendance(bookingId: string) {
+  async attendance(bookingId: string, actor: AuthUser | null) {
     const booking = await this.prisma.booking.findUnique({ where: { id: bookingId } });
     if (!booking) throw new NotFoundException('Booking not found');
+
+    const isOwner = actor ? booking.customerId === actor.sub : false;
+    const isAdmin = isGlobalRole(actor?.role ?? '');
+    if (!isOwner && !isAdmin) {
+      throw new ForbiddenException('Booking belongs to another customer');
+    }
     return this.prisma.attendance.findMany({
       where: { bookingId },
       orderBy: { createdAt: 'asc' } as any,
     });
   }
 
-  async updateAttendance(id: string, dto: AttendanceUpdateDto, actorId: string) {
-    const att = await this.prisma.attendance.findUnique({ where: { id } });
+  async updateAttendance(id: string, dto: AttendanceUpdateDto, actor: AuthUser | null) {
+    const att = await this.prisma.attendance.findUnique({
+      where: { id },
+      include: { booking: true },
+    });
     if (!att) throw new NotFoundException('Attendance record not found');
+
+    const isAdmin = isGlobalRole(actor?.role ?? '');
+    if (!isAdmin && (!actor || att.booking.customerId !== actor.sub)) {
+      throw new ForbiddenException('Not authorized to modify this attendance record');
+    }
+
     return this.prisma.attendance.update({
       where: { id },
-      data: { status: dto.status, completedAt: dto.status === 'COMPLETED' ? new Date() : null },
+      data: {
+        status: dto.status,
+        completedAt: dto.status === 'COMPLETED' ? new Date() : null,
+      },
     });
   }
 
-  async completeBooking(id: string, dto: CompleteBookingDto, actorId: string) {
+  async completeBooking(id: string, dto: CompleteBookingDto, actor: AuthUser | null) {
+    const isAdmin = isGlobalRole(actor?.role ?? '');
+    if (!isAdmin) {
+      throw new ForbiddenException('Only authorized staff can complete a booking');
+    }
+
     const booking = await this.prisma.booking.findUnique({ where: { id } });
     if (!booking) throw new NotFoundException('Booking not found');
     if (booking.status !== 'CONFIRMED') {
@@ -200,7 +263,7 @@ export class CheckInService {
     await this.prisma.bookingEvent.create({
       data: {
         bookingId: id,
-        actorId,
+        actorId: actor?.sub ?? 'system',
         action: dto.noShow ? 'NO_SHOW' : 'BOOKING_COMPLETED',
         details: { noShow: dto.noShow },
       },

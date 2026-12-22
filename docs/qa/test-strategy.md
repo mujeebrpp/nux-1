@@ -12,6 +12,14 @@
 - Concurrency: multiple customers reserve last capacity — only valid allocations succeed, no overbooking, consistent DB state.
 - Full-day exclusivity: standard bookings block full-day; full-day blocks standard; release on cancellation.
 
+## Security test coverage (`test/security.integrity.spec.ts`)
+
+- Authorization / data isolation (IDOR, booking/payment/hold ownership, customerId override, admin vs user)
+- Booking integrity / state machine (invalid transitions, repeated confirmation)
+- Holds (ownership)
+- Payments (refund amount boundary)
+- Security (validation, error redaction, CORS)
+
 ## Coverage goals
 
 - Typecheck, lint, build all pass.
@@ -19,3 +27,8 @@
 - Integration tests pass.
 - Critical Playwright workflows pass.
 - No critical security defects.
+
+## Execution notes
+
+- Backend tests are blocked locally by Node 22 + `@nestjs/common` (type: "module") `require(esm)` limitation. CI uses Node 24, which resolves this. Concurrency/constraint tests require the CI PostgreSQL service container.
+- Frontend unit tests run with `npm test`.

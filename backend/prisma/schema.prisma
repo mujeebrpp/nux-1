@@ -677,10 +677,12 @@ model RefreshToken {
   id          String   @id @default(uuid())
   userId      String
   hashedToken String
+  tokenFamily String?   // token family id for reuse detection & family revocation
   expiresAt   DateTime
   revokedAt   DateTime?
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([tokenFamily])
 }
 
 model AuditLog {
@@ -692,4 +694,13 @@ model AuditLog {
   ipAddress String?
   createdAt DateTime @default(now())
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model RateLimit {
+  id        String   @id @default(uuid())
+  identifier String  @unique
+  count     Int      @default(0)
+  resetAt   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
