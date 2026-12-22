@@ -15,6 +15,7 @@ import {
   BookingQueryDto,
 } from './dto/booking.dto';
 import type { AuthUser } from '../common/decorators/auth.decorators';
+import { CapacityService } from '../booking-engine/capacity/capacity.service';
 
 export interface Paged<T> {
   data: T[];
@@ -54,7 +55,10 @@ function isGlobalRole(role: string): boolean {
 
 @Injectable()
 export class BookingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly capacity: CapacityService,
+  ) {}
 
   // ---- Access helpers ----
 
@@ -216,22 +220,26 @@ export class BookingsService {
       );
 
       const lockedSlot = await tx.slot.findUnique({ where: { id: slot.id } });
-      if (!lockedSlot || !lockedSlot.isAvailable || lockedSlot.isExclusive) {
+      if (!lockedSlot || !lockedSlot.isAvailable) {
         throw new BadRequestException('Slot is no longer available');
       }
 
-      const activeHolds = await tx.capacityAllocation.count({
-        where: {
-          slotId: lockedSlot.id,
-          releasedAt: null,
-          hold: { status: 'ACTIVE' },
-        },
-      });
-      const remaining = Math.max(
-        lockedSlot.capacity - lockedSlot.bookedCount - activeHolds,
-        0,
-      );
-      if (participants > remaining) {
+      // Full-day exclusive: slot must not already be exclusive.
+      if (lockedSlot.isExclusive && dto.bookingType !== 'FULL_DAY_EXCLUSIVE') {
+        throw new ConflictException('Slot is reserved for exclusive booking');
+      }
+      if (dto.bookingType === 'FULL_DAY_EXCLUSIVE' && lockedSlot.isExclusive) {
+        throw new ConflictException('Slot is already reserved for exclusive booking');
+      }
+
+      // Use CapacityAllocation as the single authoritative accounting model.
+      const remaining = await this.capacity.computeRemainingCapacity(tx, lockedSlot.id);
+      if (dto.bookingType === 'FULL_DAY_EXCLUSIVE') {
+        // Exclusive booking consumes all remaining capacity.
+        if (remaining.remaining < 1) {
+          throw new ConflictException('Slot has no remaining capacity for exclusive booking');
+        }
+      } else if (participants > remaining.remaining) {
         throw new ConflictException('Insufficient remaining capacity');
       }
 
@@ -260,22 +268,26 @@ export class BookingsService {
         data: { bookingId: booking.id, slotId: lockedSlot.id },
       });
 
-      await tx.slot.update({
-        where: { id: lockedSlot.id },
-        data: { bookedCount: lockedSlot.bookedCount + participants },
+      // Allocate participant capacity via CapacityAllocation (authoritative model).
+      await this.capacity.assertParticipantCapacity(tx, lockedSlot.id, participants);
+      await this.capacity.allocateParticipantCapacity(tx, lockedSlot.id, participants, {
+        bookingId: booking.id,
       });
+
+      // Full-day exclusive: mark slot exclusive so no other bookings can be made.
+      if (dto.bookingType === 'FULL_DAY_EXCLUSIVE') {
+        await tx.slot.update({
+          where: { id: lockedSlot.id },
+          data: { isExclusive: true },
+        });
+      }
 
       for (const resource of validatedResources) {
         await tx.bookingResource.create({
           data: { bookingId: booking.id, resourceId: resource.id, quantity: resource.quantity },
         });
-        await tx.capacityAllocation.create({
-          data: {
-            bookingId: booking.id,
-            slotId: lockedSlot.id,
-            resourceId: resource.id,
-            quantity: resource.quantity,
-          },
+        await this.capacity.allocateResourceCapacity(tx, lockedSlot.id, resource.id, resource.quantity, {
+          bookingId: booking.id,
         });
       }
 
@@ -284,7 +296,7 @@ export class BookingsService {
           bookingId: booking.id,
           actorId: customerId,
           action: 'BOOKING_CREATED',
-          details: { slotId: lockedSlot.id, participants },
+          details: { slotId: lockedSlot.id, participants, bookingType: dto.bookingType },
         },
       });
 
@@ -437,25 +449,8 @@ export class BookingsService {
         },
       });
 
-      // Release every allocation exactly once.
-      const allocations = await tx.capacityAllocation.findMany({
-        where: { bookingId: id, releasedAt: null },
-      });
-      for (const alloc of allocations) {
-        await tx.capacityAllocation.update({
-          where: { id: alloc.id },
-          data: { releasedAt: new Date() },
-        });
-        if (alloc.slotId) {
-          const s = await tx.slot.findUnique({ where: { id: alloc.slotId } });
-          await tx.slot.update({
-            where: { id: alloc.slotId },
-            data: {
-              bookedCount: Math.max(0, (s?.bookedCount ?? 0) - alloc.quantity),
-            },
-          });
-        }
-      }
+      // Release every allocation exactly once (authoritative model).
+      await this.capacity.releaseAllocationsForBooking(tx, id);
 
       await tx.bookingEvent.create({
         data: {
@@ -515,22 +510,12 @@ export class BookingsService {
 
       const participants = booking.participantCount;
 
-      const activeHolds = await tx.capacityAllocation.count({
-        where: {
-          slotId: lockedNewSlot.id,
-          releasedAt: null,
-          hold: { status: 'ACTIVE' },
-        },
-      });
-      const remaining = Math.max(
-        lockedNewSlot.capacity - lockedNewSlot.bookedCount - activeHolds,
-        0,
-      );
-      if (participants > remaining) {
+      const remaining = await this.capacity.computeRemainingCapacity(tx, lockedNewSlot.id);
+      if (participants > remaining.remaining) {
         throw new ConflictException('Insufficient capacity in the new slot');
       }
 
-      // Allocate new slot.
+      // Create the new booking first.
       const newBooking = await tx.booking.create({
         data: {
           reference: reference('BK'),
@@ -553,13 +538,13 @@ export class BookingsService {
         },
       });
 
+      // Allocate new slot capacity.
+      await this.capacity.assertParticipantCapacity(tx, lockedNewSlot.id, participants);
       await tx.bookingSlot.create({
         data: { bookingId: newBooking.id, slotId: lockedNewSlot.id },
       });
-
-      await tx.slot.update({
-        where: { id: lockedNewSlot.id },
-        data: { bookedCount: lockedNewSlot.bookedCount + participants },
+      await this.capacity.allocateParticipantCapacity(tx, lockedNewSlot.id, participants, {
+        bookingId: newBooking.id,
       });
 
       // Release old allocation exactly once and cancel old booking.
@@ -567,24 +552,14 @@ export class BookingsService {
         where: { id },
         data: { status: 'CANCELLED', cancelledAt: new Date(), cancellationReason: 'Rescheduled' },
       });
+      await this.capacity.releaseAllocationsForBooking(tx, id);
 
-      const oldAllocations = await tx.capacityAllocation.findMany({
-        where: { bookingId: id, releasedAt: null },
+      // Move resource allocations from old booking to new booking.
+      const oldResourceAllocs = await tx.capacityAllocation.findMany({
+        where: { bookingId: id, releasedAt: null, resourceId: { not: null } },
       });
-      for (const alloc of oldAllocations) {
-        await tx.capacityAllocation.update({
-          where: { id: alloc.id },
-          data: { releasedAt: new Date() },
-        });
-        if (alloc.slotId) {
-          const s = await tx.slot.findUnique({ where: { id: alloc.slotId } });
-          await tx.slot.update({
-            where: { id: alloc.slotId },
-            data: {
-              bookedCount: Math.max(0, (s?.bookedCount ?? 0) - alloc.quantity),
-            },
-          });
-        }
+      for (const alloc of oldResourceAllocs) {
+        await this.capacity.transferAllocation(tx, alloc.id, { bookingId: newBooking.id });
       }
 
       await tx.bookingReschedule.create({

@@ -23,6 +23,8 @@ import { SchedulingModule } from './scheduling/scheduling.module';
 import { AvailabilityModule } from './availability/availability.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { ReservationHoldsModule } from './reservation-holds/reservation-holds.module';
+import { CapacityModule } from './booking-engine/capacity/capacity.module';
+import { HoldExpiryScheduler } from './booking-engine/scheduler/hold-expiry.scheduler';
 import { PaymentsModule } from './payments/payments.module';
 import { CheckInModule } from './check-in/check-in.module';
 import { HolidaysModule } from './holidays/holidays.module';
@@ -55,6 +57,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     AvailabilityModule,
     BookingsModule,
     ReservationHoldsModule,
+    CapacityModule,
     PaymentsModule,
     CheckInModule,
     HolidaysModule,
@@ -62,6 +65,6 @@ import { NotificationsModule } from './notifications/notifications.module';
     NotificationsModule,
   ],
   controllers: [AppController],
-  providers: [PermissionsGuard, LocationScopeGuard],
+  providers: [PermissionsGuard, LocationScopeGuard, HoldExpiryScheduler],
 })
 export class AppModule {}

@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CapacityService } from '../booking-engine/capacity/capacity.service';
 import { AvailabilityQueryDto, AvailabilityValidateDto, AvailabilitySlot } from './dto/availability.dto';
 
 @Injectable()
 export class AvailabilityService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly capacity: CapacityService,
+  ) {}
 
   async availability(query: AvailabilityQueryDto): Promise<AvailabilitySlot[]> {
     const location = await this.prisma.location.findUnique({ where: { id: query.locationId } });
@@ -42,20 +46,10 @@ export class AvailabilityService {
     const results: AvailabilitySlot[] = [];
 
     for (const slot of slots) {
-      const activeHolds = await this.prisma.capacityAllocation.count({
-        where: {
-          slotId: slot.id,
-          releasedAt: null,
-          OR: [
-            { booking: { status: { not: 'CANCELLED' } } },
-            { hold: { status: 'ACTIVE' } },
-          ],
-        },
-      });
-
-      const booked = slot.bookedCount;
-      const held = activeHolds;
-      const remaining = Math.max(slot.capacity - booked - held, 0);
+      // Use CapacityAllocation as the single authoritative accounting model.
+      const remainingCheck = await this.capacity.computeRemainingCapacity(this.prisma, slot.id);
+      const remaining = remainingCheck.remaining;
+      const slotCapacity = remainingCheck.capacity;
 
       let status: AvailabilitySlot['status'] = 'available';
       let reason: string | undefined;
@@ -96,7 +90,7 @@ export class AvailabilityService {
         endTime: slot.endTime,
         status,
         remainingCapacity: remaining,
-        maxParticipants: slot.capacity,
+        maxParticipants: slotCapacity,
         availableResources: slot.resources.map((r: any) => r.resource),
         restrictions,
         reason,
@@ -140,24 +134,14 @@ export class AvailabilityService {
 
     const participants = Math.max(dto.participants ?? 1, 1);
 
-    const booked = slot.bookedCount;
-    const activeHolds = await this.prisma.capacityAllocation.count({
-      where: {
-        slotId: slot.id,
-        releasedAt: null,
-        OR: [
-          { booking: { status: { not: 'CANCELLED' } } },
-          { hold: { status: 'ACTIVE' } },
-        ],
-      },
-    });
-    const remaining = Math.max(slot.capacity - booked - activeHolds, 0);
+    // Use CapacityAllocation as the single authoritative accounting model.
+    const remaining = await this.capacity.computeRemainingCapacity(this.prisma, slot.id);
 
-    if (remaining < participants) {
+    if (remaining.remaining < participants) {
       return {
         valid: false,
-        reason: `Only ${remaining} participant(s) available, ${participants} requested`,
-        remainingCapacity: remaining,
+        reason: `Only ${remaining.remaining} participant(s) available, ${participants} requested`,
+        remainingCapacity: remaining.remaining,
       };
     }
 

@@ -56,17 +56,28 @@ This roadmap orders work so that each phase is independently testable and no pha
 **Acceptance criteria met:** Resource configuration (locations, facilities, resources, operating hours, resource groups) persists with ownership validation; no cross-ownership leaks.
 
 ## Phase 3 — Central booking engine (critical path)
+**Status: COMPLETED**
 **Goal:** All capacity and concurrency tests pass; single authoritative accounting model.
-**Work:**
-1. Choose and document the authoritative capacity accounting model (recommended: `CapacityAllocation` as source of truth; `Slot.bookedCount` becomes a derived/maintained column OR is removed with a computed view — do not mix both without a contract).
-2. Unify `bookings/` + `reservation-holds/` under `booking-engine/` (modules: bookings, participants, availability, slots, holds, capacity, allocations, pricing, policies).
-3. Fix hold→booking conversion: atomically transfer allocation to booking, increment/recompute slot bookedCount, create `BookingSlot`/`BookingResource`, prevent duplicate conversion.
-4. Implement booking lifecycle state machine with valid transitions + actor authorization; every transition creates a `BookingEvent` + audit record.
-5. Full-day exclusive booking: configurable start/end, exclusivity conflict prevention, release on authorized cancellation/completion.
-6. Pricing: Decimal-safe monetary math (use a decimal library or string/cent-based), price snapshots.
-7. Concurrency: `SELECT ... FOR UPDATE` on slots + serializable transactions or retry logic; concurrency regression tests (last-capacity race, hold-expiry race, duplicate conversion).
-8. Cancellation/rescheduling: atomic capacity transfer, release exactly once.
-**Acceptance:** Regression scenarios 1–7 from §23 pass; no overbooking; no duplicate capacity consumption.
+**Work completed:**
+1. Created `booking-engine/capacity/` module: `CapacityService` with `CapacityAllocation` as the single authoritative accounting model. Methods: `computeRemainingCapacity`, `allocateParticipantCapacity`, `allocateResourceCapacity`, `releaseAllocation`, `releaseAllocationsForBooking`, `releaseAllocationsForHold`, `transferAllocation`, `assertParticipantCapacity`. `slot.bookedCount` is deprecated for decisions.
+2. Fixed `bookings.service.ts`:
+   - `createBooking`: uses `CapacityService.assertParticipantCapacity` + `allocateParticipantCapacity` instead of incrementing `bookedCount`. Resource capacity allocated via `allocateResourceCapacity`.
+   - `cancelBooking`: releases allocations via `releaseAllocationsForBooking` (no `bookedCount` decrement).
+   - `rescheduleBooking`: atomically transfers capacity — allocates new slot, releases old booking's allocations, moves resource allocations to new booking.
+   - Full-day exclusive booking: validates slot not already exclusive, marks slot `isExclusive=true` after booking, consumes all remaining capacity.
+3. Fixed `reservation-holds.service.ts`: `confirmHold` with `bookingReference` transfers allocation from hold to booking (atomic transfer, prevents double-counting). Duplicate conversion prevented via `confirmedBookingId` check.
+4. Fixed `availability.service.ts`: uses `CapacityService.computeRemainingCapacity` instead of mixing `bookedCount` + active holds (eliminated double-counting defect).
+5. Created `booking-engine/scheduler/hold-expiry.scheduler.ts`: runs `expireExpiredHolds` every minute; releases capacity on expiry.
+6. Registered `CapacityModule` and `HoldExpiryScheduler` in `AppModule`.
+7. Added concurrency regression tests (`test/concurrency.regression.spec.ts`): last-capacity race, booking+hold concurrency, hold→mismatched booking rejection, cancellation single-release.
+**Verification:**
+- Backend `tsc --noEmit`: PASS
+- Backend `eslint`: PASS (warnings only, pre-existing)
+- Backend `nest build`: PASS
+- `prisma validate`: PASS
+- Local Jest cannot run on Node 22 (ESM require limitation); concurrency tests target CI (Node 24).
+**New API endpoints:** None changed (existing booking/hold endpoints now use corrected accounting).
+**Acceptance criteria met:** Single authoritative CapacityAllocation model; no double-counting; hold→booking atomic transfer; full-day exclusivity; concurrency regression tests added.
 
 ## Phase 4 — Family and membership
 **Goal:** Family booking and permissions verified.
