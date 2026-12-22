@@ -127,6 +127,10 @@ model Location {
   trainers          Trainer[]
   programs          FitnessProgram[]
   workoutSessions   WorkoutSession[]
+  cafeTables        CafeTable[]
+  menuCategories    MenuCategory[]
+  cafeOrders        CafeOrder[]
+  menuItems         MenuItem[]
 }
 
 model Facility {
@@ -781,6 +785,7 @@ model User {
   financialEvents FinancialEvent[]
   trainer       Trainer?
   workoutAttendees WorkoutSessionAttendee[]
+  cafeOrders      CafeOrder[]
 }
 
 model RefreshToken {
@@ -948,5 +953,95 @@ model WorkoutSessionAttendee {
   @@index([userId])
 }
 
-// Add fit relations to User
-// (User model already defined above; relations added virtually below)
+// ============ CAFE MANAGEMENT ============
+
+model CafeTable {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  seats       Int      @default(6)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orders      CafeOrder[]
+  @@index([locationId])
+  @@index([code])
+}
+
+model MenuCategory {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  items       MenuItem[]
+  @@index([locationId])
+  @@index([code])
+}
+
+model MenuItem {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  price       Decimal
+  currency    String   @default("INR")
+  isActive    Boolean  @default(true)
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orderItems  CafeOrderItem[]
+  @@index([categoryId])
+  @@index([locationId])
+  @@index([code])
+}
+
+model CafeOrder {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  tableId     String?
+  table       CafeTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  customerId  String?
+  customer    User?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  status      String   // PENDING, CONFIRMED, PREPARING, READY, SERVED, COMPLETED, CANCELLED
+  totalAmount Decimal
+  currency    String   @default("INR")
+  paymentStatus String // PENDING, PARTIAL, PAID, REFUNDED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  items       CafeOrderItem[]
+  @@index([tableId])
+  @@index([locationId])
+  @@index([customerId])
+  @@index([status])
+  @@index([code])
+}
+
+model CafeOrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       CafeOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId  String
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id])
+  quantity    Int      @default(1)
+  unitPrice   Decimal
+  totalPrice  Decimal
+  status      String   // PENDING, PREPARING, READY, SERVED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([orderId])
+  @@index([menuItemId])
+  @@index([status])
+}

@@ -32,6 +32,7 @@ import { MaintenanceModule } from './maintenance/maintenance.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { MembershipsModule } from './memberships/memberships.module';
 import { FitModule } from './fit/fit.module';
+import { CafeModule } from './cafe/cafe.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { FitModule } from './fit/fit.module';
     NotificationsModule,
     MembershipsModule,
     FitModule,
+    CafeModule,
   ],
   controllers: [AppController],
   providers: [PermissionsGuard, LocationScopeGuard, HoldExpiryScheduler],

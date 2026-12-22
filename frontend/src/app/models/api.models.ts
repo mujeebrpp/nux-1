@@ -793,3 +793,116 @@ export interface FitQueryDto {
   page?: number;
   limit?: number;
 }
+
+export interface CafeTable {
+  id: string;
+  code: string;
+  name: string;
+  locationId: string;
+  seats: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCafeTableDto {
+  code: string;
+  name: string;
+  locationId: string;
+  seats?: number;
+  isActive?: boolean;
+}
+
+export interface MenuCategory {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  locationId: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateMenuCategoryDto {
+  code: string;
+  name: string;
+  description?: string;
+  locationId: string;
+  isActive?: boolean;
+}
+
+export interface MenuItem {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  categoryId: string;
+  locationId: string;
+  price: string;
+  currency: string;
+  isActive: boolean;
+  isAvailable: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateMenuItemDto {
+  code: string;
+  name: string;
+  description?: string;
+  categoryId: string;
+  price: string;
+  currency?: string;
+  isActive?: boolean;
+  isAvailable?: boolean;
+}
+
+export interface CafeOrder {
+  id: string;
+  code: string;
+  tableId?: string | null;
+  customerId?: string | null;
+  locationId: string;
+  status: string;
+  totalAmount: string;
+  currency: string;
+  paymentStatus: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCafeOrderDto {
+  tableId?: string;
+  customerId?: string;
+  locationId: string;
+}
+
+export interface CafeOrderItem {
+  id: string;
+  orderId: string;
+  menuItemId: string;
+  quantity: number;
+  unitPrice: string;
+  totalPrice: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AddOrderItemDto {
+  menuItemId: string;
+  quantity?: number;
+  unitPrice?: string;
+}
+
+export interface CafeQueryDto {
+  locationId?: string;
+  tableId?: string;
+  categoryId?: string;
+  status?: string;
+  isActive?: boolean;
+  isAvailable?: boolean;
+  page?: number;
+  limit?: number;
+}

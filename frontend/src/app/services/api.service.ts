@@ -76,6 +76,17 @@ import {
   ExerciseInstruction,
   CreateExerciseInstructionDto,
   FitQueryDto,
+  CafeTable,
+  CreateCafeTableDto,
+  MenuCategory,
+  CreateMenuCategoryDto,
+  MenuItem,
+  CreateMenuItemDto,
+  CafeOrder,
+  CreateCafeOrderDto,
+  CafeOrderItem,
+  AddOrderItemDto,
+  CafeQueryDto,
 } from '../models/api.models';
 import { environment } from '../../environments/environment';
 
@@ -946,6 +957,157 @@ export class ApiService {
         `${this.apiUrl}/fit/exercises/${exerciseId}/instructions`,
         dto,
       )
+      .pipe(catchError(this.handleError));
+  }
+
+  // ---- Cafe ----
+  listTables(params?: {
+    locationId?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<CafeTable>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.isActive !== undefined) httpParams = httpParams.set('isActive', String(params.isActive));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<CafeTable>>(`${this.apiUrl}/cafe/tables`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createTable(dto: CreateCafeTableDto): Observable<CafeTable> {
+    return this.http
+      .post<CafeTable>(`${this.apiUrl}/cafe/tables`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getTable(id: string): Observable<CafeTable> {
+    return this.http
+      .get<CafeTable>(`${this.apiUrl}/cafe/tables/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateTable(id: string, dto: Partial<CreateCafeTableDto>): Observable<CafeTable> {
+    return this.http
+      .put<CafeTable>(`${this.apiUrl}/cafe/tables/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listMenuCategories(params?: {
+    locationId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<MenuCategory>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<MenuCategory>>(`${this.apiUrl}/cafe/categories`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createMenuCategory(dto: CreateMenuCategoryDto): Observable<MenuCategory> {
+    return this.http
+      .post<MenuCategory>(`${this.apiUrl}/cafe/categories`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getMenuCategory(id: string): Observable<MenuCategory> {
+    return this.http
+      .get<MenuCategory>(`${this.apiUrl}/cafe/categories/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  listItems(params?: {
+    locationId?: string;
+    categoryId?: string;
+    isAvailable?: boolean;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<MenuItem>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.categoryId) httpParams = httpParams.set('categoryId', params.categoryId);
+    if (params?.isAvailable !== undefined) httpParams = httpParams.set('isAvailable', String(params.isAvailable));
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<MenuItem>>(`${this.apiUrl}/cafe/items`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createItem(dto: CreateMenuItemDto): Observable<MenuItem> {
+    return this.http
+      .post<MenuItem>(`${this.apiUrl}/cafe/items`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getItem(id: string): Observable<MenuItem> {
+    return this.http
+      .get<MenuItem>(`${this.apiUrl}/cafe/items/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateItem(id: string, dto: Partial<CreateMenuItemDto>): Observable<MenuItem> {
+    return this.http
+      .put<MenuItem>(`${this.apiUrl}/cafe/items/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listOrders(params?: {
+    locationId?: string;
+    tableId?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<CafeOrder>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.tableId) httpParams = httpParams.set('tableId', params.tableId);
+    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<CafeOrder>>(`${this.apiUrl}/cafe/orders`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  createOrder(dto: CreateCafeOrderDto): Observable<CafeOrder> {
+    return this.http
+      .post<CafeOrder>(`${this.apiUrl}/cafe/orders`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  getOrder(id: string): Observable<CafeOrder> {
+    return this.http
+      .get<CafeOrder>(`${this.apiUrl}/cafe/orders/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateOrder(id: string, dto: { status?: string; paymentStatus?: string }): Observable<CafeOrder> {
+    return this.http
+      .put<CafeOrder>(`${this.apiUrl}/cafe/orders/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  addOrderItem(orderId: string, dto: AddOrderItemDto): Observable<CafeOrderItem> {
+    return this.http
+      .post<CafeOrderItem>(`${this.apiUrl}/cafe/orders/${orderId}/items`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateOrderItem(orderId: string, itemId: string, dto: { quantity?: number; status?: string }): Observable<CafeOrderItem> {
+    return this.http
+      .put<CafeOrderItem>(`${this.apiUrl}/cafe/orders/${orderId}/items/${itemId}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  removeOrderItem(orderId: string, itemId: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/cafe/orders/${orderId}/items/${itemId}`)
       .pipe(catchError(this.handleError));
   }
 }
