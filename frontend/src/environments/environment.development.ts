@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://api.nux.localdev/api/v1',
-  frontendUrl: 'https://app.nux.localdev'
+  apiUrl: 'https://nux-1-3ko3.onrender.com/api/v1',
+  frontendUrl: 'https://nux-1-frontend.onrender.com'
 };

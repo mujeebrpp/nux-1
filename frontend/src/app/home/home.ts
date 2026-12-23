@@ -13,7 +13,7 @@ export interface ModuleGroup {
   links: ModuleLink[];
 }
 
-const PUBLIC_URL = 'https://app.nux.localdev';
+const PUBLIC_URL = 'https://nux-1-frontend.onrender.com';
 
 const MODULE_GROUPS: ModuleGroup[] = [
   {

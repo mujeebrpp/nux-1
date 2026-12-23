@@ -9,7 +9,7 @@ describe('HomeComponent', () => {
   });
 
   it('exposes the public URL', () => {
-    expect(component.publicUrl).toBe('https://app.nux.localdev');
+    expect(component.publicUrl).toBe('https://nux-1-frontend.onrender.com');
   });
 
   it('lists only the four public business groups', () => {
@@ -22,10 +22,10 @@ describe('HomeComponent', () => {
     const links = component.moduleGroups().flatMap((group) => group.links);
     expect(links.map((link) => link.label)).toEqual(['Cafe', 'Farm', 'Fit', 'Shop']);
     expect(links.map((link) => link.url)).toEqual([
-      'https://app.nux.localdev/cafe',
-      'https://app.nux.localdev/farm',
-      'https://app.nux.localdev/fit',
-      'https://app.nux.localdev/shop',
+      'https://nux-1-frontend.onrender.com/cafe',
+      'https://nux-1-frontend.onrender.com/farm',
+      'https://nux-1-frontend.onrender.com/fit',
+      'https://nux-1-frontend.onrender.com/shop',
     ]);
   });
 
