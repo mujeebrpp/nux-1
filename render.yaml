@@ -16,7 +16,7 @@ services:
     plan: free
     region: oregon
     dockerfilePath: backend/Dockerfile.prod
-    dockerContext: .
+    dockerContext: ./backend
     # Health check matches the NestJS /api/health endpoint.
     healthCheckPath: /api/health
     envVars:
