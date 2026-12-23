@@ -46,7 +46,7 @@ export class EnvironmentVariablesClass {
 
   @IsString()
   @IsNotEmpty()
-  @Matches(/^postgresql:\/\/[^\s:]+:[^\s@]+@[^\s:]+:\d+\/[^\s?]+(\?schema=[^\s]+)?$/, {
+  @Matches(/^postgresql:\/\/[^\s:]+:[^\s@]+@[^\s:]+:\d+\/[^\s?]+(\?[^\s]+)?$/, {
     message: 'DATABASE_URL must be a valid PostgreSQL connection string',
   })
   DATABASE_URL: string;
@@ -105,3 +105,5 @@ export async function validateEnvironment(
 
   return config as unknown as EnvironmentVariables;
 }
+
+

@@ -1,0 +1,48 @@
+# Render blueprint for the Nux platform (free tier).
+#
+# Deploy: connect this repo in Render, then "Infrastructure as Code" -> use this render.yaml,
+# or create the services manually in the Render dashboard using the settings below.
+#
+# Before deploying:
+#   1. Create a Neon project/database (Neon Console or neon MCP).
+#   2. Get the Neon connection string (append ?sslmode=require).
+#   3. Set DATABASE_URL, JWT_SECRET, FRONTEND_URL, BACKEND_URL as
+#      Environment Variables on the backend service in the Render dashboard.
+
+services:
+  - type: web
+    name: nux-backend
+    env: docker
+    plan: free
+    region: oregon
+    dockerfilePath: backend/Dockerfile.prod
+    dockerContext: .
+    # Health check matches the NestJS /api/health endpoint.
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3060
+      # Set these manually in the Render dashboard (do not commit real secrets):
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+
+staticSites:
+  - name: nux-frontend
+    plan: free
+    region: oregon
+    buildCommand: cd frontend && npm ci && npm run build --configuration production
+    publishPath: frontend/dist/frontend/browser
+    # The Angular app is built with environment.prod.ts; set apiUrl there to the
+    # backend's Render URL (https://nux-backend.onrender.com/api/v1) before building,
+    # or inject it via a build-time env var + a small replace script.
+    envVars:
+      - key: API_URL
+        sync: false
