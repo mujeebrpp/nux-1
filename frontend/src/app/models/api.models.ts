@@ -42,7 +42,8 @@ export interface UpdateUserDto {
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
-  user: User;
+  /** The auth endpoint currently returns tokens only; the user is derived from the token. */
+  user?: User;
 }
 
 export interface LoginDto {

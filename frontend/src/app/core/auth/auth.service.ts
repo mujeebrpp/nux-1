@@ -7,6 +7,13 @@ const TOKEN_KEY = 'nux_access_token';
 const REFRESH_TOKEN_KEY = 'nux_refresh_token';
 const USER_KEY = 'nux_user';
 
+interface TokenPayload {
+  sub?: string;
+  email?: string;
+  role?: string;
+  exp?: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -31,14 +38,20 @@ export class AuthService {
   getStoredUser(): User | null {
     try {
       const raw = localStorage.getItem(USER_KEY);
-      return raw ? (JSON.parse(raw) as User) : null;
+      if (raw) {
+        const parsed = JSON.parse(raw) as User | null;
+        if (parsed && parsed.id) return parsed;
+      }
     } catch {
-      return null;
+      // Stored user is unusable; fall back to the access token below.
     }
+    return this.userFromToken();
   }
 
   getCurrentUser(): User | null {
-    return this.currentUserSubject.value;
+    // Re-read from storage when no live session is held, so a token that was
+    // persisted after start-up is still recognised.
+    return this.currentUserSubject.value ?? this.getStoredUser();
   }
 
   login(dto: LoginDto): Observable<AuthResponse> {
@@ -77,11 +90,16 @@ export class AuthService {
     this.clearSession();
   }
 
-  private setSession(accessToken: string, refreshToken: string, user: User): void {
+  private setSession(accessToken: string, refreshToken: string, user?: User): void {
     localStorage.setItem(TOKEN_KEY, accessToken);
     localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-    this.currentUserSubject.next(user);
+    const resolved = user ?? this.userFromToken(accessToken);
+    if (resolved) {
+      localStorage.setItem(USER_KEY, JSON.stringify(resolved));
+    } else {
+      localStorage.removeItem(USER_KEY);
+    }
+    this.currentUserSubject.next(resolved);
   }
 
   private clearSession(): void {
@@ -89,5 +107,46 @@ export class AuthService {
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this.currentUserSubject.next(null);
+  }
+
+  /**
+   * The auth endpoints return tokens only, so the identity is read back from the
+   * access token payload. This is display information only — every permission
+   * decision is still enforced server side.
+   */
+  private userFromToken(token?: string): User | null {
+    const accessToken = token ?? this.getAccessToken();
+    if (!accessToken) return null;
+    const payload = this.decodeTokenPayload(accessToken);
+    if (!payload?.sub) return null;
+    if (payload.exp && payload.exp * 1000 <= Date.now()) return null;
+    return {
+      id: payload.sub,
+      name: payload.email ?? payload.sub,
+      email: payload.email ?? '',
+      role: payload.role ?? 'USER',
+      permissions: [],
+      isActive: true,
+      createdAt: '',
+      updatedAt: '',
+    };
+  }
+
+  private decodeTokenPayload(token: string): TokenPayload | null {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const json = decodeURIComponent(
+        atob(padded)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join(''),
+      );
+      return JSON.parse(json) as TokenPayload;
+    } catch {
+      return null;
+    }
   }
 }
