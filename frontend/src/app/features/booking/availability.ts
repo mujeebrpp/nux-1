@@ -13,12 +13,16 @@ import { AvailabilitySlot } from '../../models/api.models';
     <div class="page">
       <a class="back" routerLink="/locations">&larr; Back to locations</a>
       <h1>Availability</h1>
-      @if (loading) {
+      @if (!locationId) {
+        <p class="empty">Select a location to check availability.</p>
+      } @else if (loading) {
         <p class="loading">Loading availability…</p>
       } @else if (errorMsg) {
         <div class="error">{{ errorMsg }}</div>
       } @else {
         <div class="filters">
+          <label>Location</label>
+          <span class="location-name">{{ locationName ?? locationId }}</span>
           <label>Date</label>
           <input type="date" [(ngModel)]="date" />
           <label>Participants</label>
@@ -49,6 +53,7 @@ import { AvailabilitySlot } from '../../models/api.models';
       .back { display: inline-block; margin-bottom: 0.75rem; color: #2563eb; text-decoration: none; }
       .filters { display: flex; gap: 0.75rem; align-items: end; margin: 1rem 0; flex-wrap: wrap; }
       .filters label { font-size: 0.85rem; color: #334155; }
+      .location-name { font-size: 0.9rem; font-weight: 600; color: #1f2937; }
       .filters input { padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; }
       .filters button { padding: 0.45rem 0.9rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; }
       .filters button:hover { background: #111827; }
@@ -79,14 +84,30 @@ export class AvailabilityComponent implements OnInit {
   date = new Date().toISOString().split('T')[0];
   participants = 1;
   locationId?: string;
+  locationName?: string;
 
   ngOnInit() {
     this.locationId = this.route.snapshot.queryParamMap.get('locationId') ?? undefined;
+    if (this.locationId) {
+      // Resolve the location name so the page does not show a raw id.
+      this.api.getLocation(this.locationId).subscribe({
+        next: (loc) => {
+          this.locationName = loc.name;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.cdr.markForCheck();
+        },
+      });
+    }
     this.load();
   }
 
   load() {
-    if (!this.locationId) return;
+    if (!this.locationId) {
+      this.loading = false;
+      return;
+    }
     this.loading = true;
     this.errorMsg = '';
     this.api.availability({ locationId: this.locationId, date: this.date, participants: this.participants }).subscribe({

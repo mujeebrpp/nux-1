@@ -229,6 +229,10 @@ export interface Booking {
   cancelledAt?: string | null;
   cancellationReason?: string | null;
   createdAt: string;
+  /** Related records are included on the detail endpoints. */
+  location?: Location | null;
+  category?: BookingCategory | null;
+  package?: BookingPackage | null;
   updatedAt: string;
 }
 

@@ -41,15 +41,23 @@ const REQUIRED_PERMISSIONS = [
   { code: 'ROLE_CREATE', name: 'Create roles', description: 'Create new roles' },
   { code: 'ROLE_UPDATE', name: 'Update roles', description: 'Modify role definitions' },
   { code: 'ROLE_ASSIGN', name: 'Assign role permissions', description: 'Assign permissions to roles' },
+  { code: 'ROLE_DELETE', name: 'Delete roles', description: 'Delete roles' },
+  { code: 'PERMISSION_READ', name: 'Read permissions', description: 'View the permission catalogue' },
+  { code: 'PERMISSION_CREATE', name: 'Create permissions', description: 'Create permissions' },
+  { code: 'PERMISSION_UPDATE', name: 'Update permissions', description: 'Modify permissions' },
+  { code: 'PERMISSION_DELETE', name: 'Delete permissions', description: 'Delete permissions' },
   { code: 'LOCATION_READ', name: 'Read locations', description: 'View locations' },
   { code: 'LOCATION_CREATE', name: 'Create locations', description: 'Create locations' },
   { code: 'LOCATION_UPDATE', name: 'Update locations', description: 'Modify locations' },
+  { code: 'LOCATION_DELETE', name: 'Delete locations', description: 'Delete locations' },
   { code: 'FACILITY_READ', name: 'Read facilities', description: 'View facilities' },
   { code: 'FACILITY_CREATE', name: 'Create facilities', description: 'Create facilities' },
   { code: 'FACILITY_UPDATE', name: 'Update facilities', description: 'Modify facilities' },
+  { code: 'FACILITY_DELETE', name: 'Delete facilities', description: 'Delete facilities' },
   { code: 'RESOURCE_READ', name: 'Read resources', description: 'View resources' },
   { code: 'RESOURCE_CREATE', name: 'Create resources', description: 'Create resources' },
   { code: 'RESOURCE_UPDATE', name: 'Update resources', description: 'Modify resources' },
+  { code: 'RESOURCE_DELETE', name: 'Delete resources', description: 'Delete resources' },
   { code: 'OPERATING_HOURS_READ', name: 'Read operating hours', description: 'View operating hours' },
   { code: 'OPERATING_HOURS_CREATE', name: 'Create operating hours', description: 'Create operating hours' },
   { code: 'OPERATING_HOURS_UPDATE', name: 'Update operating hours', description: 'Modify operating hours' },
@@ -60,6 +68,9 @@ const REQUIRED_PERMISSIONS = [
   { code: 'MEMBERSHIP_CREATE', name: 'Create memberships', description: 'Create memberships' },
   { code: 'MEMBERSHIP_UPDATE', name: 'Update memberships', description: 'Modify memberships' },
   { code: 'MEMBERSHIP_ASSIGN', name: 'Assign memberships', description: 'Assign memberships to users/families' },
+  { code: 'FAMILY_CREATE', name: 'Create families', description: 'Create a family group' },
+  { code: 'FAMILY_UPDATE', name: 'Update families', description: 'Modify family groups and members' },
+  { code: 'FAMILY_DELETE', name: 'Delete families', description: 'Delete family groups' },
   { code: 'FIT_READ', name: 'Read fit data', description: 'View fit programs and sessions' },
   { code: 'FIT_CREATE', name: 'Create fit data', description: 'Create fit programs and sessions' },
   { code: 'FIT_UPDATE', name: 'Update fit data', description: 'Modify fit programs and sessions' },
@@ -121,6 +132,12 @@ const REQUIRED_PERMISSIONS = [
   { code: 'BOOKING_APPROVE', name: 'Approve bookings', description: 'Approve bookings' },
   { code: 'BOOKING_CANCEL', name: 'Cancel bookings', description: 'Cancel bookings' },
   { code: 'BOOKING_RESCHEDULE', name: 'Reschedule bookings', description: 'Reschedule bookings' },
+  { code: 'BOOKING_COMPLETE', name: 'Complete bookings', description: 'Mark a booking as completed' },
+  { code: 'CATEGORY_CREATE', name: 'Create booking categories', description: 'Create booking categories' },
+  { code: 'CATEGORY_UPDATE', name: 'Update booking categories', description: 'Modify booking categories' },
+  { code: 'CATEGORY_DELETE', name: 'Delete booking categories', description: 'Delete booking categories' },
+  { code: 'PACKAGE_CREATE', name: 'Create booking packages', description: 'Create booking packages' },
+  { code: 'PACKAGE_UPDATE', name: 'Update booking packages', description: 'Modify booking packages' },
   { code: 'HOLD_CREATE', name: 'Create holds', description: 'Create reservation holds' },
   { code: 'HOLD_CONFIRM', name: 'Confirm holds', description: 'Confirm reservation holds' },
   { code: 'HOLD_RELEASE', name: 'Release holds', description: 'Release reservation holds' },
@@ -132,16 +149,24 @@ const REQUIRED_PERMISSIONS = [
   { code: 'RECEIPT_READ', name: 'Read receipts', description: 'View receipts' },
   { code: 'RECEIPT_GENERATE', name: 'Generate receipts', description: 'Generate receipts' },
   { code: 'CHECK_IN', name: 'Check in', description: 'Check in participants' },
+  { code: 'QR_GENERATE', name: 'Generate booking QR', description: 'Generate the check-in QR code for a booking' },
   { code: 'ATTENDANCE_READ', name: 'Read attendance', description: 'View attendance' },
   { code: 'ATTENDANCE_UPDATE', name: 'Update attendance', description: 'Modify attendance' },
   { code: 'SCHEDULE_READ', name: 'Read schedules', description: 'View schedules' },
   { code: 'SCHEDULE_CREATE', name: 'Create schedules', description: 'Create schedules' },
   { code: 'SCHEDULE_UPDATE', name: 'Update schedules', description: 'Modify schedules' },
   { code: 'SCHEDULE_GENERATE', name: 'Generate slot schedules', description: 'Generate slot schedules' },
+  { code: 'SCHEDULE_DELETE', name: 'Delete schedules', description: 'Delete schedule templates' },
+  { code: 'HOLIDAY_CREATE', name: 'Create holidays', description: 'Create holiday closures' },
+  { code: 'HOLIDAY_UPDATE', name: 'Update holidays', description: 'Modify holiday closures' },
+  { code: 'HOLIDAY_DELETE', name: 'Delete holidays', description: 'Delete holiday closures' },
   { code: 'MAINTENANCE_READ', name: 'Read maintenance', description: 'View maintenance records' },
   { code: 'MAINTENANCE_CREATE', name: 'Create maintenance', description: 'Create maintenance records' },
   { code: 'MAINTENANCE_UPDATE', name: 'Update maintenance', description: 'Modify maintenance records' },
+  { code: 'MAINTENANCE_DELETE', name: 'Delete maintenance', description: 'Delete maintenance records' },
   { code: 'NOTIFICATION_READ', name: 'Read notifications', description: 'View notifications' },
+  { code: 'NOTIFICATION_CREATE', name: 'Create notifications', description: 'Create notifications' },
+  { code: 'NOTIFICATION_UPDATE', name: 'Update notifications', description: 'Modify notifications' },
   { code: 'NOTIFICATION_MANAGE', name: 'Manage notifications', description: 'Manage notifications' },
   { code: 'NOTIFICATION_PREFERENCE_READ', name: 'Read notification preferences', description: 'View notification preferences' },
   { code: 'NOTIFICATION_PREFERENCE_UPDATE', name: 'Update notification preferences', description: 'Modify notification preferences' },
@@ -162,9 +187,10 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
   ADMIN: REQUIRED_PERMISSIONS.map((p) => p.code),
   LOCATION_ADMIN: [
     'LOCATION_READ', 'LOCATION_UPDATE',
-    'FACILITY_READ', 'FACILITY_UPDATE',
-    'RESOURCE_READ', 'RESOURCE_UPDATE',
+    'FACILITY_READ', 'FACILITY_UPDATE', 'FACILITY_CREATE', 'FACILITY_DELETE',
+    'RESOURCE_READ', 'RESOURCE_UPDATE', 'RESOURCE_CREATE', 'RESOURCE_DELETE',
     'OPERATING_HOURS_READ', 'OPERATING_HOURS_CREATE', 'OPERATING_HOURS_UPDATE',
+    'HOLIDAY_CREATE', 'HOLIDAY_UPDATE', 'HOLIDAY_DELETE',
     'RESOURCE_GROUP_READ', 'RESOURCE_GROUP_CREATE', 'RESOURCE_GROUP_UPDATE',
     'MEMBERSHIP_READ', 'MEMBERSHIP_CREATE', 'MEMBERSHIP_UPDATE', 'MEMBERSHIP_ASSIGN',
     'FIT_READ', 'FIT_CREATE', 'FIT_UPDATE', 'FIT_ATTENDANCE',
@@ -183,37 +209,43 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'SHOP_PURCHASE_READ', 'SHOP_PURCHASE_CREATE',
     'SHOP_SALE_READ', 'SHOP_SALE_CREATE', 'SHOP_SALE_UPDATE',
     'SHOP_RETURN_READ', 'SHOP_RETURN_CREATE',
-    'STAFF_ASSIGNMENT_READ', 'STAFF_ASSIGNMENT_CREATE', 'STAFF_ASSIGNMENT_UPDATE',
-    'INCIDENT_READ', 'INCIDENT_CREATE', 'INCIDENT_UPDATE', 'INCIDENT_RESOLVE',
-    'BOOKING_READ', 'BOOKING_CREATE', 'BOOKING_CONFIRM', 'BOOKING_CANCEL', 'BOOKING_RESCHEDULE',
+    'STAFF_ASSIGNMENT_READ', 'STAFF_ASSIGNMENT_CREATE', 'STAFF_ASSIGNMENT_UPDATE', 'STAFF_ASSIGNMENT_DELETE',
+    'INCIDENT_READ', 'INCIDENT_CREATE', 'INCIDENT_UPDATE', 'INCIDENT_RESOLVE', 'INCIDENT_DELETE',
+    'BOOKING_READ', 'BOOKING_CREATE', 'BOOKING_CONFIRM', 'BOOKING_CANCEL', 'BOOKING_RESCHEDULE', 'BOOKING_COMPLETE',
+    'CATEGORY_CREATE', 'CATEGORY_UPDATE', 'CATEGORY_DELETE',
+    'PACKAGE_CREATE', 'PACKAGE_UPDATE',
     'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE', 'HOLD_MANAGE',
     'PAYMENT_READ', 'PAYMENT_VERIFY', 'PAYMENT_REFUND',
-    'CHECK_IN', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
-    'SCHEDULE_READ', 'SCHEDULE_CREATE', 'SCHEDULE_UPDATE', 'SCHEDULE_GENERATE',
-    'MAINTENANCE_READ', 'MAINTENANCE_CREATE', 'MAINTENANCE_UPDATE',
-    'NOTIFICATION_READ', 'NOTIFICATION_MANAGE', 'NOTIFICATION_PREFERENCE_READ', 'NOTIFICATION_PREFERENCE_UPDATE',
+    'CHECK_IN', 'QR_GENERATE', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
+    'SCHEDULE_READ', 'SCHEDULE_CREATE', 'SCHEDULE_UPDATE', 'SCHEDULE_GENERATE', 'SCHEDULE_DELETE',
+    'MAINTENANCE_READ', 'MAINTENANCE_CREATE', 'MAINTENANCE_UPDATE', 'MAINTENANCE_DELETE',
+    'NOTIFICATION_READ', 'NOTIFICATION_MANAGE', 'NOTIFICATION_CREATE', 'NOTIFICATION_UPDATE',
+    'NOTIFICATION_PREFERENCE_READ', 'NOTIFICATION_PREFERENCE_UPDATE',
     'NOTIFICATION_DELIVERY_READ', 'OUTBOX_READ',
     'REPORT_READ',
     'AUDIT_READ',
     'ADMIN_READ', 'ADMIN_CONFIGURE', 'HEALTH_READ', 'JOBS_READ',
   ],
   TRAINER: [
-    'BOOKING_READ', 'BOOKING_CREATE',
-    'CHECK_IN', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
+    'BOOKING_READ', 'BOOKING_CREATE', 'BOOKING_COMPLETE',
+    'CHECK_IN', 'QR_GENERATE', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
     'RESOURCE_READ',
+    'LOCATION_READ',
     'FIT_READ', 'FIT_ATTENDANCE',
     'REPORT_READ',
   ],
   CARETAKER: [
-    'BOOKING_READ',
-    'CHECK_IN', 'ATTENDANCE_READ',
+    'BOOKING_READ', 'BOOKING_COMPLETE',
+    'CHECK_IN', 'QR_GENERATE', 'ATTENDANCE_READ',
     'RESOURCE_READ',
+    'LOCATION_READ',
   ],
   STAFF: [
-    'BOOKING_READ', 'BOOKING_CREATE',
-    'CHECK_IN', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
+    'BOOKING_READ', 'BOOKING_CREATE', 'BOOKING_CONFIRM', 'BOOKING_COMPLETE',
+    'CHECK_IN', 'QR_GENERATE', 'ATTENDANCE_READ', 'ATTENDANCE_UPDATE',
     'PAYMENT_READ', 'PAYMENT_CREATE',
     'RESOURCE_READ',
+    'LOCATION_READ',
     'REPORT_READ',
   ],
   CUSTOMER: [
@@ -221,12 +253,16 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE',
     'PAYMENT_CREATE',
     'RECEIPT_READ',
+    'LOCATION_READ',
+    'FAMILY_CREATE', 'FAMILY_UPDATE',
   ],
   FAMILY_LEADER: [
     'BOOKING_READ', 'BOOKING_CREATE',
     'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE',
     'PAYMENT_CREATE',
     'RECEIPT_READ',
+    'LOCATION_READ',
+    'FAMILY_CREATE', 'FAMILY_UPDATE',
   ],
   // USER is the role assigned to every self-registered account, so it needs
   // the same member-facing permissions as CUSTOMER.
@@ -235,6 +271,8 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE',
     'PAYMENT_CREATE',
     'RECEIPT_READ',
+    'LOCATION_READ',
+    'FAMILY_CREATE', 'FAMILY_UPDATE',
   ],
 };
 
@@ -341,6 +379,190 @@ const TEST_SCHEDULE_TEMPLATES: TestScheduleTemplate[] = [
   scheduleTemplate('MALAPPURAM-SCHEDULE', 'NuxWell Malappuram schedule', 'MALAPPURAM'),
 ];
 
+interface TestBookingPackage {
+  code: string;
+  name: string;
+  description: string;
+  price: number;
+}
+
+interface TestBookingCategory {
+  code: string;
+  name: string;
+  description: string;
+  maxParticipants: number | null;
+  packages: TestBookingPackage[];
+}
+
+/**
+ * The booking catalogue the member-facing booking form reads. Without it the
+ * "New Booking" screen has no categories to choose from, the Create Booking
+ * button stays disabled and no member can ever place a booking.
+ */
+const TEST_BOOKING_CATEGORIES: TestBookingCategory[] = [
+  {
+    code: 'FIT-CLASS',
+    name: 'Fitness Class',
+    description: 'Group fitness classes led by a club trainer',
+    maxParticipants: 20,
+    packages: [
+      { code: 'FIT-CLASS-SINGLE', name: 'Fitness Class - Single Session', description: 'One group fitness session', price: 500 },
+      { code: 'FIT-CLASS-MONTHLY', name: 'Fitness Class - Monthly Pass', description: 'Unlimited group fitness sessions for one month', price: 3000 },
+    ],
+  },
+  {
+    code: 'SWIM-LANE',
+    name: 'Swimming Lane',
+    description: 'Lane booking at the swimming pool',
+    maxParticipants: 8,
+    packages: [
+      { code: 'SWIM-LANE-SINGLE', name: 'Swimming Lane - Single Session', description: 'One swimming lane slot', price: 800 },
+    ],
+  },
+  {
+    code: 'YOGA-STUDIO',
+    name: 'Yoga Studio',
+    description: 'Yoga and pilates studio session',
+    maxParticipants: 15,
+    packages: [
+      { code: 'YOGA-STUDIO-SINGLE', name: 'Yoga Studio - Single Session', description: 'One yoga studio session', price: 600 },
+    ],
+  },
+  {
+    code: 'FARM-VISIT',
+    name: 'Farm Visit',
+    description: 'Guided visit to the urban farm',
+    maxParticipants: 25,
+    packages: [
+      { code: 'FARM-VISIT-SINGLE', name: 'Farm Visit - Single Entry', description: 'One guided farm visit', price: 400 },
+    ],
+  },
+];
+
+/** Membership plans shown on the membership page. */
+const TEST_MEMBERSHIP_PLANS = [
+  { code: 'PLAN-BASIC', name: 'Basic Membership', description: 'Club access and member rates', price: 1500, durationMonths: 1, benefits: { discount: 5, priorityBooking: false } },
+  { code: 'PLAN-PLUS', name: 'Plus Membership', description: 'Club access, guest passes and priority booking', price: 3500, durationMonths: 3, benefits: { discount: 10, priorityBooking: true } },
+  { code: 'PLAN-FAMILY', name: 'Family Membership', description: 'Covers up to six family members', price: 6000, durationMonths: 6, benefits: { discount: 15, priorityBooking: true, guestPasses: 4 } },
+];
+
+/** Resources that belong to the seeded facilities. */
+const TEST_RESOURCES = [
+  { code: 'KOCHI-GYM-FLOOR', name: 'Kochi Strength Floor', category: 'GYM_OPEN', facilityCode: 'KOCHI-GYM', capacity: 30 },
+  { code: 'KOCHI-GYM-STUDIO', name: 'Kochi Training Studio', category: 'TRAINING_SPACE', facilityCode: 'KOCHI-GYM', capacity: 20 },
+  { code: 'KOCHI-YOGA-STUDIO', name: 'Kochi Yoga Studio', category: 'YOGA_SPACE', facilityCode: 'KOCHI-GYM', capacity: 15 },
+  { code: 'KOCHI-CAFE-TABLE-01', name: 'Kochi Brew Bar Table 1', category: 'CAFE_TABLE', facilityCode: 'KOCHI-CAFE', capacity: 6 },
+  { code: 'KOCHI-FARM-GINGER', name: 'Kochi Ginger Bed', category: 'FARM_GINGER', facilityCode: 'KOCHI-FARM', capacity: 20 },
+  { code: 'KOCHI-FARM-LEAFY', name: 'Kochi Leafy Greens Bed', category: 'FARM_LEAFY_VEGETABLE', facilityCode: 'KOCHI-FARM', capacity: 25 },
+];
+
+/** Groups used to book resources together. */
+const TEST_RESOURCE_GROUPS = [
+  { code: 'KOCHI-GYM-GROUP', name: 'Kochi Strength Studio Group', locationCode: 'KOCHI', memberCodes: ['KOCHI-GYM-FLOOR', 'KOCHI-GYM-STUDIO'] },
+  { code: 'KOCHI-FARM-GROUP', name: 'Kochi Farm Group', locationCode: 'KOCHI', memberCodes: ['KOCHI-FARM-GINGER', 'KOCHI-FARM-LEAFY'] },
+];
+
+/** Cafe tables and menu shown on the cafe dashboard. */
+const TEST_CAFE_TABLES = [
+  { code: 'KOCHI-CAFE-T1', name: 'Kochi Brew Bar Table 1', locationCode: 'KOCHI', seats: 4 },
+  { code: 'KOCHI-CAFE-T2', name: 'Kochi Brew Bar Table 2', locationCode: 'KOCHI', seats: 6 },
+  { code: 'KOCHI-CAFE-T3', name: 'Kochi Brew Bar Terrace', locationCode: 'KOCHI', seats: 8 },
+];
+
+const TEST_MENU_CATEGORIES = [
+  { code: 'KOCHI-MENU-COFFEE', name: 'Coffee & Beverages', locationCode: 'KOCHI', items: [
+    { code: 'KOCHI-ITEM-LATTE', name: 'Flat White', price: 220 },
+    { code: 'KOCHI-ITEM-COLD-BREW', name: 'Cold Brew', price: 250 },
+  ]},
+  { code: 'KOCHI-MENU-SNACKS', name: 'Snacks', locationCode: 'KOCHI', items: [
+    { code: 'KOCHI-ITEM-SANDWICH', name: 'Club Sandwich', price: 320 },
+    { code: 'KOCHI-ITEM-SALAD', name: 'Garden Salad', price: 280 },
+  ]},
+];
+
+/** Shop catalogue shown on the shop dashboard. */
+const TEST_PRODUCT_CATEGORIES = [
+  { code: 'KOCHI-PROD-CAT-BEVERAGES', name: 'Beverages', locationCode: 'KOCHI' },
+  { code: 'KOCHI-PROD-CAT-GEAR', name: 'Club Gear', locationCode: 'KOCHI' },
+];
+
+const TEST_PRODUCTS = [
+  { sku: 'KOCHI-BEV-001', name: 'NuxWell Energy Drink', categoryCode: 'KOCHI-PROD-CAT-BEVERAGES', locationCode: 'KOCHI', price: 120, costPrice: 80, stock: 60, minStock: 10 },
+  { sku: 'KOCHI-BEV-002', name: 'NuxWell Sparkling Water', categoryCode: 'KOCHI-PROD-CAT-BEVERAGES', locationCode: 'KOCHI', price: 60, costPrice: 35, stock: 120, minStock: 24 },
+  { sku: 'KOCHI-GEAR-001', name: 'NuxWell Training Towel', categoryCode: 'KOCHI-PROD-CAT-GEAR', locationCode: 'KOCHI', price: 450, costPrice: 220, stock: 18, minStock: 5 },
+  { sku: 'KOCHI-GEAR-002', name: 'NuxWell Water Bottle 1L', categoryCode: 'KOCHI-PROD-CAT-GEAR', locationCode: 'KOCHI', price: 399, costPrice: 190, stock: 40, minStock: 8 },
+];
+
+const TEST_SUPPLIERS = [
+  { code: 'KOCHI-SUP-001', name: 'Malabar Beverages Pvt Ltd', locationCode: 'KOCHI', contactPerson: 'Anitha Menon', phone: '+91 484 555 0101', email: 'orders@malabarbeverages.test' },
+  { code: 'KOCHI-SUP-002', name: 'Kerala Club Gear Traders', locationCode: 'KOCHI', contactPerson: 'Rahul Nair', phone: '+91 484 555 0202', email: 'sales@clubgear.test' },
+];
+
+/** Farm zones, experiences and training programmes. */
+const TEST_FARM_ZONES = [
+  { code: 'KOCHI-FARM-ZONE-GINGER', name: 'Kochi Ginger Zone', locationCode: 'KOCHI', category: 'ginger', capacity: 30 },
+  { code: 'KOCHI-FARM-ZONE-LEAFY', name: 'Kochi Leafy Greens Zone', locationCode: 'KOCHI', category: 'leafy_vegetable', capacity: 40 },
+];
+
+const TEST_FARM_EXPERIENCES = [
+  { code: 'KOCHI-FARM-EXP-HARVEST', name: 'Harvest & Spice Walk', locationCode: 'KOCHI', zoneCode: 'KOCHI-FARM-ZONE-GINGER', durationMin: 60, maxParticipants: 20, price: 400 },
+  { code: 'KOCHI-FARM-EXP-HYDROPONICS', name: 'Hydroponics Starter Tour', locationCode: 'KOCHI', zoneCode: 'KOCHI-FARM-ZONE-LEAFY', durationMin: 45, maxParticipants: 15, price: 350 },
+];
+
+const TEST_FARM_TRAINING_PROGRAMS = [
+  { code: 'KOCHI-FARM-TP-ORGANIC', name: 'Organic Farming Basics', locationCode: 'KOCHI', category: 'organic_farming', durationMin: 120, maxParticipants: 15, price: 900 },
+];
+
+/** Staff assignments drive the operations dashboard. */
+const TEST_STAFF_ASSIGNMENTS = [
+  { email: 'trainer@nux.test', locationCode: 'KOCHI', role: 'TRAINER', isPrimary: true },
+  { email: 'caretaker@nux.test', locationCode: 'KOCHI', role: 'CARETAKER', isPrimary: true },
+  { email: 'staff@nux.test', locationCode: 'KOCHI', role: 'STAFF', isPrimary: true },
+  { email: 'staff@nux.test', locationCode: 'MALAPPURAM', role: 'STAFF', isPrimary: false },
+];
+
+/** Incidents drive the operations and security dashboards. */
+const TEST_INCIDENTS = [
+  { code: 'INC-0001', title: 'Pool lane filtration alarm', description: 'Filtration alarm on lane 3 during morning slot', locationCode: 'KOCHI', facilityCode: 'KOCHI-GYM', severity: 'HIGH', status: 'INVESTIGATING' },
+  { code: 'INC-0002', title: 'Cafe blender breakdown', description: 'Main blender in the brew bar is not working', locationCode: 'KOCHI', facilityCode: 'KOCHI-CAFE', severity: 'MEDIUM', status: 'OPEN' },
+  { code: 'INC-0003', title: 'Farm irrigation leak', description: 'Drip line leak near the ginger zone', locationCode: 'KOCHI', facilityCode: 'KOCHI-FARM', severity: 'LOW', status: 'RESOLVED' },
+];
+
+/** System settings shown on the admin configuration page. */
+const TEST_SYSTEM_SETTINGS = [
+  { key: 'booking.advance_window_days', value: '90', description: 'How far ahead a booking may be made', category: 'booking' },
+  { key: 'booking.hold_minutes', value: '15', description: 'Minutes a reservation hold is kept', category: 'booking' },
+  { key: 'payment.currency', value: 'INR', description: 'Default currency for payments and receipts', category: 'payment' },
+  { key: 'notification.check_in_reminder_minutes', value: '30', description: 'Reminder sent before a slot starts', category: 'notification' },
+  { key: 'security.password_min_length', value: '8', description: 'Minimum password length for local accounts', category: 'security' },
+];
+
+/** Operating hours per location, Monday to Friday. */
+const TEST_OPERATING_HOURS = {
+  KOCHI: [
+    { dayOfWeek: 1, openTime: '06:00', closeTime: '22:00' },
+    { dayOfWeek: 2, openTime: '06:00', closeTime: '22:00' },
+    { dayOfWeek: 3, openTime: '06:00', closeTime: '22:00' },
+    { dayOfWeek: 4, openTime: '06:00', closeTime: '22:00' },
+    { dayOfWeek: 5, openTime: '06:00', closeTime: '22:00' },
+    { dayOfWeek: 6, openTime: '08:00', closeTime: '20:00' },
+    { dayOfWeek: 0, openTime: '08:00', closeTime: '18:00' },
+  ],
+};
+
+/** Families: one per member-facing role, led by the matching account. */
+const TEST_FAMILIES = [
+  { code: 'FAM-CUSTOMER', leaderEmail: 'customer@nux.test', locationCode: 'KOCHI', memberEmails: ['family-leader@nux.test', 'user@nux.test'] },
+  { code: 'FAM-FAMILY-LEADER', leaderEmail: 'family-leader@nux.test', locationCode: 'KOCHI', memberEmails: ['customer@nux.test'] },
+];
+
+/** Notifications shown on the notifications dashboard. */
+const TEST_NOTIFICATIONS = [
+  { type: 'BOOKING_CONFIRMED', channel: 'EMAIL', recipient: 'customer@nux.test', subject: 'Your booking is confirmed', content: 'Your fitness class booking at NuxWell Kochi is confirmed.', status: 'SENT' },
+  { type: 'MEMBERSHIP_EXPIRING', channel: 'EMAIL', recipient: 'family-leader@nux.test', subject: 'Your membership expires soon', content: 'Renew your membership before it expires to keep club access.', status: 'PENDING' },
+  { type: 'MAINTENANCE_CLOSURE', channel: 'IN_APP', recipient: 'staff@nux.test', subject: 'Pool lane 3 closed for maintenance', content: 'Lane 3 is closed today from 10:00 to 12:00.', status: 'SENT' },
+];
+
 @Injectable()
 export class DatabaseSeedService implements OnModuleInit {
   private readonly logger = new Logger(DatabaseSeedService.name);
@@ -380,9 +602,12 @@ export class DatabaseSeedService implements OnModuleInit {
       const users = await this.seedTestUsers();
       const locations = await this.seedTestLocations();
       const schedules = await this.seedScheduleTemplates();
+      const catalog = await this.seedBookingCatalog();
+      const reference = await this.seedReferenceData();
       this.logger.log(
         `Seed data ready — ${users} test account(s), ${locations} test location(s), ` +
-          `${schedules} schedule template(s). ` +
+          `${schedules} schedule template(s), ${catalog} booking catalogue row(s), ` +
+          `${reference} reference row(s). ` +
           `Slots for the next 2 months were generated from the templates. ` +
           `Password for all seeded accounts: ${this.testPassword()}`,
       );
@@ -392,7 +617,19 @@ export class DatabaseSeedService implements OnModuleInit {
   }
 
   async seed(): Promise<{ roles: string[]; permissions: number }> {
-    for (const perm of REQUIRED_PERMISSIONS) {
+    // A duplicated code would silently shrink the catalogue, so drop repeats
+    // and report them instead of creating the same permission twice.
+    const seen = new Set<string>();
+    const catalogue = REQUIRED_PERMISSIONS.filter((perm) => {
+      if (seen.has(perm.code)) {
+        this.logger.warn(`Duplicate permission code in seed: ${perm.code}`);
+        return false;
+      }
+      seen.add(perm.code);
+      return true;
+    });
+
+    for (const perm of catalogue) {
       const existing = await this.permissionsService.findByCode(perm.code);
       if (!existing) {
         await this.permissionsService.create(perm);
@@ -401,6 +638,12 @@ export class DatabaseSeedService implements OnModuleInit {
 
     const created: string[] = [];
     for (const roleName of REQUIRED_ROLES) {
+      const perms = ROLE_PERMISSIONS[roleName] ?? [];
+      const permissionRecords = await this.prisma.permission.findMany({
+        where: { code: { in: perms } },
+        select: { id: true, code: true },
+      });
+
       let existing: any = null;
       try {
         existing = await this.rolesService.findOne(roleName);
@@ -408,20 +651,29 @@ export class DatabaseSeedService implements OnModuleInit {
         existing = null;
       }
       if (!existing) {
-        const perms = ROLE_PERMISSIONS[roleName] ?? [];
-        const permissionRecords = await this.prisma.permission.findMany({
-          where: { code: { in: perms } },
-          select: { id: true },
-        });
         await this.rolesService.create({
           name: roleName,
           permissionIds: permissionRecords.map((p) => p.id),
         });
         created.push(roleName);
+        continue;
+      }
+
+      // The role already exists: grant any permission it is missing so that
+      // changes to ROLE_PERMISSIONS reach accounts seeded by an earlier run.
+      const granted = new Set(
+        (existing.permissions ?? []).map((p: any) => p.permissionCode),
+      );
+      const missing = permissionRecords.filter((p) => !granted.has(p.code));
+      if (missing.length > 0) {
+        await this.prisma.rolePermission.createMany({
+          data: missing.map((p) => ({ role: roleName, permissionId: p.id })),
+          skipDuplicates: true,
+        });
       }
     }
 
-    return { roles: created, permissions: REQUIRED_PERMISSIONS.length };
+    return { roles: created, permissions: catalogue.length };
   }
 
   private testPassword(): string {
@@ -553,5 +805,676 @@ export class DatabaseSeedService implements OnModuleInit {
     }
 
     return created.length;
+  }
+
+  /**
+   * Creates the booking catalogue (categories, packages, prices and rules).
+   * Without it the member booking form has nothing to offer and the Create
+   * Booking button can never be activated.
+   */
+  private async seedBookingCatalog(): Promise<number> {
+    let created = 0;
+
+    for (const category of TEST_BOOKING_CATEGORIES) {
+      let record = await this.prisma.bookingCategory.findUnique({
+        where: { code: category.code },
+      });
+      if (!record) {
+        record = await this.prisma.bookingCategory.create({
+          data: {
+            code: category.code,
+            name: category.name,
+            description: category.description,
+            maxParticipants: category.maxParticipants,
+            isActive: true,
+          },
+        });
+        created += 1;
+      }
+
+      const existingRule = await this.prisma.bookingRule.findFirst({
+        where: { categoryId: record.id },
+      });
+      if (!existingRule) {
+        await this.prisma.bookingRule.create({
+          data: {
+            categoryId: record.id,
+            advanceBookingDays: 0,
+            maxAdvanceDays: 90,
+            cancellationAllowed: true,
+            rescheduleAllowed: true,
+            requiresPayment: false,
+            requiresApproval: false,
+          },
+        });
+        created += 1;
+      }
+
+      for (const pkg of category.packages) {
+        const existingPackage = await this.prisma.bookingPackage.findUnique({
+          where: { code: pkg.code },
+        });
+        const packageRecord =
+          existingPackage ??
+          (await this.prisma.bookingPackage.create({
+            data: {
+              code: pkg.code,
+              name: pkg.name,
+              description: pkg.description,
+              categoryId: record.id,
+              currency: 'INR',
+              isActive: true,
+            },
+          }));
+        if (!existingPackage) created += 1;
+
+        const existingPrice = await this.prisma.bookingPrice.findFirst({
+          where: { packageId: packageRecord.id },
+        });
+        if (!existingPrice) {
+          await this.prisma.bookingPrice.create({
+            data: {
+              packageId: packageRecord.id,
+              price: pkg.price,
+              currency: 'INR',
+              effectiveFrom: new Date(),
+              isActive: true,
+            },
+          });
+          created += 1;
+        }
+      }
+    }
+
+    return created;
+  }
+
+  /**
+   * Creates the reference data the feature dashboards read: memberships,
+   * resources, trainers, cafe tables and menu, shop products, farm zones,
+   * staff assignments, incidents, notifications and system settings.
+   * Re-running is safe: rows that already exist are left untouched.
+   */
+  private async seedReferenceData(): Promise<number> {
+    let created = 0;
+
+    const locationByCode = async (code: string) =>
+      this.prisma.location.findUnique({ where: { code } });
+    const userByEmail = async (email: string) =>
+      this.prisma.user.findUnique({ where: { email } });
+
+    // ---- Membership plans and assignments -------------------------------
+    for (const plan of TEST_MEMBERSHIP_PLANS) {
+      const existing = await this.prisma.membershipPlan.findUnique({
+        where: { code: plan.code },
+      });
+      if (!existing) {
+        await this.prisma.membershipPlan.create({
+          data: {
+            code: plan.code,
+            name: plan.name,
+            description: plan.description,
+            price: plan.price,
+            currency: 'INR',
+            durationMonths: plan.durationMonths,
+            benefits: plan.benefits,
+            isActive: true,
+          },
+        });
+        created += 1;
+      }
+    }
+
+    const basicPlan = await this.prisma.membershipPlan.findUnique({
+      where: { code: 'PLAN-BASIC' },
+    });
+    if (basicPlan) {
+      for (const email of ['customer@nux.test', 'family-leader@nux.test', 'user@nux.test']) {
+        const user = await userByEmail(email);
+        if (!user) continue;
+        const existing = await this.prisma.membership.findFirst({
+          where: { userId: user.id, planId: basicPlan.id },
+        });
+        if (existing) continue;
+        await this.prisma.membership.create({
+          data: {
+            planId: basicPlan.id,
+            userId: user.id,
+            startDate: new Date(),
+            endDate: addMonths(new Date(), basicPlan.durationMonths),
+            isActive: true,
+          },
+        });
+        created += 1;
+      }
+    }
+
+    // ---- Resources and resource groups ----------------------------------
+    const resourceIds = new Map<string, string>();
+    for (const resource of TEST_RESOURCES) {
+      const existing = await this.prisma.resource.findUnique({
+        where: { code: resource.code },
+      });
+      if (existing) {
+        resourceIds.set(resource.code, existing.id);
+        continue;
+      }
+      const facility = await this.prisma.facility.findUnique({
+        where: { code: resource.facilityCode },
+      });
+      if (!facility) continue;
+      const record = await this.prisma.resource.create({
+        data: {
+          code: resource.code,
+          name: resource.name,
+          category: resource.category as any,
+          facilityId: facility.id,
+          capacity: resource.capacity,
+          quantity: 1,
+          isActive: true,
+          underMaintenance: false,
+        },
+      });
+      resourceIds.set(resource.code, record.id);
+      created += 1;
+    }
+
+    for (const group of TEST_RESOURCE_GROUPS) {
+      const existing = await this.prisma.resourceGroup.findUnique({
+        where: { code: group.code },
+      });
+      if (existing) continue;
+      const location = await locationByCode(group.locationCode);
+      if (!location) continue;
+      await this.prisma.resourceGroup.create({
+        data: { code: group.code, name: group.name, locationId: location.id },
+      });
+      created += 1;
+    }
+
+    // ---- Trainers, fitness programmes and sessions -----------------------
+    const kochi = await locationByCode('KOCHI');
+    if (kochi) {
+      const trainerUser = await userByEmail('trainer@nux.test');
+      let trainer = await this.prisma.trainer.findFirst({
+        where: { locationId: kochi.id },
+      });
+      if (!trainer) {
+        trainer = await this.prisma.trainer.create({
+          data: {
+            code: 'KOCHI-TRAINER-001',
+            name: trainerUser?.name ?? 'NuxWell Kochi Trainer',
+            email: 'trainer@nux.test',
+            specializations: ['strength', 'yoga'],
+            certifications: 'ACE Certified Personal Trainer',
+            locationId: kochi.id,
+            userId: trainerUser?.id ?? null,
+            isActive: true,
+          },
+        });
+        created += 1;
+      }
+
+      const programs = [
+        { code: 'KOCHI-FP-STRENGTH', name: 'Strength Foundations', category: 'strength', level: 'beginner', durationMin: 60, maxParticipants: 20, price: 500 },
+        { code: 'KOCHI-FP-YOGA', name: 'Morning Yoga Flow', category: 'yoga', level: 'beginner', durationMin: 45, maxParticipants: 15, price: 400 },
+      ];
+      for (const program of programs) {
+        const existing = await this.prisma.fitnessProgram.findUnique({
+          where: { code: program.code },
+        });
+        if (existing) continue;
+        await this.prisma.fitnessProgram.create({
+          data: {
+            code: program.code,
+            name: program.name,
+            description: `${program.name} led by the club trainer`,
+            trainerId: trainer.id,
+            locationId: kochi.id,
+            category: program.category,
+            level: program.level,
+            durationMin: program.durationMin,
+            maxParticipants: program.maxParticipants,
+            pricePerSession: program.price,
+            currency: 'INR',
+            isActive: true,
+          },
+        });
+        created += 1;
+      }
+
+      const sessionProgram = await this.prisma.fitnessProgram.findUnique({
+        where: { code: 'KOCHI-FP-STRENGTH' },
+      });
+      if (sessionProgram) {
+        const sessionStart = new Date();
+        sessionStart.setDate(sessionStart.getDate() + 1);
+        sessionStart.setHours(7, 0, 0, 0);
+        const sessionEnd = new Date(sessionStart.getTime() + 60 * 60 * 1000);
+        const existingSession = await this.prisma.workoutSession.findFirst({
+          where: { programId: sessionProgram.id, startTime: sessionStart },
+        });
+        if (!existingSession) {
+          await this.prisma.workoutSession.create({
+            data: {
+              code: 'KOCHI-WS-STRENGTH-001',
+              programId: sessionProgram.id,
+              trainerId: trainer.id,
+              locationId: kochi.id,
+              startTime: sessionStart,
+              endTime: sessionEnd,
+              capacity: 20,
+              status: 'SCHEDULED',
+              currency: 'INR',
+            },
+          });
+          created += 1;
+        }
+      }
+    }
+
+    // ---- Cafe tables, menu categories and menu items ---------------------
+    for (const table of TEST_CAFE_TABLES) {
+      const existing = await this.prisma.cafeTable.findUnique({
+        where: { code: table.code },
+      });
+      if (existing) continue;
+      const location = await locationByCode(table.locationCode);
+      if (!location) continue;
+      await this.prisma.cafeTable.create({
+        data: {
+          code: table.code,
+          name: table.name,
+          locationId: location.id,
+          seats: table.seats,
+          isActive: true,
+        },
+      });
+      created += 1;
+    }
+
+    for (const category of TEST_MENU_CATEGORIES) {
+      let record = await this.prisma.menuCategory.findUnique({
+        where: { code: category.code },
+      });
+      const location = await locationByCode(category.locationCode);
+      if (!location) continue;
+      if (!record) {
+        record = await this.prisma.menuCategory.create({
+          data: {
+            code: category.code,
+            name: category.name,
+            locationId: location.id,
+            isActive: true,
+          },
+        });
+        created += 1;
+      }
+      for (const item of category.items) {
+        const existing = await this.prisma.menuItem.findUnique({
+          where: { code: item.code },
+        });
+        if (existing) continue;
+        await this.prisma.menuItem.create({
+          data: {
+            code: item.code,
+            name: item.name,
+            categoryId: record.id,
+            locationId: location.id,
+            price: item.price,
+            currency: 'INR',
+            isActive: true,
+            isAvailable: true,
+          },
+        });
+        created += 1;
+      }
+    }
+
+    // ---- Shop catalogue -------------------------------------------------
+    for (const category of TEST_PRODUCT_CATEGORIES) {
+      const existing = await this.prisma.productCategory.findUnique({
+        where: { code: category.code },
+      });
+      if (existing) continue;
+      const location = await locationByCode(category.locationCode);
+      if (!location) continue;
+      await this.prisma.productCategory.create({
+        data: {
+          code: category.code,
+          name: category.name,
+          locationId: location.id,
+          isActive: true,
+        },
+      });
+      created += 1;
+    }
+
+    for (const product of TEST_PRODUCTS) {
+      const existing = await this.prisma.product.findUnique({
+        where: { sku: product.sku },
+      });
+      if (existing) continue;
+      const category = await this.prisma.productCategory.findUnique({
+        where: { code: product.categoryCode },
+      });
+      const location = await locationByCode(product.locationCode);
+      if (!category || !location) continue;
+      const record = await this.prisma.product.create({
+        data: {
+          sku: product.sku,
+          name: product.name,
+          categoryId: category.id,
+          locationId: location.id,
+          price: product.price,
+          costPrice: product.costPrice,
+          currency: 'INR',
+          stockQuantity: product.stock,
+          minStockLevel: product.minStock,
+          isActive: true,
+          isAvailable: true,
+        },
+      });
+      created += 1;
+
+      const inventory = await this.prisma.inventory.findFirst({
+        where: { productId: record.id },
+      });
+      if (!inventory) {
+        await this.prisma.inventory.create({
+          data: {
+            productId: record.id,
+            locationId: location.id,
+            quantity: product.stock,
+            reservedQty: 0,
+            lastCounted: new Date(),
+          },
+        });
+        created += 1;
+      }
+    }
+
+    for (const supplier of TEST_SUPPLIERS) {
+      const existing = await this.prisma.supplier.findUnique({
+        where: { code: supplier.code },
+      });
+      if (existing) continue;
+      const location = await locationByCode(supplier.locationCode);
+      if (!location) continue;
+      await this.prisma.supplier.create({
+        data: {
+          code: supplier.code,
+          name: supplier.name,
+          contactPerson: supplier.contactPerson,
+          phone: supplier.phone,
+          email: supplier.email,
+          locationId: location.id,
+          isActive: true,
+        },
+      });
+      created += 1;
+    }
+
+    // ---- Farm zones, experiences and training --------------------------
+    const zoneIds = new Map<string, string>();
+    for (const zone of TEST_FARM_ZONES) {
+      const existing = await this.prisma.farmZone.findUnique({
+        where: { code: zone.code },
+      });
+      if (existing) {
+        zoneIds.set(zone.code, existing.id);
+        continue;
+      }
+      const location = await locationByCode(zone.locationCode);
+      if (!location) continue;
+      const record = await this.prisma.farmZone.create({
+        data: {
+          code: zone.code,
+          name: zone.name,
+          locationId: location.id,
+          category: zone.category,
+          capacity: zone.capacity,
+          isActive: true,
+        },
+      });
+      zoneIds.set(zone.code, record.id);
+      created += 1;
+    }
+
+    for (const experience of TEST_FARM_EXPERIENCES) {
+      const existing = await this.prisma.farmExperience.findUnique({
+        where: { code: experience.code },
+      });
+      if (existing) continue;
+      const location = await locationByCode(experience.locationCode);
+      if (!location) continue;
+      await this.prisma.farmExperience.create({
+        data: {
+          code: experience.code,
+          name: experience.name,
+          locationId: location.id,
+          zoneId: zoneIds.get(experience.zoneCode) ?? null,
+          durationMin: experience.durationMin,
+          maxParticipants: experience.maxParticipants,
+          pricePerPerson: experience.price,
+          currency: 'INR',
+          isActive: true,
+        },
+      });
+      created += 1;
+    }
+
+    let farmProgramId: string | undefined;
+    for (const program of TEST_FARM_TRAINING_PROGRAMS) {
+      const existing = await this.prisma.trainingProgram.findUnique({
+        where: { code: program.code },
+      });
+      if (existing) {
+        farmProgramId = existing.id;
+        continue;
+      }
+      const location = await locationByCode(program.locationCode);
+      if (!location) continue;
+      const record = await this.prisma.trainingProgram.create({
+        data: {
+          code: program.code,
+          name: program.name,
+          locationId: location.id,
+          category: program.category,
+          durationMin: program.durationMin,
+          maxParticipants: program.maxParticipants,
+          pricePerPerson: program.price,
+          currency: 'INR',
+          isActive: true,
+        },
+      });
+      farmProgramId = record.id;
+      created += 1;
+    }
+
+    if (farmProgramId) {
+      const experience = await this.prisma.farmExperience.findUnique({
+        where: { code: 'KOCHI-FARM-EXP-HARVEST' },
+      });
+      const location = await locationByCode('KOCHI');
+      const start = new Date();
+      start.setDate(start.getDate() + 2);
+      start.setHours(9, 0, 0, 0);
+      const end = new Date(start.getTime() + 120 * 60 * 1000);
+      const existingSession = await this.prisma.farmTrainingSession.findFirst({
+        where: { programId: farmProgramId, startTime: start },
+      });
+      if (!existingSession && location) {
+        await this.prisma.farmTrainingSession.create({
+          data: {
+            code: 'KOCHI-FTS-ORGANIC-001',
+            programId: farmProgramId,
+            experienceId: experience?.id ?? null,
+            locationId: location.id,
+            startTime: start,
+            endTime: end,
+            capacity: 15,
+            status: 'SCHEDULED',
+            currency: 'INR',
+          },
+        });
+        created += 1;
+      }
+    }
+
+    // ---- Staff assignments and incidents --------------------------------
+    for (const assignment of TEST_STAFF_ASSIGNMENTS) {
+      const user = await userByEmail(assignment.email);
+      const location = await locationByCode(assignment.locationCode);
+      if (!user || !location) continue;
+      const existing = await this.prisma.staffAssignment.findFirst({
+        where: { userId: user.id, locationId: location.id },
+      });
+      if (existing) continue;
+      await this.prisma.staffAssignment.create({
+        data: {
+          userId: user.id,
+          locationId: location.id,
+          role: assignment.role,
+          isPrimary: assignment.isPrimary,
+          isActive: true,
+        },
+      });
+      created += 1;
+    }
+
+    const reporter = await userByEmail('staff@nux.test');
+    for (const incident of TEST_INCIDENTS) {
+      const existing = await this.prisma.incident.findUnique({
+        where: { code: incident.code },
+      });
+      if (existing) continue;
+      const location = await locationByCode(incident.locationCode);
+      const facility = await this.prisma.facility.findUnique({
+        where: { code: incident.facilityCode },
+      });
+      if (!location) continue;
+      await this.prisma.incident.create({
+        data: {
+          code: incident.code,
+          title: incident.title,
+          description: incident.description,
+          locationId: location.id,
+          facilityId: facility?.id ?? null,
+          reportedBy: reporter?.id ?? '',
+          status: incident.status,
+          severity: incident.severity,
+          resolvedAt: incident.status === 'RESOLVED' ? new Date() : null,
+          resolvedBy: incident.status === 'RESOLVED' ? reporter?.id : null,
+        },
+      });
+      created += 1;
+    }
+
+    // ---- System settings and operating hours ----------------------------
+    for (const setting of TEST_SYSTEM_SETTINGS) {
+      const existing = await this.prisma.systemSetting.findUnique({
+        where: { key: setting.key },
+      });
+      if (existing) continue;
+      await this.prisma.systemSetting.create({
+        data: {
+          key: setting.key,
+          value: setting.value,
+          description: setting.description,
+          category: setting.category,
+          isPublic: false,
+        },
+      });
+      created += 1;
+    }
+
+    for (const [locationCode, hours] of Object.entries(TEST_OPERATING_HOURS)) {
+      const location = await locationByCode(locationCode);
+      if (!location) continue;
+      for (const hour of hours) {
+        const existing = await this.prisma.operatingHours.findFirst({
+          where: { locationId: location.id, dayOfWeek: hour.dayOfWeek },
+        });
+        if (existing) continue;
+        await this.prisma.operatingHours.create({
+          data: {
+            locationId: location.id,
+            dayOfWeek: hour.dayOfWeek,
+            openTime: hour.openTime,
+            closeTime: hour.closeTime,
+            isClosed: false,
+          },
+        });
+        created += 1;
+      }
+    }
+
+    // ---- Families -------------------------------------------------------
+    for (const family of TEST_FAMILIES) {
+      const leader = await userByEmail(family.leaderEmail);
+      if (!leader) continue;
+      const location = await locationByCode(family.locationCode);
+      let record = await this.prisma.family.findUnique({
+        where: { code: family.code },
+      });
+      if (!record) {
+        record = await this.prisma.family.create({
+          data: {
+            code: family.code,
+            leaderId: leader.id,
+            locationId: location?.id ?? null,
+            maxMembers: 6,
+            isActive: true,
+          },
+        });
+        created += 1;
+      }
+      for (const email of family.memberEmails) {
+        const member = await userByEmail(email);
+        if (!member) continue;
+        const existing = await this.prisma.familyMember.findFirst({
+          where: { familyId: record.id, userId: member.id },
+        });
+        if (existing) continue;
+        await this.prisma.familyMember.create({
+          data: {
+            familyId: record.id,
+            userId: member.id,
+            relationship: 'adult',
+            isGuardian: false,
+          },
+        });
+        created += 1;
+      }
+    }
+
+    // ---- Notifications --------------------------------------------------
+    for (const notification of TEST_NOTIFICATIONS) {
+      const user = await userByEmail(notification.recipient);
+      const existing = await this.prisma.notification.findFirst({
+        where: {
+          type: notification.type,
+          recipient: notification.recipient,
+          status: notification.status,
+        },
+      });
+      if (existing) continue;
+      await this.prisma.notification.create({
+        data: {
+          userId: user?.id ?? null,
+          type: notification.type,
+          channel: notification.channel,
+          recipient: notification.recipient,
+          subject: notification.subject,
+          content: notification.content,
+          status: notification.status,
+          sentAt: notification.status === 'SENT' ? new Date() : null,
+        },
+      });
+      created += 1;
+    }
+
+    return created;
   }
 }

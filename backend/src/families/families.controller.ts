@@ -77,8 +77,12 @@ export class FamiliesController {
   @RequirePermissions('FAMILY_UPDATE')
   @ApiOperation({ summary: 'Update a family' })
   @ApiParam({ name: 'id', type: String })
-  update(@Param('id') id: string, @Body() dto: UpdateFamilyDto) {
-    return this.familiesService.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateFamilyDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.familiesService.update(id, dto, user);
   }
 
   @Delete(':id')

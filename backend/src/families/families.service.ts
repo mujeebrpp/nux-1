@@ -3,8 +3,10 @@ import {
   NotFoundException,
   ConflictException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '../common/decorators/auth.decorators';
 import {
   CreateFamilyDto,
   UpdateFamilyDto,
@@ -12,6 +14,10 @@ import {
   UpdateFamilyMemberDto,
   FamilyQueryDto,
 } from './dto/family.dto';
+
+function isGlobalRole(role: string): boolean {
+  return role === 'SUPERADMIN' || role === 'ADMIN';
+}
 
 export interface FamilyList {
   data: any[];
@@ -77,8 +83,14 @@ export class FamiliesService {
     return family;
   }
 
-  async update(id: string, dto: UpdateFamilyDto) {
-    await this.findOne(id);
+  async update(id: string, dto: UpdateFamilyDto, actor?: AuthUser | null) {
+    const family = await this.findOne(id);
+    // A family may only be changed by its own leader or by a platform admin;
+    // FAMILY_UPDATE alone must not allow editing somebody else's family.
+    const isAdmin = isGlobalRole(actor?.role ?? '');
+    if (!isAdmin && family.leaderId !== actor?.sub) {
+      throw new ForbiddenException('Only the family leader can update this family');
+    }
     return this.prisma.family.update({ where: { id }, data: dto });
   }
 

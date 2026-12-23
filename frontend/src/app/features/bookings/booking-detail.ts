@@ -21,8 +21,11 @@ import { Booking, CancelBookingDto, RescheduleBookingDto } from '../../models/ap
         <div class="grid">
           <div class="card">
             <h3>Details</h3>
-            <p><strong>Location:</strong> {{ booking.locationId }}</p>
-            <p><strong>Category:</strong> {{ booking.categoryId }}</p>
+            <p><strong>Location:</strong> {{ booking.location?.name ?? booking.locationId }}</p>
+            <p><strong>Category:</strong> {{ booking.category?.name ?? booking.categoryId }}</p>
+            @if (booking.package) {
+              <p><strong>Package:</strong> {{ booking.package.name }}</p>
+            }
             <p><strong>Date:</strong> {{ booking.slotDate | date }}</p>
             <p><strong>Time:</strong> {{ booking.startTime }} &mdash; {{ booking.endTime }}</p>
             <p><strong>Participants:</strong> {{ booking.participantCount }}</p>

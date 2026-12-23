@@ -21,7 +21,7 @@ import { BookingCategory, BookingPackage, Booking } from '../../models/api.model
       } @else {
         <h1>New Booking</h1>
         <div class="summary">
-          <p><strong>Location:</strong> {{ slot.locationId }}</p>
+          <p><strong>Location:</strong> {{ locationName ?? slot.locationId }}</p>
           <p><strong>Date:</strong> {{ slot.date }}</p>
           <p><strong>Time:</strong> {{ slot.startTime }} &mdash; {{ slot.endTime }}</p>
           <p><strong>Participants:</strong> {{ slot.participants }}</p>
@@ -78,6 +78,7 @@ export class BookingNewComponent implements OnInit {
   submitting = false;
   errorMsg = '';
   slot: any = {};
+  locationName?: string;
 
   ngOnInit() {
     this.slot = {
@@ -87,6 +88,18 @@ export class BookingNewComponent implements OnInit {
       endTime: this.route.snapshot.queryParamMap.get('endTime') ?? '',
       participants: Number(this.route.snapshot.queryParamMap.get('participants') ?? '1'),
     };
+    // Resolve the location name so the summary does not show a raw id.
+    if (this.slot.locationId) {
+      this.api.getLocation(this.slot.locationId).subscribe({
+        next: (loc) => {
+          this.locationName = loc.name;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.cdr.markForCheck();
+        },
+      });
+    }
     this.api.listCategories().subscribe({
       next: (p) => {
         this.categories = p.data;
