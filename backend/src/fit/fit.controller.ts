@@ -21,7 +21,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
-import { RequirePermissions } from '../common/decorators/auth.decorators';
+import { RequirePermissions, Public } from '../common/decorators/auth.decorators';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthUser } from '../common/decorators/auth.decorators';
 import { FitService } from './fit.service';
@@ -29,6 +29,7 @@ import {
   CreateTrainerDto,
   UpdateTrainerDto,
   TrainerResponse,
+  PublicTrainerResponse,
   CreateFitnessProgramDto,
   FitnessProgramResponse,
   CreateWorkoutSessionDto,
@@ -58,6 +59,18 @@ export class FitController {
   @ApiBadRequestResponse({ description: 'Validation error' })
   createTrainer(@Body() dto: CreateTrainerDto): Promise<TrainerResponse> {
     return this.fit.createTrainer(dto);
+  }
+
+  @Get('coaches')
+  @Public()
+  @ApiOperation({ summary: 'Public coach roster (no session required)' })
+  @ApiQuery({ name: 'locationId', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  listCoaches(
+    @Query() query: FitQueryDto,
+  ): Promise<{ data: PublicTrainerResponse[]; meta: { page: number; limit: number; total: number } }> {
+    return this.fit.listPublicCoaches(query);
   }
 
   @Get('trainers')
@@ -108,7 +121,7 @@ export class FitController {
   }
 
   @Get('programs')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List fitness programs' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'trainerId', required: false, type: String })
@@ -122,7 +135,7 @@ export class FitController {
   }
 
   @Get('programs/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a fitness program' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Program', type: FitnessProgramResponse })
@@ -147,7 +160,7 @@ export class FitController {
   }
 
   @Get('sessions')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List workout sessions' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'trainerId', required: false, type: String })
@@ -161,7 +174,7 @@ export class FitController {
   }
 
   @Get('sessions/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a workout session' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Session', type: WorkoutSessionResponse })
@@ -206,7 +219,7 @@ export class FitController {
   }
 
   @Get('exercises')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List exercises' })
   @ApiOkResponse({ description: 'Exercises', type: [ExerciseResponse] })
   listExercises(): Promise<ExerciseResponse[]> {
@@ -229,7 +242,7 @@ export class FitController {
   }
 
   @Get('exercises/:exerciseId/instructions')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List exercise instructions' })
   @ApiParam({ name: 'exerciseId', type: String })
   @ApiOkResponse({ description: 'Instructions', type: [ExerciseInstructionResponse] })

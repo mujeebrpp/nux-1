@@ -1,0 +1,305 @@
+<div class="farm" id="top">
+  <!-- ── Utility bar ──────────────────────────────────────────────── -->
+  <div class="utility">
+    <div class="utility-inner">
+      <span>Open daily · 9:00 – 17:00</span>
+      <span class="utility-links">
+        <a href="#grow">What we grow</a>
+        <a href="#visit">Plan your visit</a>
+        @if (signedIn) {
+          <a routerLink="/manage/farm">Manage farm</a>
+        } @else {
+          <a routerLink="/login">Member sign in</a>
+        }
+      </span>
+    </div>
+  </div>
+
+  <!-- ── Header ───────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="#top">
+        <span class="logo-leaf" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M27 5C13 5 5 12 5 22c0 3 1 5 1 5s2-9 11-13c-5 6-7 13-6 13 8-1 15-9 16-22z" />
+          </svg>
+        </span>
+        <span class="logo-text">
+          <span class="logo-name">NuxWell</span>
+          <span class="logo-sub">Farm</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Farm sections">
+        <a href="#grow">Grow</a>
+        <a href="#experiences">Experiences</a>
+        <a href="#training">Training</a>
+        <a href="#visit">Visit</a>
+      </nav>
+
+      <div class="header-cta">
+        @if (signedIn) {
+          <a class="btn btn-outline" routerLink="/dashboard">Dashboard</a>
+        } @else {
+          <a class="btn btn-outline" routerLink="/login">Sign in</a>
+        }
+        <a class="btn btn-fill" href="#experiences">Book a visit</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── Hero ────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <svg class="hero-landscape" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c6b46" />
+            <stop offset="100%" stop-color="#1d4f33" />
+          </linearGradient>
+          <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#173f2a" />
+            <stop offset="100%" stop-color="#0e2c1e" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#hillFar)" d="M0 250 C220 150 380 210 600 180 C840 148 980 210 1180 170 C1300 145 1380 160 1440 150 L1440 520 L0 520 Z" />
+        <path fill="url(#hillNear)" d="M0 350 C200 290 420 360 660 320 C900 280 1040 350 1240 315 C1340 298 1400 310 1440 305 L1440 520 L0 520 Z" />
+      </svg>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="pill">Kochi · Kerala</span>
+          <h1>Grown here,<br /><span>harvested today.</span></h1>
+          <p>
+            Six acres of raised beds, a working compost yard and a team that
+            knows every row by heart. Walk the farm, meet the growers and taste
+            what the season actually tastes like.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-fill" href="#experiences">Explore experiences</a>
+            <a class="btn btn-ghost" href="#grow">See what we grow</a>
+          </div>
+        </div>
+
+        <figure class="hero-figure">
+          <div class="hero-media">
+            @if (heroImage) {
+              <img
+                [src]="heroImage"
+                alt="Rows of green vegetable beds at the NuxWell farm"
+                [class.is-missing]="heroFailed"
+                (error)="heroFailed = true"
+              />
+            }
+            <div class="hero-media-fallback" aria-hidden="true">
+              <span class="sun"></span>
+              <span class="row row-1"></span>
+              <span class="row row-2"></span>
+              <span class="row row-3"></span>
+            </div>
+          </div>
+          <figcaption>
+            <span class="tag">This week</span>
+            <span>Leafy greens, ginger, tomatoes</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <ul class="hero-stats">
+        <li>
+          <strong>{{ zones.length || '—' }}</strong>
+          <span>Active growing zones</span>
+        </li>
+        <li>
+          <strong>{{ experiences.length || '—' }}</strong>
+          <span>Guided experiences</span>
+        </li>
+        <li>
+          <strong>{{ programs.length || '—' }}</strong>
+          <span>Training programmes</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ── Promises ───────────────────────────────────────────────── -->
+    <section class="promises">
+      <div class="promises-inner">
+        @for (promise of promises; track promise.title) {
+          <article class="promise">
+            <span class="promise-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path [attr.d]="promise.icon" /></svg>
+            </span>
+            <h3>{{ promise.title }}</h3>
+            <p>{{ promise.text }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- ── Grow ───────────────────────────────────────────────────── -->
+    <section class="grow" id="grow">
+      <div class="section-heading">
+        <span class="section-index">01</span>
+        <h2>What we grow</h2>
+        <p>Every bed is rotated between seasons and documented, so nothing is grown twice in the same soil.</p>
+      </div>
+
+      @if (loading) {
+        <div class="card-grid" aria-hidden="true">
+          @for (row of [1, 2, 3]; track row) {
+            <div class="zone-card zone-card--skeleton"></div>
+          }
+        </div>
+      } @else if (errorMsg) {
+        <div class="notice">{{ errorMsg }}</div>
+      } @else if (zones.length === 0) {
+        <div class="notice">The growing plan is being updated. Please check back shortly.</div>
+      } @else {
+        <div class="card-grid">
+          @for (zone of zones; track zone.id; let i = $index) {
+            <article class="zone-card" [class.zone-card--alt]="i % 2 === 1">
+              <div class="zone-art" aria-hidden="true">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="46" class="zone-art-ring" />
+                  <path
+                    d="M60 104c0-30 16-48 42-54 0 32-18 52-42 54z"
+                    class="zone-art-leaf"
+                  />
+                  <path d="M60 104c0-24-14-38-36-42 0 26 14 40 36 42z" class="zone-art-leaf zone-art-leaf-2" />
+                </svg>
+              </div>
+              <span class="chip">{{ zoneLabel(zone) }}</span>
+              <h3>{{ zone.name }}</h3>
+              <p>{{ zone.description || 'A working bed tended by the farm team, open for guided walks.' }}</p>
+              <span class="zone-meta">Up to {{ zone.capacity }} visitors per walk</span>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ── Experiences ────────────────────────────────────────────── -->
+    <section class="experiences" id="experiences">
+      <div class="section-heading section-heading--light">
+        <span class="section-index">02</span>
+        <h2>Experiences</h2>
+        <p>Small-group walks and tastings. Everything is picked on the day, and every session includes the produce you take home.</p>
+      </div>
+
+      @if (loading) {
+        <div class="exp-grid" aria-hidden="true">
+          @for (row of [1, 2]; track row) {
+            <div class="exp-card exp-card--skeleton"></div>
+          }
+        </div>
+      } @else if (experiences.length === 0) {
+        <div class="notice notice--light">New experiences are being planned for this season.</div>
+      } @else {
+        <div class="exp-grid">
+          @for (experience of experiences; track experience.id) {
+            <article class="exp-card">
+              <div class="exp-card-top">
+                <span class="exp-duration">{{ duration(experience.durationMin) }}</span>
+                <span class="exp-price">{{ price(experience) }}<small> / person</small></span>
+              </div>
+              <h3>{{ experience.name }}</h3>
+              <p>{{ experience.description || 'A guided walk through the beds, ending with a tasting of what was picked that morning.' }}</p>
+              <ul class="exp-meta">
+                <li>Up to {{ experience.maxParticipants }} people</li>
+                <li>Guided by our growers</li>
+              </ul>
+              <a class="btn btn-outline" routerLink="/login">Book this experience</a>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ── Training ───────────────────────────────────────────────── -->
+    <section class="training" id="training">
+      <div class="section-heading">
+        <span class="section-index">03</span>
+        <h2>Learn to grow</h2>
+        <p>Hands-on training for anyone who wants to run a kitchen garden, from soil to harvest.</p>
+      </div>
+
+      <div class="training-layout">
+        <ol class="steps">
+          @for (step of steps; track step.n) {
+            <li>
+              <span class="step-n">{{ step.n }}</span>
+              <div>
+                <h4>{{ step.title }}</h4>
+                <p>{{ step.text }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+
+        <div class="program-panel">
+          @for (program of programs; track program.id) {
+            <article class="program">
+              <span class="chip chip--clay">{{ humanise(program.category) }}</span>
+              <h3>{{ program.name }}</h3>
+              <p>{{ program.description || 'A full day on the farm covering soil health, spacing, irrigation and harvest planning.' }}</p>
+              <dl class="program-facts">
+                <div><dt>Length</dt><dd>{{ duration(program.durationMin) }}</dd></div>
+                <div><dt>Group</dt><dd>Max {{ program.maxParticipants }}</dd></div>
+                <div><dt>Fee</dt><dd>{{ price(program) }}</dd></div>
+              </dl>
+              <a class="btn btn-fill" routerLink="/login">Reserve a seat</a>
+            </article>
+          } @empty {
+            <article class="program">
+              <h3>Seasonal programmes</h3>
+              <p>New training programmes are published at the start of every season.</p>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Visit ──────────────────────────────────────────────────── -->
+    <section class="visit" id="visit">
+      <div class="visit-inner">
+        <div>
+          <span class="section-index section-index--light">04</span>
+          <h2>Plan your visit</h2>
+          <p>
+            The farm gate opens at nine. Visitors can walk in without a booking,
+            but experiences and training sessions need a place reserved.
+          </p>
+          <div class="visit-actions">
+            <a class="btn btn-fill" routerLink="/login">Reserve a place</a>
+            <a class="btn btn-ghost" href="#experiences">See experiences</a>
+          </div>
+        </div>
+        <ul class="visit-list">
+          <li><span>Address</span><strong>NuxWell Farm, Koonammavu Road, Kochi</strong></li>
+          <li><span>Open</span><strong>Daily · 09:00 – 17:00</strong></li>
+          <li><span>Best time</span><strong>Early morning, October to February</strong></li>
+          <li><span>Bring</span><strong>Closed shoes and a hat</strong></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────────── -->
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <span class="logo-leaf logo-leaf--foot" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M27 5C13 5 5 12 5 22c0 3 1 5 1 5s2-9 11-13c-5 6-7 13-6 13 8-1 15-9 16-22z" /></svg>
+        </span>
+        <p>NuxWell Farm<br /><span>Part of the NuxWell club · Kochi</span></p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#grow">What we grow</a>
+        <a href="#experiences">Experiences</a>
+        <a href="#training">Training</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <p class="foot-note">© NuxWell · Grown with care</p>
+    </div>
+  </footer>
+</div>

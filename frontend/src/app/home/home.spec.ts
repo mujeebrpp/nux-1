@@ -274,7 +274,9 @@ describe('HomeComponent', () => {
         '/admin/audit',
       ]);
 
-      component.onQuery('inventory');
+      // "catalogue" appears in the shop description, so the shop link is the
+      // only match.
+      component.onQuery('catalogue');
       expect(component.filteredGroups()[0].links.map((l) => l.path)).toEqual(['/shop']);
     });
 

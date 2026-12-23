@@ -150,6 +150,24 @@ export class ProductResponse {
   updatedAt: Date;
 }
 
+/**
+ * Storefront view of a product. Deliberately omits the commercial fields
+ * (cost price, reorder level) so the public catalogue can be read without a
+ * session.
+ */
+export class PublicProductResponse {
+  id: string;
+  sku: string;
+  name: string;
+  description?: string | null;
+  categoryId: string;
+  categoryName?: string | null;
+  price: string;
+  currency: string;
+  stockQuantity: number;
+  isAvailable: boolean;
+}
+
 export class UpdateProductDto {
   @ApiPropertyOptional()
   @IsOptional()

@@ -675,6 +675,20 @@ export interface CreateTrainerDto {
   isActive?: boolean;
 }
 
+/**
+ * Public coach view used by the Fit website. Contact details and pay rate are
+ * deliberately absent — the backend strips them from the public endpoint.
+ */
+export interface PublicTrainer {
+  id: string;
+  code: string;
+  name: string;
+  specializations?: any;
+  certifications?: string | null;
+  locationId: string;
+  isActive: boolean;
+}
+
 export interface FitnessProgram {
   id: string;
   code: string;
@@ -1117,6 +1131,23 @@ export interface Product {
   isAvailable: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * Public storefront view of a product. Cost price and reorder level are
+ * stripped by the backend for the public catalogue endpoint.
+ */
+export interface PublicProduct {
+  id: string;
+  sku: string;
+  name: string;
+  description?: string | null;
+  categoryId: string;
+  categoryName?: string | null;
+  price: string;
+  currency: string;
+  stockQuantity: number;
+  isAvailable: boolean;
 }
 
 export interface CreateProductDto {

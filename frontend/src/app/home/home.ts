@@ -92,7 +92,7 @@ const MODULE_GROUPS: ModuleGroup[] = [
   },
   {
     title: 'Business Modules',
-    summary: 'The operating businesses that run inside every club.',
+    summary: 'Public websites for the operating businesses, each with its own theme.',
     accent: '#0d9488',
     icon: 'grid',
     links: [
@@ -105,26 +105,22 @@ const MODULE_GROUPS: ModuleGroup[] = [
       {
         path: '/fit',
         label: 'Fit',
-        description: 'Workouts, programs and fitness tracking.',
-        permissions: ['FIT_READ'],
+        description: 'Public site with programmes, coaches and the class timetable.',
       },
       {
         path: '/cafe',
         label: 'Cafe',
-        description: 'Menu, orders and cafe performance.',
-        permissions: ['CAFE_MENU_READ'],
+        description: 'Public site with the brew bar menu, story and opening hours.',
       },
       {
         path: '/farm',
         label: 'Farm',
-        description: 'Farm zones, produce and scheduled activities.',
-        permissions: ['FARM_ZONE_READ'],
+        description: 'Public site with growing zones, farm experiences and training.',
       },
       {
         path: '/shop',
         label: 'Shop',
-        description: 'Products, inventory and store orders.',
-        permissions: ['SHOP_PRODUCT_READ'],
+        description: 'Public storefront with the club catalogue and member pricing.',
       },
     ],
   },

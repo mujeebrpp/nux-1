@@ -21,7 +21,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
-import { RequirePermissions } from '../common/decorators/auth.decorators';
+import { RequirePermissions, Public } from '../common/decorators/auth.decorators';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthUser } from '../common/decorators/auth.decorators';
 import { ShopService } from './shop.service';
@@ -31,6 +31,7 @@ import {
   ProductCategoryResponse,
   CreateProductDto,
   ProductResponse,
+  PublicProductResponse,
   UpdateProductDto,
   CreateInventoryDto,
   InventoryResponse,
@@ -74,7 +75,7 @@ export class ShopController {
   }
 
   @Get('categories')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List product categories' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })
@@ -86,7 +87,7 @@ export class ShopController {
   }
 
   @Get('categories/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a product category' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Category', type: ProductCategoryResponse })
@@ -118,6 +119,19 @@ export class ShopController {
   @ApiBadRequestResponse({ description: 'Validation error' })
   createProduct(@Body() dto: CreateProductDto): Promise<ProductResponse> {
     return this.shop.createProduct(dto);
+  }
+
+  @Get('catalogue')
+  @Public()
+  @ApiOperation({ summary: 'Public storefront catalogue (no session required)' })
+  @ApiQuery({ name: 'locationId', required: false, type: String })
+  @ApiQuery({ name: 'categoryId', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  listCatalogue(
+    @Query() query: ShopQueryDto,
+  ): Promise<{ data: PublicProductResponse[]; meta: { page: number; limit: number; total: number } }> {
+    return this.shop.listPublicProducts(query);
   }
 
   @Get('products')

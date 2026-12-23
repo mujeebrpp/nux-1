@@ -106,6 +106,20 @@ export class TrainerResponse {
   updatedAt: Date;
 }
 
+/**
+ * Public view of a coach. Contact details, hire date and pay rate are
+ * internal, so they are left out of the public programme pages.
+ */
+export class PublicTrainerResponse {
+  id: string;
+  code: string;
+  name: string;
+  specializations?: any;
+  certifications?: string | null;
+  locationId: string;
+  isActive: boolean;
+}
+
 export class CreateFitnessProgramDto {
   @ApiProperty({ example: 'FP-001' })
   @IsString()

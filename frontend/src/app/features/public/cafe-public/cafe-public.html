@@ -1,0 +1,249 @@
+<div class="cafe" id="top">
+  <!-- ── Announcement bar ─────────────────────────────────────────── -->
+  <div class="announce">
+    <div class="announce-inner">
+      <span class="announce-note">Roasted in-house every Tuesday</span>
+      <span class="announce-meta">
+        Kochi · Terrace seating
+        @if (signedIn) {
+          <a routerLink="/dashboard">Member dashboard</a>
+        } @else {
+          <a routerLink="/login">Member sign in</a>
+        }
+      </span>
+    </div>
+  </div>
+
+  <!-- ── Masthead ──────────────────────────────────────────────────── -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="#top">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M7 12h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM20 14h3a3 3 0 0 1 0 6h-3" /><path d="M11 5v3M16 5v3" /></svg>
+        </span>
+        <span class="wordmark-text">
+          <span class="wordmark-name">NuxWell</span>
+          <span class="wordmark-sub">Brew Bar</span>
+        </span>
+      </a>
+
+      <nav class="mast-nav" aria-label="Cafe sections">
+        <a href="#menu">Menu</a>
+        <a href="#story">Our story</a>
+        <a href="#visit">Visit</a>
+      </nav>
+
+      <div class="mast-actions">
+        @if (signedIn) {
+          <a class="btn btn-quiet" routerLink="/manage/cafe">Manage cafe</a>
+        } @else {
+          <a class="btn btn-quiet" routerLink="/login">Sign in</a>
+        }
+        <a class="btn btn-primary" href="#visit">Reserve a table</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── Hero ───────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Single origin · Roasted on site</p>
+        <h1>Slow mornings,<br /><em>poured by hand.</em></h1>
+        <p class="lede">
+          A neighbourhood brew bar built around one idea: good coffee should be
+          simple, seasonal and never rushed. Pull a chair on the terrace, order
+          a flat white, and let the morning take its time.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#menu">See today&rsquo;s menu</a>
+          <a class="btn btn-outline" routerLink="/login">Order &amp; collect</a>
+        </div>
+        <dl class="hero-facts">
+          @for (fact of facts; track fact.label) {
+            <div class="fact">
+              <dt>{{ fact.value }}</dt>
+              <dd>{{ fact.label }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="hero-media">
+          @if (heroImage) {
+            <img
+              [src]="heroImage"
+              alt="Barista pouring a flat white in the NuxWell brew bar"
+              [class.is-missing]="heroFailed"
+              (error)="heroFailed = true"
+            />
+          }
+          <div class="hero-media-fallback" aria-hidden="true">
+            <span class="cup"><span class="cup-crema"></span></span>
+          </div>
+        </div>
+        <figcaption>
+          <span>The house pour</span>
+          <span>Flat white · single origin</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ── Ticker ─────────────────────────────────────────────────── -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Free refills on the terrace</span><span>·</span>
+        <span>Roasted weekly in Kochi</span><span>·</span>
+        <span>Pastry baked each morning</span><span>·</span>
+        <span>Member table reservations</span><span>·</span>
+        <span>Free refills on the terrace</span><span>·</span>
+        <span>Roasted weekly in Kochi</span><span>·</span>
+        <span>Pastry baked each morning</span><span>·</span>
+        <span>Member table reservations</span><span>·</span>
+      </div>
+    </div>
+
+    <!-- ── Menu ───────────────────────────────────────────────────── -->
+    <section class="menu" id="menu">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">The menu</p>
+          <h2>What we are pouring today</h2>
+        </div>
+        <p class="section-note">
+          Prices include service. Members collect ten percent off every drink
+          with an active membership.
+        </p>
+      </header>
+
+      @if (loading) {
+        <div class="menu-skeleton" aria-hidden="true">
+          @for (row of [1, 2, 3, 4]; track row) {
+            <div class="skeleton-row"></div>
+          }
+        </div>
+      } @else if (errorMsg) {
+        <div class="notice">{{ errorMsg }}</div>
+      } @else if (sections.length === 0) {
+        <div class="notice">The menu is being updated. Please check back shortly.</div>
+      } @else {
+        <div class="menu-grid">
+          @for (section of sections; track section.category.id) {
+            <article class="menu-column">
+              <h3 class="menu-column-title">{{ section.category.name }}</h3>
+              <p class="menu-column-note">{{ section.category.description }}</p>
+              <ul class="menu-list">
+                @for (item of section.items; track item.id) {
+                  <li class="menu-item">
+                    <span class="menu-item-name">{{ item.name }}</span>
+                    <span class="menu-leader" aria-hidden="true"></span>
+                    <span class="menu-item-price">{{ price(item) }}</span>
+                  </li>
+                  @if (item.description) {
+                    <li class="menu-item-desc">{{ item.description }}</li>
+                  }
+                }
+              </ul>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ── Story ──────────────────────────────────────────────────── -->
+    <section class="story" id="story">
+      <div class="story-media">
+        <div class="story-frame" aria-hidden="true">
+          <span class="story-ring"></span>
+          <span class="story-ring story-ring-2"></span>
+          <span class="story-bean"></span>
+        </div>
+      </div>
+      <div class="story-copy">
+        <p class="eyebrow">Our story</p>
+        <h2>A brew bar built on patience</h2>
+        <p>
+          We started with one roaster, two tables and a stubborn belief that
+          hospitality is mostly about timing. Everything we serve still follows
+          that rule: beans rested a week before roasting, milk steamed to the
+          right temperature, food that leaves the kitchen hot.
+        </p>
+        <ul class="story-points">
+          <li>
+            <strong>Seasonal sourcing</strong>
+            <span>Our menu changes when the harvest changes, not when the quarter does.</span>
+          </li>
+          <li>
+            <strong>Roasted in-house</strong>
+            <span>Every bag is roasted on site each week and dated on the valve.</span>
+          </li>
+          <li>
+            <strong>Made to order</strong>
+            <span>Drinks are built for the person drinking them, not for the queue.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── Highlights ─────────────────────────────────────────────── -->
+    @if (highlights.length) {
+      <section class="highlights">
+        <h2 class="highlights-title">House favourites</h2>
+        <div class="highlight-grid">
+          @for (item of highlights; track item.id; let i = $index) {
+            <article class="highlight-card" [style.--i]="i">
+              <span class="highlight-index">0{{ i + 1 }}</span>
+              <h3>{{ item.name }}</h3>
+              <p class="highlight-price">{{ price(item) }}</p>
+              <p class="highlight-note">Brewed to order at the bar</p>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ── Visit ──────────────────────────────────────────────────── -->
+    <section class="visit" id="visit">
+      <div class="visit-card">
+        <div>
+          <p class="eyebrow">Visit us</p>
+          <h2>Find the brew bar</h2>
+          <p class="visit-text">
+            NuxWell Kochi, Marine Drive Walk. Walk in for a coffee, or sign in to
+            reserve a table on the terrace.
+          </p>
+          <a class="btn btn-primary" routerLink="/login">Reserve a table</a>
+        </div>
+        <dl class="hours">
+          @for (row of hours; track row.day) {
+            <div class="hours-row">
+              <dt>{{ row.day }}</dt>
+              <dd>{{ row.time }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────────── -->
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <span class="foot-mark">N</span>
+        <p>
+          NuxWell Brew Bar<br />
+          <span>Marine Drive Walk, Kochi</span>
+        </p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#menu">Menu</a>
+        <a href="#story">Our story</a>
+        <a href="#visit">Visit</a>
+        <a routerLink="/login">Member sign in</a>
+      </nav>
+      <p class="foot-note">Part of the NuxWell club · Kochi</p>
+    </div>
+  </footer>
+</div>

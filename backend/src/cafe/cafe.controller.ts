@@ -22,7 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
-import { RequirePermissions } from '../common/decorators/auth.decorators';
+import { RequirePermissions, Public } from '../common/decorators/auth.decorators';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthUser } from '../common/decorators/auth.decorators';
 import { CafeService } from './cafe.service';
@@ -112,7 +112,7 @@ export class CafeController {
   }
 
   @Get('categories')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List menu categories' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })
@@ -124,7 +124,7 @@ export class CafeController {
   }
 
   @Get('categories/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a menu category' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Category', type: MenuCategoryResponse })
@@ -146,7 +146,7 @@ export class CafeController {
   }
 
   @Get('items')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List menu items' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'categoryId', required: false, type: String })
@@ -160,7 +160,7 @@ export class CafeController {
   }
 
   @Get('items/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a menu item' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Item', type: MenuItemResponse })

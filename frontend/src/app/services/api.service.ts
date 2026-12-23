@@ -65,6 +65,7 @@ import {
   PaymentQueryDto,
   Trainer,
   CreateTrainerDto,
+  PublicTrainer,
   FitnessProgram,
   CreateFitnessProgramDto,
   WorkoutSession,
@@ -104,6 +105,7 @@ import {
   ProductCategory,
   CreateProductCategoryDto,
   Product,
+  PublicProduct,
   CreateProductDto,
   UpdateProductDto,
   Inventory,
@@ -1387,6 +1389,36 @@ export class ApiService {
   updateCategory(id: string, dto: Partial<CreateProductCategoryDto>): Observable<ProductCategory> {
     return this.http
       .put<ProductCategory>(`${this.apiUrl}/shop/categories/${id}`, dto)
+      .pipe(catchError(this.handleError));
+  }
+
+  listCatalogue(params?: {
+    locationId?: string;
+    categoryId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<PublicProduct>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.categoryId) httpParams = httpParams.set('categoryId', params.categoryId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<PublicProduct>>(`${this.apiUrl}/shop/catalogue`, { params: httpParams })
+      .pipe(catchError(this.handleError));
+  }
+
+  listCoaches(params?: {
+    locationId?: string;
+    page?: number;
+    limit?: number;
+  }): Observable<Paged<PublicTrainer>> {
+    let httpParams = new HttpParams();
+    if (params?.locationId) httpParams = httpParams.set('locationId', params.locationId);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+    return this.http
+      .get<Paged<PublicTrainer>>(`${this.apiUrl}/fit/coaches`, { params: httpParams })
       .pipe(catchError(this.handleError));
   }
 

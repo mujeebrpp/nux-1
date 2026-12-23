@@ -1,0 +1,220 @@
+<div class="shop" id="top">
+  <!-- ── Header ───────────────────────────────────────────────────── -->
+  <header class="bar">
+    <div class="bar-inner">
+      <a class="logo" href="#top">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" /></svg>
+        </span>
+        <span class="logo-text">
+          <span class="logo-name">NuxWell</span>
+          <span class="logo-sub">Supply</span>
+        </span>
+      </a>
+
+      <label class="search" for="shop-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></svg>
+        <input
+          id="shop-search"
+          type="search"
+          placeholder="Search the catalogue"
+          [(ngModel)]="query"
+          aria-label="Search products"
+        />
+      </label>
+
+      <div class="bar-actions">
+        @if (signedIn) {
+          <a class="bar-link" routerLink="/manage/shop">Manage</a>
+          <a class="bar-link" routerLink="/dashboard">Account</a>
+        } @else {
+          <a class="bar-link" routerLink="/login">Sign in</a>
+        }
+        <button class="bag" type="button" aria-label="Bag, {{ bagCount }} items">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2" /></svg>
+          @if (bagCount > 0) {
+            <span class="bag-count">{{ bagCount }}</span>
+          }
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Product categories">
+      <button
+        type="button"
+        class="tab"
+        [class.is-active]="activeCategory === ''"
+        (click)="selectCategory('')"
+      >
+        All
+      </button>
+      @for (category of categories; track category.id) {
+        <button
+          type="button"
+          class="tab"
+          [class.is-active]="activeCategory === category.id"
+          (click)="selectCategory(category.id)"
+        >
+          {{ category.name }}
+        </button>
+      }
+    </nav>
+  </header>
+
+  <main>
+    <!-- ── Hero ────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="tagline">NuxWell Supply</span>
+          <h1>Club essentials,<br /><span>member priced.</span></h1>
+          <p>
+            Recovery gear, hydration and club favourites — stocked at the
+            NuxWell desk and priced for members, with same-day pickup across
+            every location.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#catalogue">Shop the catalogue</a>
+            <a class="btn btn-ghost" routerLink="/login">Sign in for member rates</a>
+          </div>
+          <ul class="hero-points">
+            @for (perk of perks; track perk.title) {
+              <li>
+                <span class="check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg>
+                </span>
+                <span>
+                  <strong>{{ perk.title }}</strong>
+                  {{ perk.text }}
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="hero-art">
+          <div class="hero-media">
+            @if (heroImage) {
+              <img
+                [src]="heroImage"
+                alt="Shelves of club gear in the NuxWell supply store"
+                [class.is-missing]="heroFailed"
+                (error)="heroFailed = true"
+              />
+            }
+            <div class="hero-media-fallback" aria-hidden="true">
+              <span class="blob blob-1"></span>
+              <span class="blob blob-2"></span>
+              <span class="blob blob-3"></span>
+            </div>
+          </div>
+
+          @if (products.length) {
+            <div class="float-card float-card--top">
+              <span class="float-label">Best seller</span>
+              <strong>{{ products[0].name }}</strong>
+              <span class="float-price">{{ price(products[0]) }}</span>
+            </div>
+            <div class="float-card float-card--bottom">
+              <span class="float-label">In stock</span>
+              <strong>{{ products[products.length - 1].name }}</strong>
+              <span class="float-price">{{ price(products[products.length - 1]) }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Catalogue ───────────────────────────────────────────────── -->
+    <section class="catalogue" id="catalogue">
+      <header class="catalogue-head">
+        <div>
+          <h2>{{ categoryName }}</h2>
+          <p>{{ visibleProducts.length }} items · updated live from the club catalogue</p>
+        </div>
+        @if (lastAdded) {
+          <span class="added-note">{{ lastAdded }} added to your bag</span>
+        }
+      </header>
+
+      @if (loading) {
+        <div class="product-grid" aria-hidden="true">
+          @for (row of [1, 2, 3, 4]; track row) {
+            <div class="product-card product-card--skeleton"></div>
+          }
+        </div>
+      } @else if (errorMsg) {
+        <div class="notice">{{ errorMsg }}</div>
+      } @else if (visibleProducts.length === 0) {
+        <div class="notice">
+          Nothing matches that search yet. Try another keyword or browse all products.
+        </div>
+      } @else {
+        <div class="product-grid">
+          @for (product of visibleProducts; track product.id; let i = $index) {
+            <article class="product-card" [style.--i]="i">
+              <div class="product-media" aria-hidden="true">
+                <span class="product-shape"></span>
+                <span class="product-sku">{{ product.sku }}</span>
+              </div>
+              <div class="product-body">
+                <span class="product-category">{{ product.categoryName }}</span>
+                <h3>{{ product.name }}</h3>
+                <p class="product-desc">{{ product.description || 'Club tested and ready for daily use.' }}</p>
+                <div class="product-foot">
+                  <span class="product-price">{{ price(product) }}</span>
+                  <span
+                    class="product-stock"
+                    [class.is-low]="product.stockQuantity > 0 && product.stockQuantity <= 10"
+                    [class.is-out]="product.stockQuantity <= 0"
+                  >
+                    {{ stockLabel(product) }}
+                  </span>
+                </div>
+                <button class="btn btn-primary btn-block" type="button" (click)="addToBag(product)">
+                  Add to bag
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ── Perks ───────────────────────────────────────────────────── -->
+    <section class="perks">
+      <div class="perks-inner">
+        @for (perk of perks; track perk.title) {
+          <article class="perk">
+            <h3>{{ perk.title }}</h3>
+            <p>{{ perk.text }}</p>
+          </article>
+        }
+        <article class="perk perk--cta">
+          <h3>Members save more</h3>
+          <p>Sign in to unlock member pricing and reserve collection slots.</p>
+          <a class="btn btn-invert" routerLink="/login">Join NuxWell</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────────── -->
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2" /></svg>
+        </span>
+        <p>NuxWell Supply<br /><span>Collection desk open daily, 8am – 8pm</span></p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#catalogue">Catalogue</a>
+        <a href="#top">Member pricing</a>
+        <a routerLink="/login">Sign in</a>
+        <a routerLink="/manage/shop">Manage shop</a>
+      </nav>
+      <p class="foot-note">© NuxWell</p>
+    </div>
+  </footer>
+</div>

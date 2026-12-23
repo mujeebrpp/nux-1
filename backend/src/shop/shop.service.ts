@@ -14,6 +14,7 @@ import {
   ProductCategoryResponse,
   CreateProductDto,
   ProductResponse,
+  PublicProductResponse,
   UpdateProductDto,
   CreateInventoryDto,
   InventoryResponse,
@@ -76,6 +77,25 @@ function toProductResponse(p: any): ProductResponse {
     isAvailable: p.isAvailable,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
+  };
+}
+
+/**
+ * Storefront projection. Commercial fields (cost price, reorder level) are
+ * dropped so the public catalogue can be served without a session.
+ */
+function toPublicProductResponse(p: any): PublicProductResponse {
+  return {
+    id: p.id,
+    sku: p.sku,
+    name: p.name,
+    description: p.description,
+    categoryId: p.categoryId,
+    categoryName: p.category?.name ?? null,
+    price: String(p.price),
+    currency: p.currency,
+    stockQuantity: p.stockQuantity,
+    isAvailable: p.isAvailable,
   };
 }
 
@@ -351,6 +371,29 @@ export class ShopService {
       this.shop.product.count({ where }),
     ]);
     return { data: data.map(toProductResponse), meta: { page: p, limit: l, total } };
+  }
+
+  /**
+   * Public storefront catalogue. Only active, available products are exposed
+   * and the commercial fields are stripped.
+   */
+  async listPublicProducts(query: ShopQueryDto): Promise<Paged<PublicProductResponse>> {
+    const { skip, page: p, limit: l } = paged(query.page, query.limit);
+    const where: any = { isActive: true, isAvailable: true };
+    if (query.locationId) where.locationId = query.locationId;
+    if (query.categoryId) where.categoryId = query.categoryId;
+
+    const [data, total] = await this.prisma.$transaction([
+      this.shop.product.findMany({
+        where,
+        skip,
+        take: l,
+        orderBy: { sku: 'asc' },
+        include: { category: true },
+      }),
+      this.shop.product.count({ where }),
+    ]);
+    return { data: data.map(toPublicProductResponse), meta: { page: p, limit: l, total } };
   }
 
   async getProduct(id: string): Promise<ProductResponse> {

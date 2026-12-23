@@ -1,0 +1,226 @@
+<div class="fit" id="top">
+  <!-- ── Header ───────────────────────────────────────────────────── -->
+  <header class="bar">
+    <div class="bar-inner">
+      <a class="logo" href="#top">
+        <span class="logo-mark" aria-hidden="true">NF</span>
+        <span class="logo-text">
+          <span class="logo-name">NuxWell</span>
+          <span class="logo-sub">Fit</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Fit sections">
+        <a href="#programmes">Programmes</a>
+        <a href="#coaches">Coaches</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#membership">Membership</a>
+      </nav>
+
+      <div class="bar-actions">
+        @if (signedIn) {
+          <a class="bar-link" routerLink="/manage/fit">Manage</a>
+          <a class="btn btn-sm btn-solid" routerLink="/dashboard">Dashboard</a>
+        } @else {
+          <a class="bar-link" routerLink="/login">Sign in</a>
+          <a class="btn btn-sm btn-solid" href="#membership">Join now</a>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── Hero ────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-stripe" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <p class="eyebrow">NuxWell Fit · Kochi</p>
+        <h1>
+          Train like<br />
+          <span>you mean it</span>
+        </h1>
+        <p class="hero-lede">
+          Strength floor, functional rig, studio classes and recovery — built
+          around coaches who actually watch your sets. Start with a session,
+          stay for the programming.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-accent" href="#programmes">See programmes</a>
+          <a class="btn btn-outline" href="#schedule">View timetable</a>
+        </div>
+
+        <ul class="pillars">
+          @for (pillar of pillars; track pillar.label) {
+            <li>
+              <span class="pillar-label">{{ pillar.label }}</span>
+              <strong>{{ pillar.value }}</strong>
+              <span class="pillar-note">{{ pillar.note }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="hero-media">
+          @if (heroImage) {
+            <img
+              [src]="heroImage"
+              alt="The NuxWell Fit strength floor"
+              [class.is-missing]="heroFailed"
+              (error)="heroFailed = true"
+            />
+          }
+          <div class="hero-media-fallback" aria-hidden="true">
+            <span class="ring ring-1"></span>
+            <span class="ring ring-2"></span>
+            <span class="streak streak-1"></span>
+            <span class="streak streak-2"></span>
+            <span class="monogram">NF</span>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- ── Programmes ──────────────────────────────────────────────── -->
+    <section class="programmes" id="programmes">
+      <header class="section-head">
+        <span class="section-index">01 / Programmes</span>
+        <h2>Pick a track and go deep</h2>
+        <p>
+          Every programme is coached, capped and built around measurable
+          progression. Book a single session or take the full block.
+        </p>
+      </header>
+
+      @if (loading) {
+        <div class="programme-grid" aria-hidden="true">
+          @for (row of [1, 2, 3]; track row) {
+            <div class="programme programme--skeleton"></div>
+          }
+        </div>
+      } @else if (errorMsg) {
+        <div class="notice">{{ errorMsg }}</div>
+      } @else if (programs.length === 0) {
+        <div class="notice">New programmes are published at the start of every block.</div>
+      } @else {
+        <div class="programme-grid">
+          @for (program of programs; track program.id; let i = $index) {
+            <article class="programme" [style.--i]="i">
+              <span class="programme-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
+              <span class="programme-level">{{ level(program) }}</span>
+              <h3>{{ program.name }}</h3>
+              <p>{{ program.description || 'A coached block with progressive overload, coached technique and a finish that earns the shower.' }}</p>
+              <ul class="programme-specs">
+                <li><span>Track</span><strong>{{ category(program) }}</strong></li>
+                <li><span>Length</span><strong>{{ duration(program.durationMin) }}</strong></li>
+                <li><span>Group</span><strong>Max {{ program.maxParticipants }}</strong></li>
+              </ul>
+              <div class="programme-foot">
+                <span class="programme-price">{{ price(program) }}<small> / session</small></span>
+                <a class="btn btn-sm btn-outline" routerLink="/login">Book</a>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ── Coaches ─────────────────────────────────────────────────── -->
+    <section class="coaches" id="coaches">
+      <header class="section-head">
+        <span class="section-index">02 / Coaches</span>
+        <h2>The people in your corner</h2>
+      </header>
+
+      @if (coaches.length === 0) {
+        <div class="notice">Coach profiles are being updated.</div>
+      } @else {
+        <div class="coach-row">
+          @for (coach of coaches; track coach.id) {
+            <article class="coach">
+              <span class="coach-avatar" aria-hidden="true">{{ monogram(coach.name) }}</span>
+              <h3>{{ coach.name }}</h3>
+              <p class="coach-spec">{{ coach.certifications }}</p>
+              <ul class="coach-tags">
+                @for (specialisation of coach.specializations; track $index) {
+                  <li>{{ humanise(specialisation) }}</li>
+                }
+              </ul>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ── Schedule ────────────────────────────────────────────────── -->
+    <section class="schedule" id="schedule">
+      <header class="section-head">
+        <span class="section-index">03 / Timetable</span>
+        <h2>Next sessions</h2>
+      </header>
+
+      @if (sessions.length === 0) {
+        <div class="notice">No sessions are scheduled right now. Sign in to see the full timetable.</div>
+      } @else {
+        <ul class="session-list">
+          @for (session of sessions; track session.id) {
+            <li class="session">
+              <div class="session-when">
+                <span class="session-time">{{ when(session) }}</span>
+                <span class="session-code">{{ session.code }}</span>
+              </div>
+              <div class="session-what">
+                <h3>{{ programName(session.programId) }}</h3>
+                <span>{{ coachName(session.trainerId) }}</span>
+              </div>
+              <div class="session-load">
+                <div class="load-bar" role="presentation">
+                  <span class="load-fill" [style.width.%]="fillPercent(session)"></span>
+                </div>
+                <span class="load-text">{{ session.bookedCount }} / {{ session.capacity }} booked</span>
+              </div>
+              <a class="btn btn-sm btn-outline" routerLink="/login">Book</a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- ── Membership ──────────────────────────────────────────────── -->
+    <section class="membership" id="membership">
+      <div class="membership-inner">
+        <div>
+          <span class="section-index">04 / Membership</span>
+          <h2>Start where you are</h2>
+          <p>
+            Members get open-floor access, every class, recovery sessions and
+            member pricing across the club. No contracts, no surprises.
+          </p>
+        </div>
+        <ul class="membership-list">
+          <li>Unlimited studio classes</li>
+          <li>24-hour strength floor</li>
+          <li>Recovery and mobility sessions</li>
+          <li>Member pricing across the club</li>
+        </ul>
+        <a class="btn btn-accent btn-lg" routerLink="/login">Become a member</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────────── -->
+  <footer class="foot">
+    <div class="foot-inner">
+      <p class="foot-brand">NuxWell<span>//</span>Fit</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#programmes">Programmes</a>
+        <a href="#coaches">Coaches</a>
+        <a href="#schedule">Timetable</a>
+        <a routerLink="/login">Sign in</a>
+      </nav>
+      <p class="foot-note">Kochi · Kerala</p>
+    </div>
+  </footer>
+</div>

@@ -11,6 +11,7 @@ import {
   CreateTrainerDto,
   UpdateTrainerDto,
   TrainerResponse,
+  PublicTrainerResponse,
   CreateFitnessProgramDto,
   FitnessProgramResponse,
   CreateWorkoutSessionDto,
@@ -48,6 +49,21 @@ function toTrainerResponse(t: any): TrainerResponse {
     isActive: t.isActive,
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
+  };
+}
+
+/**
+ * Public view of a coach. Contact details and pay rate stay internal.
+ */
+function toPublicTrainerResponse(t: any): PublicTrainerResponse {
+  return {
+    id: t.id,
+    code: t.code,
+    name: t.name,
+    specializations: t.specializations,
+    certifications: t.certifications,
+    locationId: t.locationId,
+    isActive: t.isActive,
   };
 }
 
@@ -187,6 +203,27 @@ export class FitService {
       this.prismaFit.trainer.count({ where }),
     ]);
     return { data: data.map(toTrainerResponse), meta: { page: p, limit: l, total } };
+  }
+
+  /**
+   * Public coach roster for the programme pages. Only active coaches are
+   * returned and the internal contact and pay fields are stripped.
+   */
+  async listPublicCoaches(query: FitQueryDto): Promise<Paged<PublicTrainerResponse>> {
+    const { skip, page: p, limit: l } = paged(query.page, query.limit);
+    const where: any = { isActive: true };
+    if (query.locationId) where.locationId = query.locationId;
+
+    const [data, total] = await this.prisma.$transaction([
+      this.prismaFit.trainer.findMany({
+        where,
+        skip,
+        take: l,
+        orderBy: { name: 'asc' },
+      }),
+      this.prismaFit.trainer.count({ where }),
+    ]);
+    return { data: data.map(toPublicTrainerResponse), meta: { page: p, limit: l, total } };
   }
 
   async getTrainer(id: string): Promise<TrainerResponse> {

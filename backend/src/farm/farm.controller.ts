@@ -21,7 +21,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
-import { RequirePermissions } from '../common/decorators/auth.decorators';
+import { RequirePermissions, Public } from '../common/decorators/auth.decorators';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthUser } from '../common/decorators/auth.decorators';
 import { FarmService } from './farm.service';
@@ -62,7 +62,7 @@ export class FarmController {
   }
 
   @Get('zones')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List farm zones' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'category', required: false, type: String })
@@ -75,7 +75,7 @@ export class FarmController {
   }
 
   @Get('zones/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a farm zone' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Zone', type: FarmZoneResponse })
@@ -110,7 +110,7 @@ export class FarmController {
   }
 
   @Get('experiences')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List farm experiences' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'zoneId', required: false, type: String })
@@ -123,7 +123,7 @@ export class FarmController {
   }
 
   @Get('experiences/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a farm experience' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Experience', type: FarmExperienceResponse })
@@ -145,7 +145,7 @@ export class FarmController {
   }
 
   @Get('programs')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List training programs' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'category', required: false, type: String })
@@ -158,7 +158,7 @@ export class FarmController {
   }
 
   @Get('programs/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a training program' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Program', type: TrainingProgramResponse })
@@ -235,7 +235,7 @@ export class FarmController {
   }
 
   @Get('training-sessions')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'List farm training sessions' })
   @ApiQuery({ name: 'locationId', required: false, type: String })
   @ApiQuery({ name: 'status', required: false, type: String })
@@ -248,7 +248,7 @@ export class FarmController {
   }
 
   @Get('training-sessions/:id')
-  @UseGuards(JwtAuthGuard)
+  @Public()
   @ApiOperation({ summary: 'Get a farm training session' })
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ description: 'Session', type: FarmTrainingSessionResponse })
