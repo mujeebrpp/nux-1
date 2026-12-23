@@ -25,7 +25,7 @@ fi
 # seeded from the image. It is always regenerated here so it is guaranteed to
 # match the schema that is bind-mounted into the container.
 echo "[entrypoint] Generating Prisma client..."
-npx prisma generate
+./node_modules/.bin/prisma generate
 
 printf '%s' "$EXPECTED" > "$STAMP_FILE"
 
@@ -33,7 +33,7 @@ printf '%s' "$EXPECTED" > "$STAMP_FILE"
 # migrations, which are the source of truth.
 echo "[entrypoint] Applying Prisma migrations..."
 MIGRATE_ATTEMPT=1
-until npx prisma migrate deploy; do
+until ./node_modules/.bin/prisma migrate deploy; do
   if [ "$MIGRATE_ATTEMPT" -ge 10 ]; then
     echo "[entrypoint] Prisma migrate deploy failed after ${MIGRATE_ATTEMPT} attempts." >&2
     exit 1

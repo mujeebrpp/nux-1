@@ -21,7 +21,7 @@ RUN npm install
 COPY . .
 
 # Generate Prisma client
-RUN npx prisma generate
+RUN ./node_modules/.bin/prisma generate
 
 # Expose NestJS dev server port
 EXPOSE 3060
