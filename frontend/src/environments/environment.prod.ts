@@ -2,6 +2,6 @@ export const environment = {
   production: true,
   # Replace with your Render backend URL, e.g.
   #   'https://nux-backend.onrender.com/api/v1'
-  apiUrl: 'https://RENDER_BACKEND_URL.onrender.com/api/v1',
-  frontendUrl: 'https://RENDER_FRONTEND_URL.onrender.com'
+  apiUrl: 'https://nux-1-3ko3.onrender.com/api/v1',
+  frontendUrl: 'https://nux-1-frontend.onrender.com'
 };
