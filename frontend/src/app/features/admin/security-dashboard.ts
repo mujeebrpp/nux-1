@@ -52,67 +52,7 @@ import { Incident } from '../../models/api.models';
       ></app-data-table>
     </div>
   `,
-  styles: [`
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-    .stat-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.5rem;
-      padding: 1.5rem;
-    }
-    .stat-card h3 {
-      margin: 0 0 0.5rem;
-      font-size: 0.85rem;
-      color: #64748b;
-      text-transform: uppercase;
-    }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #111827;
-      margin-bottom: 0.25rem;
-    }
-    .stat-change {
-      font-size: 0.85rem;
-    }
-    .stat-change.negative { color: #dc2626; }
-    .stat-change.neutral { color: #64748b; }
-    .dashboard-section {
-      margin-bottom: 2rem;
-    }
-    .dashboard-section h3 {
-      margin: 0 0 1rem;
-      font-size: 1rem;
-      color: #111827;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .data-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-align: left;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 0.9rem;
-      color: #334155;
-    }
-    .data-table tr:hover {
-      background: #f8fafc;
-    }
-  `],
+  styles: [],
 })
 export class SecurityDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

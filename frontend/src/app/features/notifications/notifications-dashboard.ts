@@ -40,11 +40,11 @@ import {
             <tbody>
               @for (n of notifications; track n.id) {
                 <tr>
-                  <td>{{ n.type }}</td>
-                  <td>{{ n.channel }}</td>
-                  <td>{{ n.recipient || '-' }}</td>
-                  <td><span class="status {{ n.status.toLowerCase() }}">{{ n.status }}</span></td>
-                  <td>{{ n.createdAt | date }}</td>
+                  <td data-label="Type">{{ n.type }}</td>
+                  <td data-label="Channel">{{ n.channel }}</td>
+                  <td data-label="Recipient">{{ n.recipient || '-' }}</td>
+                  <td data-label="Status"><span class="status {{ n.status.toLowerCase() }}">{{ n.status }}</span></td>
+                  <td data-label="Created">{{ n.createdAt | date }}</td>
                 </tr>
               }
               @if (notifications.length === 0) {
@@ -106,11 +106,11 @@ import {
             <tbody>
               @for (p of preferences; track p.userId) {
                 <tr>
-                  <td>{{ p.userId }}</td>
-                  <td>{{ p.email }}</td>
-                  <td>{{ p.sms }}</td>
-                  <td>{{ p.whatsapp }}</td>
-                  <td>{{ p.inApp }}</td>
+                  <td data-label="User">{{ p.userId }}</td>
+                  <td data-label="Email">{{ p.email }}</td>
+                  <td data-label="SMS">{{ p.sms }}</td>
+                  <td data-label="WhatsApp">{{ p.whatsapp }}</td>
+                  <td data-label="In-App">{{ p.inApp }}</td>
                 </tr>
               }
               @if (preferences.length === 0) {
@@ -163,11 +163,11 @@ import {
             <tbody>
               @for (d of deliveries; track d.id) {
                 <tr>
-                  <td>{{ d.notificationId }}</td>
-                  <td>{{ d.channel }}</td>
-                  <td>{{ d.recipient }}</td>
-                  <td><span class="status {{ d.status.toLowerCase() }}">{{ d.status }}</span></td>
-                  <td>{{ d.createdAt | date }}</td>
+                  <td data-label="Notification">{{ d.notificationId }}</td>
+                  <td data-label="Channel">{{ d.channel }}</td>
+                  <td data-label="Recipient">{{ d.recipient }}</td>
+                  <td data-label="Status"><span class="status {{ d.status.toLowerCase() }}">{{ d.status }}</span></td>
+                  <td data-label="Created">{{ d.createdAt | date }}</td>
                 </tr>
               }
               @if (deliveries.length === 0) {
@@ -192,11 +192,11 @@ import {
             <tbody>
               @for (e of outboxEvents; track e.id) {
                 <tr>
-                  <td>{{ e.aggregateType }}</td>
-                  <td>{{ e.aggregateId }}</td>
-                  <td>{{ e.eventType }}</td>
-                  <td><span class="status {{ e.status.toLowerCase() }}">{{ e.status }}</span></td>
-                  <td>{{ e.createdAt | date }}</td>
+                  <td data-label="Aggregate Type">{{ e.aggregateType }}</td>
+                  <td data-label="Aggregate Id">{{ e.aggregateId }}</td>
+                  <td data-label="Event Type">{{ e.eventType }}</td>
+                  <td data-label="Status"><span class="status {{ e.status.toLowerCase() }}">{{ e.status }}</span></td>
+                  <td data-label="Created">{{ e.createdAt | date }}</td>
                 </tr>
               }
               @if (outboxEvents.length === 0) {
@@ -208,34 +208,7 @@ import {
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; margin-bottom: 1rem; }
-      .section { margin-bottom: 2rem; }
-      .section h3 { margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
-      .table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-      .table th, .table td { border: 1px solid #e2e8f0; padding: 0.6rem 0.8rem; text-align: left; }
-      .table th { background: #f8fafc; font-size: 0.85rem; color: #475569; }
-      .empty { color: #94a3b8; font-style: italic; }
-      .actions { display: flex; gap: 0.4rem; align-items: center; }
-      .btn { padding: 0.35rem 0.8rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 0.9rem; }
-      .btn:hover { background: #374151; }
-      .form-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-top: 1.5rem; background: #fff; }
-      .form-card h3 { margin-top: 0; }
-      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; align-items: end; }
-      .field { display: flex; flex-direction: column; gap: 0.35rem; }
-      .field label { font-size: 0.8rem; color: #475569; }
-      .field input, .field select { padding: 0.4rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; font-size: 0.9rem; }
-      .status { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem; text-transform: uppercase; font-weight: 600; }
-      .status.pending { background: #fef3c7; color: #92400e; }
-      .status.sent { background: #d1fae5; color: #065f46; }
-      .status.failed { background: #fecaca; color: #991b1b; }
-      .status.bounced { background: #fecaca; color: #991b1b; }
-      .error { color: #dc2626; margin-top: 0.5rem; font-size: 0.9rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [],
 })
 export class NotificationsDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

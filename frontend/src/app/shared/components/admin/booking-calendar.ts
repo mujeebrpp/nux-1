@@ -8,16 +8,21 @@ import { CommonModule } from '@angular/common';
   template: `
     <div class="booking-calendar">
       <div class="calendar-header">
-        <h3>{{ title }}</h3>
+        <h3 class="calendar-title">{{ title }}</h3>
         <div class="calendar-nav">
-          <button class="nav-btn" (click)="prev()">‹</button>
-          <span class="current-month">{{ currentDate | date:'MMMM yyyy' }}</span>
-          <button class="nav-btn" (click)="next()">›</button>
+          <button class="nav-btn" type="button" (click)="prev()" aria-label="Previous month">‹</button>
+          <span class="current-month">{{ currentDate | date: 'MMMM yyyy' }}</span>
+          <button class="nav-btn" type="button" (click)="next()" aria-label="Next month">›</button>
         </div>
       </div>
       <div class="calendar-grid">
         <div class="calendar-weekday" *ngFor="let d of weekdays">{{ d }}</div>
-        <div class="calendar-day" *ngFor="let day of days" [class.today]="isToday(day)" [class.has-booking]="day.hasBooking">
+        <div
+          class="calendar-day"
+          *ngFor="let day of days"
+          [class.today]="isToday(day)"
+          [class.has-booking]="day.hasBooking"
+        >
           {{ day.day }}
         </div>
       </div>
@@ -25,71 +30,109 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [`
     .booking-calendar {
-      border: 1px solid #e2e8f0;
-      border-radius: 0.5rem;
-      background: #fff;
-      padding: 1rem;
+      padding: var(--s-4);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-xs);
     }
+
     .calendar-header {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 1rem;
+      justify-content: space-between;
+      gap: var(--s-2);
+      margin-bottom: var(--s-4);
     }
-    .calendar-header h3 {
+
+    .calendar-title {
       margin: 0;
-      font-size: 1rem;
-      color: #111827;
+      font-size: var(--fs-md);
     }
+
     .calendar-nav {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--s-2);
     }
+
     .nav-btn {
-      background: none;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.25rem;
-      padding: 0.25rem 0.5rem;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      background: var(--bg-surface);
+      color: var(--text-mid);
+      font-size: var(--fs-md);
+      line-height: 1;
       cursor: pointer;
-      font-size: 1rem;
-      color: #475569;
+      transition: background 0.16s ease, color 0.16s ease;
     }
+
     .nav-btn:hover {
-      background: #f8fafc;
+      background: var(--bg-subtle);
+      color: var(--text-hi);
     }
+
     .current-month {
+      min-width: 8.5ch;
+      font-family: var(--font-display);
       font-weight: 600;
-      color: #111827;
+      font-size: var(--fs-base);
+      text-align: center;
     }
+
     .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 0.25rem;
+      gap: 3px;
     }
+
     .calendar-weekday {
+      padding: 0.35rem 0;
+      color: var(--text-lo);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
       text-align: center;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #64748b;
-      padding: 0.5rem 0;
+      text-transform: uppercase;
     }
+
     .calendar-day {
       aspect-ratio: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.8rem;
-      color: #475569;
-      border-radius: 0.25rem;
+      border-radius: var(--r-xs);
+      color: var(--text-mid);
+      font-size: var(--fs-sm);
+      font-weight: 500;
     }
-    .calendar-day.today {
-      background: #2563eb;
-      color: #fff;
-    }
+
     .calendar-day.has-booking {
-      background: #dbeafe;
-      color: #1e40af;
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .calendar-day.today {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    @media (min-width: 768px) {
+      .calendar-grid {
+        gap: 4px;
+      }
+
+      .calendar-day {
+        font-size: var(--fs-base);
+      }
     }
   `],
 })
@@ -130,8 +173,10 @@ export class BookingCalendarComponent {
 
   isToday(date: any): boolean {
     const today = new Date();
-    return date.day === today.getDate() &&
+    return (
+      date.day === today.getDate() &&
       this.currentDate.getMonth() === today.getMonth() &&
-      this.currentDate.getFullYear() === today.getFullYear();
+      this.currentDate.getFullYear() === today.getFullYear()
+    );
   }
 }

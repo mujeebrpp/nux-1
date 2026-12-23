@@ -1,56 +1,135 @@
 import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { Location } from '../../models/api.models';
 
 @Component({
   selector: 'app-location-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   template: `
     <div class="page">
-      <h1>Locations</h1>
-      <p class="hint">Choose a location to browse facilities and book.</p>
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Locations</h1>
+          <p class="page-sub">Choose a location to browse facilities and book.</p>
+        </div>
+      </header>
+
       @if (loading) {
         <p class="loading">Loading locations…</p>
       } @else if (errorMsg) {
-        <div class="error">{{ errorMsg }}</div>
+        <div class="notice notice-error" role="alert">{{ errorMsg }}</div>
       } @else if (locations.length === 0) {
-        <p class="empty">No locations available.</p>
+        <div class="empty-state">
+          <p>No locations available.</p>
+        </div>
       } @else {
-        <div class="grid">
+        <div class="grid-auto">
           @for (loc of locations; track loc.id) {
-            <div class="card" (click)="go(loc.id)">
-              <h3>{{ loc.name }}</h3>
-              <p>{{ loc.city }}, {{ loc.state }}</p>
-              <p class="code">{{ loc.code }} &middot; capacity {{ loc.maxCapacity }}</p>
-            </div>
+            <a class="location-card" [routerLink]="['/locations', loc.id]">
+              <div class="location-head">
+                <h2 class="location-name">{{ loc.name }}</h2>
+                <span class="chip">{{ loc.code }}</span>
+              </div>
+              <p class="location-address">{{ loc.city }}, {{ loc.state }} {{ loc.postalCode ?? '' }}</p>
+              <div class="location-foot">
+                <span class="chip">Capacity {{ loc.maxCapacity }}</span>
+                <span class="location-go" aria-hidden="true">
+                  View
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+                </span>
+              </div>
+            </a>
           }
         </div>
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
-      .card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; cursor: pointer; background: #fff; }
-      .card:hover { border-color: #2563eb; }
-      .card h3 { margin: 0 0 0.25rem 0; }
-      .card p { margin: 0.2rem 0; color: #475569; font-size: 0.9rem; }
-      .code { font-size: 0.8rem; color: #64748b; }
-      .error { color: #dc2626; }
-      .loading { color: #64748b; }
-      .empty { color: #64748b; }
-    `,
-  ],
+  styles: [`
+    .loading {
+      color: var(--text-mid);
+    }
+
+    .location-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      padding: var(--s-4);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-xs);
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .location-card:hover {
+      border-color: var(--accent-line);
+      box-shadow: var(--shadow-md);
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
+
+    .location-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+
+    .location-name {
+      margin: 0;
+      font-size: var(--fs-md);
+      line-height: 1.25;
+    }
+
+    .location-address {
+      margin: 0;
+      color: var(--text-mid);
+      font-size: var(--fs-sm);
+    }
+
+    .location-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      margin-top: var(--s-2);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .location-go {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--accent-strong);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+    }
+
+    .location-go svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.18s ease;
+    }
+
+    .location-card:hover .location-go svg {
+      transform: translateX(3px);
+    }
+  `],
 })
 export class LocationListComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
-  private readonly router = inject(Router);
   locations: Location[] = [];
   loading = true;
   errorMsg = '';
@@ -68,9 +147,5 @@ export class LocationListComponent implements OnInit {
         this.cdr.markForCheck();
       },
     });
-  }
-
-  go(id: string) {
-    this.router.navigateByUrl(`/locations/${id}`);
   }
 }

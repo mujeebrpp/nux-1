@@ -11,35 +11,69 @@ import { AvailabilitySlot } from '../../models/api.models';
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="page">
-      <a class="back" routerLink="/locations">&larr; Back to locations</a>
-      <h1>Availability</h1>
+      <a class="back-link" routerLink="/locations">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" /></svg>
+        Back to locations
+      </a>
+
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Availability</h1>
+          <p class="page-sub">Pick a date and see which slots are still open.</p>
+        </div>
+      </header>
+
       @if (!locationId) {
-        <p class="empty">Select a location to check availability.</p>
+        <div class="empty-state">
+          <p>Select a location to check availability.</p>
+          <a class="btn btn-primary btn-sm" routerLink="/locations">Browse locations</a>
+        </div>
       } @else if (loading) {
         <p class="loading">Loading availability…</p>
       } @else if (errorMsg) {
-        <div class="error">{{ errorMsg }}</div>
+        <div class="notice notice-error" role="alert">{{ errorMsg }}</div>
       } @else {
         <div class="filters">
-          <label>Location</label>
-          <span class="location-name">{{ locationName ?? locationId }}</span>
-          <label>Date</label>
-          <input type="date" [(ngModel)]="date" />
-          <label>Participants</label>
-          <input type="number" [(ngModel)]="participants" min="1" />
-          <button (click)="load()">Check availability</button>
+          <div class="field">
+            <label for="av-location">Location</label>
+            <input id="av-location" class="input" [value]="locationName ?? locationId" readonly />
+          </div>
+          <div class="field">
+            <label for="av-date">Date</label>
+            <input id="av-date" type="date" [(ngModel)]="date" />
+          </div>
+          <div class="field">
+            <label for="av-participants">Participants</label>
+            <input id="av-participants" type="number" [(ngModel)]="participants" min="1" />
+          </div>
+          <button class="btn btn-primary" type="button" (click)="load()">Check availability</button>
         </div>
+
+        <h2 class="section-title">Available Slots</h2>
         @if (slots.length === 0) {
-          <p class="empty">No slots available for the selected date.</p>
+          <div class="empty-state">
+            <p>No slots available for the selected date.</p>
+          </div>
         } @else {
-          <h3>Available Slots</h3>
-          <div class="grid">
+          <div class="slot-grid">
             @for (s of slots; track s.slotId) {
-              <div class="slot-card" [class.full]="s.status === 'full'" [class.limited]="s.status === 'limited'">
-                <div class="slot-time">{{ s.startTime }} &mdash; {{ s.endTime }}</div>
-                <div class="slot-status">{{ s.status }} &middot; {{ s.remainingCapacity }} / {{ s.maxParticipants }} left</div>
-                @if (s.reason) { <div class="slot-reason">{{ s.reason }}</div> }
-                <button (click)="select(s)" [disabled]="s.status === 'unavailable' || s.status === 'full'">Book</button>
+              <div class="slot" [class.full]="s.status === 'full'" [class.limited]="s.status === 'limited'">
+                <div class="slot-time">{{ s.startTime }} — {{ s.endTime }}</div>
+                <div class="slot-status">
+                  <span class="status" [attr.data-status]="s.status">{{ s.status }}</span>
+                  <span class="slot-count">{{ s.remainingCapacity }} / {{ s.maxParticipants }} left</span>
+                </div>
+                @if (s.reason) {
+                  <div class="slot-reason">{{ s.reason }}</div>
+                }
+                <button
+                  class="btn btn-sm btn-block"
+                  type="button"
+                  [disabled]="s.status === 'unavailable' || s.status === 'full'"
+                  (click)="select(s)"
+                >
+                  Book
+                </button>
               </div>
             }
           </div>
@@ -47,31 +81,102 @@ import { AvailabilitySlot } from '../../models/api.models';
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .back { display: inline-block; margin-bottom: 0.75rem; color: #2563eb; text-decoration: none; }
-      .filters { display: flex; gap: 0.75rem; align-items: end; margin: 1rem 0; flex-wrap: wrap; }
-      .filters label { font-size: 0.85rem; color: #334155; }
-      .location-name { font-size: 0.9rem; font-weight: 600; color: #1f2937; }
-      .filters input { padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; }
-      .filters button { padding: 0.45rem 0.9rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; }
-      .filters button:hover { background: #111827; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
-      .slot-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.85rem; background: #fff; }
-      .slot-card.full { border-color: #fca5a5; background: #fef2f2; }
-      .slot-card.limited { border-color: #fcd34d; background: #fefce8; }
-      .slot-time { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; }
-      .slot-status { font-size: 0.85rem; color: #475569; margin-bottom: 0.25rem; }
-      .slot-reason { font-size: 0.8rem; color: #dc2626; margin-bottom: 0.5rem; }
-      button { width: 100%; padding: 0.45rem; background: #2563eb; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 0.9rem; }
-      button:disabled { background: #9ca3af; cursor: not-allowed; }
-      button:hover:not(:disabled) { background: #1d4ed8; }
-      .error { color: #dc2626; }
-      .loading { color: #64748b; }
-      .empty { color: #64748b; }
-    `,
-  ],
+  styles: [`
+    .back-link svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .filters {
+      display: grid;
+      gap: var(--s-3);
+      grid-template-columns: 1fr;
+      margin-bottom: var(--s-5);
+      padding: var(--s-4);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-xs);
+    }
+
+    @media (min-width: 640px) {
+      .filters {
+        grid-template-columns: 1.4fr 1fr 1fr auto;
+        align-items: end;
+      }
+    }
+
+    .filters .field {
+      margin-bottom: 0;
+    }
+
+    .filters .btn {
+      min-height: 40px;
+    }
+
+    .slot-grid {
+      display: grid;
+      gap: var(--s-3);
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 560px) {
+      .slot-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+      }
+    }
+
+    .slot {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      padding: var(--s-4);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .slot.full {
+      border-color: var(--danger-line);
+      background: var(--danger-soft);
+    }
+
+    .slot.limited {
+      border-color: var(--warning-line);
+      background: var(--warning-soft);
+    }
+
+    .slot-time {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--fs-md);
+      letter-spacing: -0.01em;
+    }
+
+    .slot-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-2);
+    }
+
+    .slot-count {
+      color: var(--text-mid);
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+    }
+
+    .slot-reason {
+      color: var(--danger);
+      font-size: var(--fs-sm);
+    }
+  `],
 })
 export class AvailabilityComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
@@ -110,15 +215,25 @@ export class AvailabilityComponent implements OnInit {
     }
     this.loading = true;
     this.errorMsg = '';
-    this.api.availability({ locationId: this.locationId, date: this.date, participants: this.participants }).subscribe({
-      next: (s) => { this.slots = s; this.loading = false;   this.cdr.markForCheck();
-      },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load availability'; this.loading = false;   this.cdr.markForCheck();
-      },
-    });
+    this.api
+      .availability({ locationId: this.locationId, date: this.date, participants: this.participants })
+      .subscribe({
+        next: (s) => {
+          this.slots = s;
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: (e: any) => {
+          this.errorMsg = e?.message ?? 'Failed to load availability';
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   select(s: AvailabilitySlot) {
-    this.router.navigateByUrl(`/bookings/new?slotId=${s.slotId}&date=${s.date}&startTime=${s.startTime}&endTime=${s.endTime}&locationId=${this.locationId}&participants=${this.participants}`);
+    this.router.navigateByUrl(
+      `/bookings/new?slotId=${s.slotId}&date=${s.date}&startTime=${s.startTime}&endTime=${s.endTime}&locationId=${this.locationId}&participants=${this.participants}`,
+    );
   }
 }

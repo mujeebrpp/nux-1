@@ -41,12 +41,12 @@ import {
             <tbody>
               @for (a of assignments; track a.id) {
                 <tr>
-                  <td>{{ a.userId }}</td>
-                  <td>{{ a.locationId }}</td>
-                  <td>{{ a.role }}</td>
-                  <td>{{ a.isPrimary ? 'Yes' : 'No' }}</td>
-                  <td><span class="status {{ a.isActive ? 'active' : 'inactive' }}">{{ a.isActive ? 'Active' : 'Inactive' }}</span></td>
-                  <td class="actions">
+                  <td data-label="User">{{ a.userId }}</td>
+                  <td data-label="Location">{{ a.locationId }}</td>
+                  <td data-label="Role">{{ a.role }}</td>
+                  <td data-label="Primary">{{ a.isPrimary ? 'Yes' : 'No' }}</td>
+                  <td data-label="Status"><span class="status {{ a.isActive ? 'active' : 'inactive' }}">{{ a.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td data-label="Actions" class="actions">
                     <button class="btn" (click)="deleteAssignment(a.id)">Delete</button>
                   </td>
                 </tr>
@@ -102,12 +102,12 @@ import {
             <tbody>
               @for (i of incidents; track i.id) {
                 <tr>
-                  <td>{{ i.code }}</td>
-                  <td>{{ i.title }}</td>
-                  <td>{{ i.locationId }}</td>
-                  <td>{{ i.severity }}</td>
-                  <td><span class="status {{ i.status.toLowerCase() }}">{{ i.status }}</span></td>
-                  <td class="actions">
+                  <td data-label="Code">{{ i.code }}</td>
+                  <td data-label="Title">{{ i.title }}</td>
+                  <td data-label="Location">{{ i.locationId }}</td>
+                  <td data-label="Severity">{{ i.severity }}</td>
+                  <td data-label="Status"><span class="status {{ i.status.toLowerCase() }}">{{ i.status }}</span></td>
+                  <td data-label="Actions" class="actions">
                     @if (i.status === 'OPEN') {
                       <button class="btn" (click)="resolveIncident(i.id)">Resolve</button>
                     }
@@ -159,37 +159,7 @@ import {
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; margin-bottom: 1rem; }
-      .section { margin-bottom: 2rem; }
-      .section h3 { margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
-      .table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-      .table th, .table td { border: 1px solid #e2e8f0; padding: 0.6rem 0.8rem; text-align: left; }
-      .table th { background: #f8fafc; font-size: 0.85rem; color: #475569; }
-      .empty { color: #94a3b8; font-style: italic; }
-      .actions { display: flex; gap: 0.4rem; align-items: center; }
-      .btn { padding: 0.35rem 0.8rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 0.9rem; }
-      .btn:hover { background: #374151; }
-      .btn-danger { background: #dc2626; }
-      .btn-danger:hover { background: #b91c1c; }
-      .form-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-top: 1.5rem; background: #fff; }
-      .form-card h3 { margin-top: 0; }
-      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; align-items: end; }
-      .field { display: flex; flex-direction: column; gap: 0.35rem; }
-      .field label { font-size: 0.8rem; color: #475569; }
-      .field input, .field select { padding: 0.4rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; font-size: 0.9rem; }
-      .status { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem; text-transform: uppercase; font-weight: 600; }
-      .status.active { background: #d1fae5; color: #065f46; }
-      .status.inactive { background: #fecaca; color: #991b1b; }
-      .status.open { background: #fef3c7; color: #92400e; }
-      .status.resolved { background: #d1fae5; color: #065f46; }
-      .status.closed { background: #e2e8f0; color: #334155; }
-      .error { color: #dc2626; margin-top: 0.5rem; font-size: 0.9rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [],
 })
 export class OperationsDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

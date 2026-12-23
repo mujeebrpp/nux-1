@@ -10,29 +10,87 @@ import { User } from '../../models/api.models';
   imports: [CommonModule],
   template: `
     <div class="page">
-      <h1>Profile</h1>
-      <div class="card">
-        <p><strong>Name:</strong> {{ user?.name }}</p>
-        <p><strong>Email:</strong> {{ user?.email }}</p>
-        <p><strong>Role:</strong> {{ user?.role }}</p>
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Profile</h1>
+          <p class="page-sub">Your account details and permissions on this platform.</p>
+        </div>
+      </header>
+
+      <div class="card profile-card">
+        <div class="card-body">
+          <div class="avatar" aria-hidden="true">{{ initials }}</div>
+          <dl class="kv profile-kv">
+            <dt>Name</dt>
+            <dd>{{ user?.name }}</dd>
+            <dt>Email</dt>
+            <dd>{{ user?.email }}</dd>
+            <dt>Role</dt>
+            <dd><span class="badge" data-status="confirmed">{{ user?.role }}</span></dd>
+          </dl>
+        </div>
+        <div class="card-foot">
+          <button class="btn btn-danger" type="button" (click)="logout()">Sign out</button>
+        </div>
       </div>
-      <button (click)="logout()" class="btn danger">Logout</button>
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1.5rem; background: #fff; max-width: 400px; }
-      .card p { margin: 0.5rem 0; color: #334155; }
-      button { padding: 0.55rem 1.2rem; border: none; border-radius: 0.35rem; cursor: pointer; margin-top: 1rem; font-size: 1rem; }
-      .danger { background: #dc2626; color: #fff; }
-      .danger:hover { background: #b91c1c; }
-    `,
-  ],
+  styles: [`
+    .profile-card {
+      max-width: 560px;
+    }
+
+    .profile-card .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+    }
+
+    @media (min-width: 560px) {
+      .profile-card .card-body {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: var(--s-5);
+      }
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: var(--r-lg);
+      background: linear-gradient(140deg, var(--mint) 0%, var(--mint-deep) 60%, #0ea5a4 100%);
+      color: #04211b;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
+
+    .profile-kv {
+      flex: 1;
+      min-width: 0;
+    }
+  `],
 })
 export class ProfileComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  readonly user = this.auth.getCurrentUser();
-  logout() { this.auth.logout(); this.router.navigateByUrl('/login'); }
+  readonly user = this.auth.getCurrentUser() as User | null;
+
+  get initials(): string {
+    const name = this.user?.name ?? '?';
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
+  }
+
+  logout() {
+    this.auth.logout();
+    this.router.navigateByUrl('/login');
+  }
 }

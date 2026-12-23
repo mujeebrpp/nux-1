@@ -44,11 +44,11 @@ import {
             <tbody>
               @for (z of zones; track z.id) {
                 <tr>
-                  <td>{{ z.code }}</td>
-                  <td>{{ z.name }}</td>
-                  <td>{{ z.category }}</td>
-                  <td>{{ z.capacity }}</td>
-                  <td><span class="status {{ z.isActive ? 'active' : 'inactive' }}">{{ z.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td data-label="Code">{{ z.code }}</td>
+                  <td data-label="Name">{{ z.name }}</td>
+                  <td data-label="Category">{{ z.category }}</td>
+                  <td data-label="Capacity">{{ z.capacity }}</td>
+                  <td data-label="Status"><span class="status {{ z.isActive ? 'active' : 'inactive' }}">{{ z.isActive ? 'Active' : 'Inactive' }}</span></td>
                 </tr>
               }
               @if (zones.length === 0) {
@@ -102,12 +102,12 @@ import {
             <tbody>
               @for (e of experiences; track e.id) {
                 <tr>
-                  <td>{{ e.code }}</td>
-                  <td>{{ e.name }}</td>
-                  <td>{{ e.durationMin }}</td>
-                  <td>{{ e.maxParticipants }}</td>
-                  <td>{{ e.pricePerPerson }}</td>
-                  <td><span class="status {{ e.isActive ? 'active' : 'inactive' }}">{{ e.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td data-label="Code">{{ e.code }}</td>
+                  <td data-label="Name">{{ e.name }}</td>
+                  <td data-label="Duration (min)">{{ e.durationMin }}</td>
+                  <td data-label="Max Participants">{{ e.maxParticipants }}</td>
+                  <td data-label="Price (₹)">{{ e.pricePerPerson }}</td>
+                  <td data-label="Status"><span class="status {{ e.isActive ? 'active' : 'inactive' }}">{{ e.isActive ? 'Active' : 'Inactive' }}</span></td>
                 </tr>
               }
               @if (experiences.length === 0) {
@@ -157,12 +157,12 @@ import {
             <tbody>
               @for (p of programs; track p.id) {
                 <tr>
-                  <td>{{ p.code }}</td>
-                  <td>{{ p.name }}</td>
-                  <td>{{ p.category }}</td>
-                  <td>{{ p.durationMin }}</td>
-                  <td>{{ p.pricePerPerson }}</td>
-                  <td><span class="status {{ p.isActive ? 'active' : 'inactive' }}">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td data-label="Code">{{ p.code }}</td>
+                  <td data-label="Name">{{ p.name }}</td>
+                  <td data-label="Category">{{ p.category }}</td>
+                  <td data-label="Duration (min)">{{ p.durationMin }}</td>
+                  <td data-label="Price (₹)">{{ p.pricePerPerson }}</td>
+                  <td data-label="Status"><span class="status {{ p.isActive ? 'active' : 'inactive' }}">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
                 </tr>
               }
               @if (programs.length === 0) {
@@ -215,11 +215,11 @@ import {
             <tbody>
               @for (v of visits; track v.id) {
                 <tr>
-                  <td>{{ v.code }}</td>
-                  <td>{{ v.zoneId || '-' }}</td>
-                  <td>{{ v.visitDate | date }}</td>
-                  <td>{{ v.participantCount }}</td>
-                  <td><span class="status {{ v.status.toLowerCase() }}">{{ v.status }}</span></td>
+                  <td data-label="Code">{{ v.code }}</td>
+                  <td data-label="Zone">{{ v.zoneId || '-' }}</td>
+                  <td data-label="Visit Date">{{ v.visitDate | date }}</td>
+                  <td data-label="Participants">{{ v.participantCount }}</td>
+                  <td data-label="Status"><span class="status {{ v.status.toLowerCase() }}">{{ v.status }}</span></td>
                 </tr>
               }
               @if (visits.length === 0) {
@@ -283,12 +283,12 @@ import {
             <tbody>
               @for (s of sessions; track s.id) {
                 <tr>
-                  <td>{{ s.code }}</td>
-                  <td>{{ s.programId }}</td>
-                  <td>{{ s.startTime | date }}</td>
-                  <td>{{ s.endTime | date }}</td>
-                  <td>{{ s.capacity }}</td>
-                  <td><span class="status {{ s.status.toLowerCase() }}">{{ s.status }}</span></td>
+                  <td data-label="Code">{{ s.code }}</td>
+                  <td data-label="Program">{{ s.programId }}</td>
+                  <td data-label="Start">{{ s.startTime | date }}</td>
+                  <td data-label="End">{{ s.endTime | date }}</td>
+                  <td data-label="Capacity">{{ s.capacity }}</td>
+                  <td data-label="Status"><span class="status {{ s.status.toLowerCase() }}">{{ s.status }}</span></td>
                 </tr>
               }
               @if (sessions.length === 0) {
@@ -336,37 +336,7 @@ import {
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; margin-bottom: 1rem; }
-      .section { margin-bottom: 2rem; }
-      .section h3 { margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
-      .table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-      .table th, .table td { border: 1px solid #e2e8f0; padding: 0.6rem 0.8rem; text-align: left; }
-      .table th { background: #f8fafc; font-size: 0.85rem; color: #475569; }
-      .empty { color: #94a3b8; font-style: italic; }
-      .actions { display: flex; gap: 0.4rem; align-items: center; }
-      .btn { padding: 0.35rem 0.8rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 0.9rem; }
-      .btn:hover { background: #374151; }
-      .form-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-top: 1.5rem; background: #fff; }
-      .form-card h3 { margin-top: 0; }
-      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; align-items: end; }
-      .field { display: flex; flex-direction: column; gap: 0.35rem; }
-      .field label { font-size: 0.8rem; color: #475569; }
-      .field input, .field select { padding: 0.4rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; font-size: 0.9rem; }
-      .status { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem; text-transform: uppercase; font-weight: 600; }
-      .status.active { background: #d1fae5; color: #065f46; }
-      .status.inactive { background: #fecaca; color: #991b1b; }
-      .status.scheduled { background: #dbeafe; color: #1e3a8a; }
-      .status.checked_in { background: #d1fae5; color: #065f46; }
-      .status.completed { background: #e2e8f0; color: #334155; }
-      .status.cancelled { background: #fecaca; color: #991b1b; }
-      .status.no_show { background: #fecaca; color: #991b1b; }
-      .error { color: #dc2626; margin-top: 0.5rem; font-size: 0.9rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [],
 })
 export class FarmDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

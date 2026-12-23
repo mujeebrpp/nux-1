@@ -29,48 +29,7 @@ import { DataTableComponent } from '../../shared/components/admin/data-table';
       </div>
     </div>
   `,
-  styles: [`
-    .dashboard-section {
-      margin-bottom: 2rem;
-    }
-    .dashboard-section h3 {
-      margin: 0 0 1rem;
-      font-size: 1rem;
-      color: #111827;
-    }
-    .job-detail {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.5rem;
-      padding: 1.5rem;
-    }
-    .job-detail p {
-      margin: 0.5rem 0;
-      color: #334155;
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .data-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-align: left;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .data-table td {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 0.9rem;
-      color: #334155;
-    }
-    .data-table tr:hover {
-      background: #f8fafc;
-    }
-  `],
+  styles: [],
 })
 export class BackgroundJobsComponent implements OnInit {
   private readonly api = inject(ApiService);

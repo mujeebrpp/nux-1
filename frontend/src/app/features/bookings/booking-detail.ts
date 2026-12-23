@@ -11,76 +11,155 @@ import { Booking, CancelBookingDto, RescheduleBookingDto } from '../../models/ap
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="page">
-      <a class="back" routerLink="/my-bookings">&larr; Back to bookings</a>
+      <a class="back-link" routerLink="/my-bookings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" /></svg>
+        Back to bookings
+      </a>
+
       @if (loading) {
         <p class="loading">Loading booking…</p>
-      } @else if (errorMsg) {
-        <div class="error">{{ errorMsg }}</div>
+      } @else if (errorMsg && !booking) {
+        <div class="notice notice-error" role="alert">{{ errorMsg }}</div>
       } @else if (booking) {
-        <h1>Booking {{ booking.reference }}</h1>
-        <div class="grid">
-          <div class="card">
-            <h3>Details</h3>
-            <p><strong>Location:</strong> {{ booking.location?.name ?? booking.locationId }}</p>
-            <p><strong>Category:</strong> {{ booking.category?.name ?? booking.categoryId }}</p>
-            @if (booking.package) {
-              <p><strong>Package:</strong> {{ booking.package.name }}</p>
-            }
-            <p><strong>Date:</strong> {{ booking.slotDate | date }}</p>
-            <p><strong>Time:</strong> {{ booking.startTime }} &mdash; {{ booking.endTime }}</p>
-            <p><strong>Participants:</strong> {{ booking.participantCount }}</p>
-            <p><strong>Status:</strong> <span class="badge">{{ booking.status }}</span></p>
-            <p><strong>Payment:</strong> <span class="badge">{{ booking.paymentStatus }}</span></p>
-            <p><strong>Total:</strong> ₹{{ booking.totalAmount }}</p>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Booking {{ booking.reference }}</h1>
+            <p class="page-sub">
+              Placed {{ booking.bookedAt | date }} · {{ booking.participantCount }} participant(s)
+            </p>
           </div>
+          <div class="page-actions">
+            <span class="badge" [attr.data-status]="booking.status.toLowerCase()">{{ booking.status }}</span>
+            <span class="badge" [attr.data-status]="booking.paymentStatus.toLowerCase()">{{ booking.paymentStatus }}</span>
+          </div>
+        </header>
+
+        @if (errorMsg) {
+          <div class="notice notice-error" role="alert">{{ errorMsg }}</div>
+        }
+
+        <div class="detail-grid">
           <div class="card">
-            <h3>Actions</h3>
-            @if (booking.status === 'PENDING') {
-              <button (click)="confirm()" class="btn">Confirm Booking</button>
-            }
-            @if (booking.status === 'CONFIRMED') {
-              <button (click)="cancel()" class="btn danger">Cancel Booking</button>
-              <button (click)="showReschedule = true" class="btn">Reschedule</button>
-            }
-            @if (booking.status === 'CONFIRMED') {
-              <button (click)="generateQr()" class="btn">Get QR Code</button>
-            }
-            @if (showReschedule) {
-              <div class="reschedule">
-                <label>New start time</label><input [(ngModel)]="rescheduleStart" placeholder="HH:MM" />
-                <label>New end time</label><input [(ngModel)]="rescheduleEnd" placeholder="HH:MM" />
-                <label>Reason</label><input [(ngModel)]="rescheduleReason" />
-                <button (click)="doReschedule()" class="btn">Confirm Reschedule</button>
-                <button (click)="showReschedule = false" class="btn ghost">Cancel</button>
+            <div class="card-head"><h2 class="card-title">Details</h2></div>
+            <div class="card-body">
+              <dl class="kv">
+                <dt>Location</dt>
+                <dd>{{ booking.location?.name ?? booking.locationId }}</dd>
+                <dt>Category</dt>
+                <dd>{{ booking.category?.name ?? booking.categoryId }}</dd>
+                @if (booking.package) {
+                  <dt>Package</dt>
+                  <dd>{{ booking.package.name }}</dd>
+                }
+                <dt>Date</dt>
+                <dd>{{ booking.slotDate | date }}</dd>
+                <dt>Time</dt>
+                <dd>{{ booking.startTime }} — {{ booking.endTime }}</dd>
+                <dt>Participants</dt>
+                <dd>{{ booking.participantCount }}</dd>
+                <dt>Total</dt>
+                <dd>₹{{ booking.totalAmount }}</dd>
+              </dl>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Actions</h2></div>
+            <div class="card-body">
+              <div class="actions">
+                @if (booking.status === 'PENDING') {
+                  <button class="btn btn-primary btn-block" type="button" (click)="confirm()">Confirm Booking</button>
+                }
+                @if (booking.status === 'CONFIRMED') {
+                  <button class="btn btn-danger btn-block" type="button" (click)="cancel()">Cancel Booking</button>
+                  <button class="btn btn-block" type="button" (click)="showReschedule = true">Reschedule</button>
+                  <button class="btn btn-block" type="button" (click)="generateQr()">Get QR Code</button>
+                }
+                @if (booking.status !== 'PENDING' && booking.status !== 'CONFIRMED') {
+                  <p class="muted">No actions available for a {{ booking.status }} booking.</p>
+                }
               </div>
-            }
+
+              @if (showReschedule) {
+                <div class="reschedule">
+                  <h3 class="reschedule-title">Reschedule</h3>
+                  <div class="field">
+                    <label for="rs-start">New start time</label>
+                    <input id="rs-start" [(ngModel)]="rescheduleStart" placeholder="HH:MM" />
+                  </div>
+                  <div class="field">
+                    <label for="rs-end">New end time</label>
+                    <input id="rs-end" [(ngModel)]="rescheduleEnd" placeholder="HH:MM" />
+                  </div>
+                  <div class="field">
+                    <label for="rs-reason">Reason</label>
+                    <input id="rs-reason" [(ngModel)]="rescheduleReason" />
+                  </div>
+                  <div class="reschedule-actions">
+                    <button class="btn btn-primary btn-sm" type="button" (click)="doReschedule()">Confirm Reschedule</button>
+                    <button class="btn btn-sm" type="button" (click)="showReschedule = false">Close</button>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
         </div>
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .back { display: inline-block; margin-bottom: 0.75rem; color: #2563eb; text-decoration: none; }
-      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
-      .card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; background: #fff; }
-      .card h3 { margin-top: 0; }
-      .badge { font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.3rem; background: #e2e8f0; color: #334155; }
-      button { padding: 0.5rem 1rem; border: none; border-radius: 0.35rem; cursor: pointer; margin-right: 0.5rem; margin-top: 0.4rem; font-size: 0.9rem; }
-      .btn { background: #1f2937; color: #fff; }
-      .btn:hover { background: #111827; }
-      .danger { background: #dc2626; color: #fff; }
-      .danger:hover { background: #b91c1c; }
-      .ghost { background: #e2e8f0; color: #334155; }
-      .ghost:hover { background: #cbd5e1; }
-      .reschedule { margin-top: 1rem; padding: 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem; }
-      .reschedule label { display: block; font-size: 0.85rem; color: #334155; margin-bottom: 0.25rem; }
-      .reschedule input { width: 100%; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; margin-bottom: 0.5rem; box-sizing: border-box; }
-      .error { color: #dc2626; margin-top: 0.5rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [`
+    .loading {
+      color: var(--text-mid);
+    }
+
+    .back-link svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: var(--s-4);
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .detail-grid {
+        grid-template-columns: 1.4fr 1fr;
+      }
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+
+    .reschedule {
+      margin-top: var(--s-4);
+      padding: var(--s-4);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: var(--bg-subtle);
+    }
+
+    .reschedule-title {
+      margin: 0 0 var(--s-3);
+      font-size: var(--fs-md);
+    }
+
+    .reschedule-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+    }
+  `],
 })
 export class BookingDetailComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
@@ -99,9 +178,15 @@ export class BookingDetailComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
     this.api.getBooking(id).subscribe({
-      next: (b) => { this.booking = b; this.loading = false;   this.cdr.markForCheck();
+      next: (b) => {
+        this.booking = b;
+        this.loading = false;
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Booking not found'; this.loading = false;   this.cdr.markForCheck();
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'Booking not found';
+        this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -109,9 +194,13 @@ export class BookingDetailComponent implements OnInit {
   confirm() {
     if (!this.booking?.id) return;
     this.api.confirmBooking(this.booking.id).subscribe({
-      next: (b) => { this.booking = b;   this.cdr.markForCheck();
+      next: (b) => {
+        this.booking = b;
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Confirm failed';   this.cdr.markForCheck();
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'Confirm failed';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -121,9 +210,13 @@ export class BookingDetailComponent implements OnInit {
     const reason = prompt('Cancellation reason:');
     if (!reason) return;
     this.api.cancelBooking(this.booking.id, { reason }).subscribe({
-      next: (b) => { this.booking = b;   this.cdr.markForCheck();
+      next: (b) => {
+        this.booking = b;
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Cancel failed';   this.cdr.markForCheck();
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'Cancel failed';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -131,9 +224,13 @@ export class BookingDetailComponent implements OnInit {
   generateQr() {
     if (!this.booking?.id) return;
     this.api.generateQr(this.booking.id).subscribe({
-      next: () => { this.errorMsg = 'QR code generated. Check your notifications.';   this.cdr.markForCheck();
+      next: () => {
+        this.errorMsg = 'QR code generated. Check your notifications.';
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'QR generation failed';   this.cdr.markForCheck();
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'QR generation failed';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -141,11 +238,19 @@ export class BookingDetailComponent implements OnInit {
   doReschedule() {
     if (!this.booking?.id) return;
     this.api.rescheduleBooking(this.booking.id, {
-      slotId: '', startTime: this.rescheduleStart, endTime: this.rescheduleEnd, reason: this.rescheduleReason,
+      slotId: '',
+      startTime: this.rescheduleStart,
+      endTime: this.rescheduleEnd,
+      reason: this.rescheduleReason,
     }).subscribe({
-      next: (b) => { this.booking = b; this.showReschedule = false;   this.cdr.markForCheck();
+      next: (b) => {
+        this.booking = b;
+        this.showReschedule = false;
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Reschedule failed';   this.cdr.markForCheck();
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'Reschedule failed';
+        this.cdr.markForCheck();
       },
     });
   }

@@ -48,12 +48,12 @@ import {
             <tbody>
               @for (p of products; track p.id) {
                 <tr>
-                  <td>{{ p.sku }}</td>
-                  <td>{{ p.name }}</td>
-                  <td>{{ p.categoryId }}</td>
-                  <td>{{ p.price }}</td>
-                  <td>{{ p.stockQuantity }}</td>
-                  <td><span class="status {{ p.isActive ? 'active' : 'inactive' }}">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td data-label="SKU">{{ p.sku }}</td>
+                  <td data-label="Name">{{ p.name }}</td>
+                  <td data-label="Category">{{ p.categoryId }}</td>
+                  <td data-label="Price (₹)">{{ p.price }}</td>
+                  <td data-label="Stock">{{ p.stockQuantity }}</td>
+                  <td data-label="Status"><span class="status {{ p.isActive ? 'active' : 'inactive' }}">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
                 </tr>
               }
               @if (products.length === 0) {
@@ -116,11 +116,11 @@ import {
             <tbody>
               @for (s of suppliers; track s.id) {
                 <tr>
-                  <td>{{ s.code }}</td>
-                  <td>{{ s.name }}</td>
-                  <td>{{ s.contactPerson || '-' }}</td>
-                  <td>{{ s.phone || '-' }}</td>
-                  <td><span class="status {{ s.isActive ? 'active' : 'inactive' }}">{{ s.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td data-label="Code">{{ s.code }}</td>
+                  <td data-label="Name">{{ s.name }}</td>
+                  <td data-label="Contact">{{ s.contactPerson || '-' }}</td>
+                  <td data-label="Phone">{{ s.phone || '-' }}</td>
+                  <td data-label="Status"><span class="status {{ s.isActive ? 'active' : 'inactive' }}">{{ s.isActive ? 'Active' : 'Inactive' }}</span></td>
                 </tr>
               }
               @if (suppliers.length === 0) {
@@ -178,10 +178,10 @@ import {
             <tbody>
               @for (po of purchaseOrders; track po.id) {
                 <tr>
-                  <td>{{ po.poNumber }}</td>
-                  <td>{{ po.supplierId }}</td>
-                  <td><span class="status {{ po.status.toLowerCase() }}">{{ po.status }}</span></td>
-                  <td>{{ po.totalAmount }}</td>
+                  <td data-label="PO Number">{{ po.poNumber }}</td>
+                  <td data-label="Supplier">{{ po.supplierId }}</td>
+                  <td data-label="Status"><span class="status {{ po.status.toLowerCase() }}">{{ po.status }}</span></td>
+                  <td data-label="Total (₹)">{{ po.totalAmount }}</td>
                 </tr>
               }
               @if (purchaseOrders.length === 0) {
@@ -233,10 +233,10 @@ import {
             <tbody>
               @for (so of salesOrders; track so.id) {
                 <tr>
-                  <td>{{ so.orderNumber }}</td>
-                  <td><span class="status {{ so.status.toLowerCase() }}">{{ so.status }}</span></td>
-                  <td><span class="status {{ so.paymentStatus.toLowerCase() }}">{{ so.paymentStatus }}</span></td>
-                  <td>{{ so.totalAmount }}</td>
+                  <td data-label="Order Number">{{ so.orderNumber }}</td>
+                  <td data-label="Status"><span class="status {{ so.status.toLowerCase() }}">{{ so.status }}</span></td>
+                  <td data-label="Payment"><span class="status {{ so.paymentStatus.toLowerCase() }}">{{ so.paymentStatus }}</span></td>
+                  <td data-label="Total (₹)">{{ so.totalAmount }}</td>
                 </tr>
               }
               @if (salesOrders.length === 0) {
@@ -281,9 +281,9 @@ import {
             <tbody>
               @for (inv of inventory; track inv.id) {
                 <tr>
-                  <td>{{ inv.productId }}</td>
-                  <td>{{ inv.quantity }}</td>
-                  <td>{{ inv.reservedQty }}</td>
+                  <td data-label="Product ID">{{ inv.productId }}</td>
+                  <td data-label="Quantity">{{ inv.quantity }}</td>
+                  <td data-label="Reserved">{{ inv.reservedQty }}</td>
                 </tr>
               }
               @if (inventory.length === 0) {
@@ -295,45 +295,7 @@ import {
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; margin-bottom: 1rem; }
-      .section { margin-bottom: 2rem; }
-      .section h3 { margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
-      .table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-      .table th, .table td { border: 1px solid #e2e8f0; padding: 0.6rem 0.8rem; text-align: left; }
-      .table th { background: #f8fafc; font-size: 0.85rem; color: #475569; }
-      .empty { color: #94a3b8; font-style: italic; }
-      .actions { display: flex; gap: 0.4rem; align-items: center; }
-      .btn { padding: 0.35rem 0.8rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 0.9rem; }
-      .btn:hover { background: #374151; }
-      .form-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-top: 1.5rem; background: #fff; }
-      .form-card h3 { margin-top: 0; }
-      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; align-items: end; }
-      .field { display: flex; flex-direction: column; gap: 0.35rem; }
-      .field label { font-size: 0.8rem; color: #475569; }
-      .field input, .field select { padding: 0.4rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; font-size: 0.9rem; }
-      .status { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem; text-transform: uppercase; font-weight: 600; }
-      .status.active { background: #d1fae5; color: #065f46; }
-      .status.inactive { background: #fecaca; color: #991b1b; }
-      .status.draft { background: #fef3c7; color: #92400e; }
-      .status.submitted { background: #dbeafe; color: #1e3a8a; }
-      .status.approved { background: #d1fae5; color: #065f46; }
-      .status.received { background: #d1fae5; color: #065f46; }
-      .status.cancelled { background: #fecaca; color: #991b1b; }
-      .status.pending { background: #fef3c7; color: #92400e; }
-      .status.confirmed { background: #dbeafe; color: #1e3a8a; }
-      .status.processing { background: #fef3c7; color: #92400e; }
-      .status.shipped { background: #dbeafe; color: #1e3a8a; }
-      .status.delivered { background: #d1fae5; color: #065f46; }
-      .status.returned { background: #fecaca; color: #991b1b; }
-      .status.paid { background: #d1fae5; color: #065f46; }
-      .status.partial { background: #fef3c7; color: #92400e; }
-      .error { color: #dc2626; margin-top: 0.5rem; font-size: 0.9rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [],
 })
 export class ShopDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

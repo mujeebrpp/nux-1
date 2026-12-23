@@ -13,8 +13,8 @@ import { Component, Input } from '@angular/core';
         <div
           class="capacity-bar"
           [style.width.%]="percentage"
-          [class.capacity-high]="percentage > 80"
           [class.capacity-medium]="percentage > 50 && percentage <= 80"
+          [class.capacity-high]="percentage > 80"
         ></div>
       </div>
       <div class="capacity-percentage">{{ percentage }}%</div>
@@ -24,39 +24,49 @@ import { Component, Input } from '@angular/core';
     .capacity-indicator {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: var(--s-2);
     }
+
     .capacity-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
-      color: #475569;
+      gap: var(--s-3);
+      font-size: var(--fs-sm);
+      color: var(--text-mid);
     }
+
     .capacity-value {
       font-weight: 600;
-      color: #111827;
+      color: var(--text-hi);
+      font-family: var(--font-mono);
     }
+
     .capacity-track {
       height: 8px;
-      background: #e2e8f0;
-      border-radius: 4px;
+      border-radius: var(--r-full);
+      background: var(--bg-inset);
       overflow: hidden;
     }
+
     .capacity-bar {
       height: 100%;
-      background: #2563eb;
-      transition: width 0.3s ease;
+      border-radius: var(--r-full);
+      background: var(--accent);
+      transition: width 0.3s ease, background 0.3s ease;
     }
+
     .capacity-bar.capacity-medium {
-      background: #d97706;
+      background: var(--warning);
     }
+
     .capacity-bar.capacity-high {
-      background: #dc2626;
+      background: var(--danger);
     }
+
     .capacity-percentage {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #64748b;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--text-lo);
     }
   `],
 })

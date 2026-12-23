@@ -6,41 +6,35 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="page-header">
+    <div class="page-head">
       <div class="header-content">
-        <h1>{{ title }}</h1>
+        <h1 class="page-title">{{ title }}</h1>
         @if (subtitle) {
-          <p class="subtitle">{{ subtitle }}</p>
+          <p class="page-sub">{{ subtitle }}</p>
         }
       </div>
-      <div class="header-actions">
+      <div class="page-actions">
         <ng-content select="[actions]"></ng-content>
       </div>
     </div>
   `,
   styles: [`
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid #e2e8f0;
+    .page-head {
+      margin-bottom: var(--s-5);
     }
-    .header-content h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      color: #111827;
+
+    .header-content {
+      min-width: 0;
     }
-    .subtitle {
-      margin: 0.25rem 0 0;
-      color: #64748b;
-      font-size: 0.9rem;
+
+    .page-actions:empty {
+      display: none;
     }
-    .header-actions {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
+
+    @media (max-width: 767px) {
+      .page-actions {
+        width: 100%;
+      }
     }
   `],
 })

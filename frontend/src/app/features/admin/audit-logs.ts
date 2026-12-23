@@ -26,16 +26,7 @@ import { FilterPanelComponent } from '../../shared/components/admin/filter-panel
       ></app-data-table>
     </div>
   `,
-  styles: [`
-    .dashboard-section {
-      margin-bottom: 2rem;
-    }
-    .dashboard-section h3 {
-      margin: 0 0 1rem;
-      font-size: 1rem;
-      color: #111827;
-    }
-  `],
+  styles: [],
 })
 export class AuditLogsComponent implements OnInit {
   private readonly api = inject(ApiService);

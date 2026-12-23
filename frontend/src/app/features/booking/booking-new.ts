@@ -11,59 +11,192 @@ import { BookingCategory, BookingPackage, Booking } from '../../models/api.model
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="page">
-      <a class="back" routerLink="/dashboard">&larr; Back to dashboard</a>
+      <a class="back-link" routerLink="/dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" /></svg>
+        Back to dashboard
+      </a>
+
       @if (loading) {
         <p class="loading">Loading booking options…</p>
       } @else if (errorMsg) {
-        <div class="error">{{ errorMsg }}</div>
-      } @else if (!slot) {
-        <div class="error">No slot specified.</div>
+        <div class="notice notice-error" role="alert">{{ errorMsg }}</div>
+      } @else if (!slot.locationId) {
+        <div class="notice" role="status">
+          Pick a location and a slot first — open <a routerLink="/locations">Locations</a> to see when
+          something is free.
+        </div>
       } @else {
-        <h1>New Booking</h1>
-        <div class="summary">
-          <p><strong>Location:</strong> {{ locationName ?? slot.locationId }}</p>
-          <p><strong>Date:</strong> {{ slot.date }}</p>
-          <p><strong>Time:</strong> {{ slot.startTime }} &mdash; {{ slot.endTime }}</p>
-          <p><strong>Participants:</strong> {{ slot.participants }}</p>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">New Booking</h1>
+            <p class="page-sub">Choose a category, then confirm the slot.</p>
+          </div>
+        </header>
+
+        <div class="card slot-card">
+          <div class="card-head">
+            <h2 class="card-title">Your slot</h2>
+          </div>
+          <div class="card-body">
+            <dl class="kv">
+              <dt>Location</dt>
+              <dd>{{ locationName ?? slot.locationId }}</dd>
+              <dt>Date</dt>
+              <dd>{{ slot.date }}</dd>
+              <dt>Time</dt>
+              <dd>{{ slot.startTime }} — {{ slot.endTime }}</dd>
+              <dt>Participants</dt>
+              <dd>{{ slot.participants }}</dd>
+            </dl>
+          </div>
         </div>
-        <h3>Select Booking Category</h3>
-        <div class="radio-group">
-          @for (c of categories; track c.id) {
-            <label class="radio">
-              <input type="radio" name="category" [value]="c.id" [(ngModel)]="selectedCategoryId" (change)="onCategoryChange()" />
-              {{ c.name }}
-            </label>
-          }
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Select Booking Category</h2>
+          </div>
+          <div class="card-body">
+            @if (categories.length === 0) {
+              <div class="empty-state"><p>No booking categories are available yet.</p></div>
+            } @else {
+              <div class="options">
+                @for (c of categories; track c.id) {
+                  <label class="option" [class.selected]="selectedCategoryId === c.id">
+                    <input
+                      type="radio"
+                      name="category"
+                      [value]="c.id"
+                      [(ngModel)]="selectedCategoryId"
+                      (change)="onCategoryChange()"
+                    />
+                    <span class="option-body">
+                      <span class="option-title">{{ c.name }}</span>
+                      <span class="option-sub">{{ c.description }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+            }
+          </div>
+        </section>
+
+        @if (packages.length > 0) {
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">Select Package</h2>
+            </div>
+            <div class="card-body">
+              <div class="options">
+                @for (p of packages; track p.id) {
+                  <label class="option" [class.selected]="selectedPackageId === p.id">
+                    <input type="radio" name="package" [value]="p.id" [(ngModel)]="selectedPackageId" />
+                    <span class="option-body">
+                      <span class="option-title">{{ p.name }}</span>
+                      <span class="option-sub">{{ p.description }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+            </div>
+          </section>
+        }
+
+        <div class="submit-bar">
+          <button class="btn btn-primary btn-lg btn-block" type="button" [disabled]="!selectedCategoryId || submitting" (click)="submit()">
+            {{ submitting ? 'Creating…' : 'Create Booking' }}
+          </button>
         </div>
-        <h3 *ngIf="packages.length > 0">Select Package</h3>
-        <div class="radio-group" *ngIf="packages.length > 0">
-          @for (p of packages; track p.id) {
-            <label class="radio">
-              <input type="radio" name="package" [value]="p.id" [(ngModel)]="selectedPackageId" />
-              {{ p.name }}
-            </label>
-          }
-        </div>
-        <button (click)="submit()" [disabled]="!selectedCategoryId || submitting">Create Booking</button>
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .back { display: inline-block; margin-bottom: 0.75rem; color: #2563eb; text-decoration: none; }
-      .summary { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
-      .summary p { margin: 0.25rem 0; color: #334155; }
-      .radio-group { display: flex; flex-direction: column; gap: 0.4rem; margin: 1rem 0; }
-      .radio { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; cursor: pointer; }
-      .radio input:checked + span { } .radio { }
-      .radio:hover { background: #f1f5f9; }
-      button { padding: 0.55rem 1.2rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 1rem; margin-top: 0.5rem; }
-      button:disabled { background: #9ca3af; cursor: not-allowed; }
-      .error { color: #dc2626; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [`
+    .back-link svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .slot-card {
+      max-width: 560px;
+      margin-bottom: var(--s-4);
+    }
+
+    .options {
+      display: grid;
+      gap: var(--s-2);
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 640px) {
+      .options {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      }
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-3);
+      padding: var(--s-3);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .option:hover {
+      border-color: var(--accent-line);
+    }
+
+    .option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .option input {
+      margin-top: 0.2rem;
+      accent-color: var(--accent);
+    }
+
+    .option-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .option-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--fs-base);
+    }
+
+    .option-sub {
+      color: var(--text-mid);
+      font-size: var(--fs-sm);
+    }
+
+    .submit-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      margin-top: var(--s-4);
+      padding: var(--s-3) 0;
+      background: var(--bg-app);
+      box-shadow: 0 -8px 16px -8px rgba(12, 20, 32, 0.12);
+    }
+
+    .btn-lg {
+      min-height: 46px;
+      font-size: var(--fs-md);
+    }
+  `],
 })
 export class BookingNewComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
@@ -106,7 +239,10 @@ export class BookingNewComponent implements OnInit {
         this.loading = false;
         this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load categories'; this.loading = false;   this.cdr.markForCheck();
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'Failed to load categories';
+        this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

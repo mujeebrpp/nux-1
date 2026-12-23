@@ -1,6 +1,6 @@
 import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { Booking } from '../../models/api.models';
 
@@ -10,42 +10,80 @@ import { Booking } from '../../models/api.models';
   imports: [CommonModule, RouterLink],
   template: `
     <div class="page">
-      <h1>My Bookings</h1>
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">My Bookings</h1>
+          <p class="page-sub">Every booking you have placed across all NuxWell locations.</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-primary btn-sm" routerLink="/bookings/new">New Booking</a>
+        </div>
+      </header>
+
       @if (loading) {
         <p class="loading">Loading bookings…</p>
       } @else if (errorMsg) {
-        <div class="error">{{ errorMsg }}</div>
+        <div class="notice notice-error" role="alert">{{ errorMsg }}</div>
       } @else if (bookings.length === 0) {
-        <p class="empty">No bookings yet.</p>
+        <div class="empty-state">
+          <p>You have not placed any bookings yet.</p>
+          <a class="btn btn-primary" routerLink="/bookings/new">Make a Booking</a>
+        </div>
       } @else {
-        <table>
-          <thead><tr><th>Reference</th><th>Status</th><th>Date</th><th>Total</th><th>Actions</th></tr></thead>
-          <tbody>
-            @for (b of bookings; track b.id) {
-              <tr>
-                <td><a routerLink="/bookings/{{ b.id }}">{{ b.reference }}</a></td>
-                <td><span class="badge">{{ b.status }}</span></td>
-                <td>{{ b.slotDate | date }}</td>
-                <td>₹{{ b.totalAmount }}</td>
-                <td><a routerLink="/bookings/{{ b.id }}">View</a></td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <div class="card">
+          <div class="card-body card-body-flush">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Total</th>
+                    <th scope="col"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (b of bookings; track b.id) {
+                    <tr>
+                      <td data-label="Reference">
+                        <a class="link-strong" routerLink="/bookings/{{ b.id }}">{{ b.reference }}</a>
+                      </td>
+                      <td data-label="Status">
+                        <span class="badge" [attr.data-status]="b.status.toLowerCase()">{{ b.status }}</span>
+                      </td>
+                      <td data-label="Date">{{ b.slotDate | date }}</td>
+                      <td data-label="Total">₹{{ b.totalAmount }}</td>
+                      <td data-label="" class="actions-cell">
+                        <a class="btn btn-sm" routerLink="/bookings/{{ b.id }}">View</a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-      th, td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: left; }
-      .badge { font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 0.3rem; background: #e2e8f0; color: #334155; }
-      .empty { color: #64748b; }
-      .error { color: #dc2626; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [`
+    .link-strong {
+      font-family: var(--font-mono);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+    }
+
+    .loading {
+      color: var(--text-mid);
+    }
+
+    @media (max-width: 699px) {
+      .data-table td[data-label='']::before {
+        content: '';
+      }
+    }
+  `],
 })
 export class MyBookingsComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
@@ -56,9 +94,15 @@ export class MyBookingsComponent implements OnInit {
 
   ngOnInit() {
     this.api.listBookings({ page: 1, limit: 50 }).subscribe({
-      next: (p) => { this.bookings = p.data; this.loading = false;   this.cdr.markForCheck();
+      next: (p) => {
+        this.bookings = p.data;
+        this.loading = false;
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load bookings'; this.loading = false;   this.cdr.markForCheck();
+      error: (e: any) => {
+        this.errorMsg = e?.message ?? 'Failed to load bookings';
+        this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

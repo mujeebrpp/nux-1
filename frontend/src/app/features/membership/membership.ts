@@ -11,59 +11,106 @@ import { MembershipPlan, Membership, AssignMembershipDto } from '../../models/ap
   imports: [CommonModule, FormsModule],
   template: `
     <div class="page">
-      <h1>Membership</h1>
-      <p class="hint">View and manage your membership plans and benefits.</p>
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Membership</h1>
+          <p class="page-sub">View and manage your membership plans and benefits.</p>
+        </div>
+      </header>
+
       @if (loading) {
         <p class="loading">Loading membership…</p>
       } @else if (errorMsg) {
-        <div class="error">{{ errorMsg }}</div>
+        <div class="notice notice-error" role="alert">{{ errorMsg }}</div>
       } @else {
         @if (myMembership) {
-          <div class="membership-card">
-            <h3>{{ myMembership.plan?.name }}</h3>
-            <p class="code">{{ myMembership.plan?.code }} &middot; {{ myMembership.plan?.currency }} {{ myMembership.plan?.price }}</p>
-            <p>Valid: {{ myMembership.startDate | date }} to {{ myMembership.endDate | date }}</p>
-            <p class="usage">Usage count: {{ myMembership.usageCount }}</p>
+          <div class="card membership-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">{{ myMembership.plan?.name }}</h2>
+                <p class="card-sub">
+                  {{ myMembership.plan?.code }} · {{ myMembership.plan?.currency }} {{ myMembership.plan?.price }}
+                </p>
+              </div>
+              <span class="badge" data-status="confirmed">Active</span>
+            </div>
+            <div class="card-body">
+              <dl class="kv">
+                <dt>Valid from</dt>
+                <dd>{{ myMembership.startDate | date }}</dd>
+                <dt>Valid until</dt>
+                <dd>{{ myMembership.endDate | date }}</dd>
+                <dt>Usage count</dt>
+                <dd>{{ myMembership.usageCount }}</dd>
+              </dl>
+            </div>
           </div>
         } @else {
-          <div class="form-card">
-            <h3>Available Membership Plans</h3>
-            <div class="plans">
-              @for (plan of plans; track plan.id) {
-                <div class="plan-card">
-                  <h4>{{ plan.name }}</h4>
-                  <p class="price">{{ plan.currency }} {{ plan.price }}</p>
-                  <p class="duration">{{ plan.durationMonths }} months</p>
-                  <button class="btn" (click)="assignPlan(plan.id)">Assign to me</button>
-                </div>
-              }
-            </div>
+          <h2 class="section-title">Available Membership Plans</h2>
+          <div class="grid-auto">
+            @for (plan of plans; track plan.id) {
+              <div class="plan-card">
+                <h3 class="plan-name">{{ plan.name }}</h3>
+                <p class="plan-price">{{ plan.currency }} {{ plan.price }}</p>
+                <p class="plan-duration">{{ plan.durationMonths }} month validity</p>
+                <button class="btn btn-primary btn-block" type="button" (click)="assignPlan(plan.id)">
+                  Assign to me
+                </button>
+              </div>
+            } @empty {
+              <div class="empty-state"><p>No membership plans available.</p></div>
+            }
           </div>
         }
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; margin-bottom: 1rem; }
-      .membership-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; background: #fff; }
-      .membership-card h3 { margin-top: 0; }
-      .code { color: #64748b; font-size: 0.85rem; }
-      .usage { margin-top: 0.5rem; color: #475569; }
-      .form-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-top: 1.5rem; background: #fff; }
-      .form-card h3 { margin-top: 0; }
-      .plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
-      .plan-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; background: #fff; }
-      .plan-card h4 { margin-top: 0; }
-      .price { font-size: 1.1rem; font-weight: 600; color: #16a34a; }
-      .duration { font-size: 0.85rem; color: #64748b; }
-      .btn { padding: 0.35rem 0.8rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 0.9rem; width: 100%; }
-      .btn:hover { background: #374151; }
-      .error { color: #dc2626; margin-top: 0.5rem; font-size: 0.9rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [`
+    .loading {
+      color: var(--text-mid);
+    }
+
+    .card-sub {
+      margin: 0.15rem 0 0;
+      color: var(--text-mid);
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+    }
+
+    .membership-card {
+      max-width: 640px;
+    }
+
+    .plan-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+      padding: var(--s-4);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .plan-name {
+      margin: 0;
+      font-size: var(--fs-md);
+    }
+
+    .plan-price {
+      margin: var(--s-2) 0 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-xl);
+      font-weight: 600;
+      color: var(--accent-strong);
+    }
+
+    .plan-duration {
+      margin: 0 0 var(--s-4);
+      color: var(--text-mid);
+      font-size: var(--fs-sm);
+    }
+  `],
 })
 export class MembershipComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

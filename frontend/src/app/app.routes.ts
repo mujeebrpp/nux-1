@@ -26,6 +26,22 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'unauthorized', component: UnauthorizedComponent },
+  // The admin area has its own chrome (app bar + rail), so it sits outside
+  // the member shell instead of nesting a second navigation inside it.
+  {
+    path: 'admin',
+    component: AdminLayoutComponent,
+    canMatch: [canMatchAuth],
+    canActivate: [requirePermissionsActivate('ADMIN_READ')],
+    children: [
+      { path: '', component: AdminDashboardComponent, canActivate: [requirePermissionsActivate('ADMIN_READ')] },
+      { path: 'security', component: SecurityDashboardComponent, canActivate: [requirePermissionsActivate('AUDIT_READ')] },
+      { path: 'audit', component: AuditLogsComponent, canActivate: [requirePermissionsActivate('AUDIT_READ')] },
+      { path: 'config', component: SystemConfigComponent, canActivate: [requirePermissionsActivate('SYSTEM_CONFIGURE')] },
+      { path: 'health', component: HealthReadinessComponent, canActivate: [requirePermissionsActivate('HEALTH_READ')] },
+      { path: 'jobs', component: BackgroundJobsComponent, canActivate: [requirePermissionsActivate('JOBS_READ')] },
+    ],
+  },
   {
     path: '',
     component: ShellComponent,
@@ -55,14 +71,6 @@ export const routes: Routes = [
       { path: 'operating-hours', canActivate: [requirePermissionsActivate('OPERATING_HOURS_READ')], loadComponent: () => import('./features/operating-hours/operating-hours').then((m) => m.OperatingHoursComponent) },
       { path: 'resource-groups', canActivate: [requirePermissionsActivate('RESOURCE_GROUP_READ')], loadComponent: () => import('./features/resource-groups/resource-groups').then((m) => m.ResourceGroupsComponent) },
       { path: 'security', canActivate: [requirePermissionsActivate('AUDIT_READ')], loadComponent: () => import('./features/security/security').then((m) => m.SecurityComponent) },
-      { path: 'admin', component: AdminLayoutComponent, canActivate: [requirePermissionsActivate('ADMIN_READ')], children: [
-        { path: '', component: AdminDashboardComponent, canActivate: [requirePermissionsActivate('ADMIN_READ')] },
-        { path: 'security', component: SecurityDashboardComponent, canActivate: [requirePermissionsActivate('AUDIT_READ')] },
-        { path: 'audit', component: AuditLogsComponent, canActivate: [requirePermissionsActivate('AUDIT_READ')] },
-        { path: 'config', component: SystemConfigComponent, canActivate: [requirePermissionsActivate('SYSTEM_CONFIGURE')] },
-        { path: 'health', component: HealthReadinessComponent, canActivate: [requirePermissionsActivate('HEALTH_READ')] },
-        { path: 'jobs', component: BackgroundJobsComponent, canActivate: [requirePermissionsActivate('JOBS_READ')] },
-      ]},
     ],
   },
   { path: '**', redirectTo: '' },

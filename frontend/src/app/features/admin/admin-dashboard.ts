@@ -73,73 +73,7 @@ import { StatusBadgeComponent } from '../../shared/components/admin/status-badge
       <app-booking-calendar title="Upcoming Slots"></app-booking-calendar>
     </div>
   `,
-  styles: [`
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-    .stat-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.5rem;
-      padding: 1.5rem;
-    }
-    .stat-card h3 {
-      margin: 0 0 0.5rem;
-      font-size: 0.85rem;
-      color: #64748b;
-      text-transform: uppercase;
-    }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #111827;
-      margin-bottom: 0.25rem;
-    }
-    .stat-change {
-      font-size: 0.85rem;
-    }
-    .stat-change.positive { color: #059669; }
-    .stat-change.neutral { color: #64748b; }
-    .dashboard-section {
-      margin-bottom: 2rem;
-    }
-    .dashboard-section h3 {
-      margin: 0 0 1rem;
-      font-size: 1rem;
-      color: #111827;
-    }
-    .activity-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-    .activity-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.75rem 1rem;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.5rem;
-    }
-    .activity-type {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #2563eb;
-    }
-    .activity-desc {
-      flex: 1;
-      margin: 0 1rem;
-      color: #334155;
-    }
-    .activity-time {
-      font-size: 0.8rem;
-      color: #64748b;
-    }
-  `],
+  styles: [],
 })
 export class AdminDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

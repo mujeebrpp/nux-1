@@ -32,11 +32,11 @@ import { Payment, CreatePaymentDto, RefundPaymentDto, Receipt } from '../../mode
             <tbody>
               @for (p of payments; track p.id) {
                 <tr>
-                  <td>{{ p.reference }}</td>
-                  <td>₹{{ p.amount }}</td>
-                  <td>{{ p.method }}</td>
-                  <td><span class="status {{ p.status.toLowerCase() }}">{{ p.status }}</span></td>
-                  <td>{{ p.verifiedAt ? (p.verifiedAt | date) : '-' }}</td>
+                  <td data-label="Reference">{{ p.reference }}</td>
+                  <td data-label="Amount">₹{{ p.amount }}</td>
+                  <td data-label="Method">{{ p.method }}</td>
+                  <td data-label="Status"><span class="status {{ p.status.toLowerCase() }}">{{ p.status }}</span></td>
+                  <td data-label="Verified">{{ p.verifiedAt ? (p.verifiedAt | date) : '-' }}</td>
                 </tr>
               }
             </tbody>
@@ -123,9 +123,9 @@ import { Payment, CreatePaymentDto, RefundPaymentDto, Receipt } from '../../mode
               <tbody>
                 @for (r of receipts; track r.id) {
                   <tr>
-                    <td>{{ r.receiptNumber }}</td>
-                    <td>₹{{ r.amount }}</td>
-                    <td>{{ r.issuedAt | date }}</td>
+                    <td data-label="Receipt Number">{{ r.receiptNumber }}</td>
+                    <td data-label="Amount">₹{{ r.amount }}</td>
+                    <td data-label="Issued At">{{ r.issuedAt | date }}</td>
                   </tr>
                 }
               </tbody>
@@ -137,35 +137,7 @@ import { Payment, CreatePaymentDto, RefundPaymentDto, Receipt } from '../../mode
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; margin-bottom: 1rem; }
-      .section { margin-bottom: 2rem; }
-      .section h3 { margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
-      .table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-      .table th, .table td { border: 1px solid #e2e8f0; padding: 0.6rem 0.8rem; text-align: left; }
-      .table th { background: #f8fafc; font-size: 0.85rem; color: #475569; }
-      .actions { display: flex; gap: 0.4rem; align-items: center; }
-      .btn { padding: 0.35rem 0.8rem; background: #1f2937; color: #fff; border: none; border-radius: 0.35rem; cursor: pointer; font-size: 0.9rem; }
-      .btn:hover { background: #374151; }
-      .form-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; margin-top: 1.5rem; background: #fff; }
-      .form-card h3 { margin-top: 0; }
-      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; align-items: end; }
-      .field { display: flex; flex-direction: column; gap: 0.35rem; }
-      .field label { font-size: 0.8rem; color: #475569; }
-      .field input, .field select { padding: 0.4rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; font-size: 0.9rem; }
-      .status { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem; text-transform: uppercase; font-weight: 600; }
-      .status.pending { background: #fef3c7; color: #92400e; }
-      .status.approved { background: #d1fae5; color: #065f46; }
-      .status.completed { background: #d1fae5; color: #065f46; }
-      .status.paid { background: #d1fae5; color: #065f46; }
-      .status.partial { background: #fef3c7; color: #92400e; }
-      .status.refunded { background: #fecaca; color: #991b1b; }
-      .error { color: #dc2626; margin-top: 0.5rem; font-size: 0.9rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [],
 })
 export class FinanceDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);

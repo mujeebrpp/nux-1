@@ -9,23 +9,25 @@ import { FormsModule } from '@angular/forms';
   template: `
     <div class="filter-panel">
       <div class="filter-header">
-        <h3>Filters</h3>
-        <button class="filter-toggle" (click)="toggle()">
-          {{ collapsed ? 'expand' : 'collapse' }}
+        <h3 class="filter-title">Filters</h3>
+        <button class="filter-toggle" type="button" (click)="toggle()">
+          {{ collapsed ? 'Show filters' : 'Hide filters' }}
         </button>
       </div>
       <div class="filter-body" [class.collapsed]="collapsed">
         <div class="filter-row">
           <div class="filter-field" *ngFor="let f of fields">
-            <label>{{ f.label }}</label>
+            <label [attr.for]="'filter-' + f.key">{{ f.label }}</label>
             <input
               *ngIf="f.type === 'text'"
+              [id]="'filter-' + f.key"
               [(ngModel)]="values[f.key]"
               [placeholder]="f.placeholder"
               class="filter-input"
             />
             <select
               *ngIf="f.type === 'select'"
+              [id]="'filter-' + f.key"
               [(ngModel)]="values[f.key]"
               class="filter-input"
             >
@@ -34,6 +36,7 @@ import { FormsModule } from '@angular/forms';
             </select>
             <input
               *ngIf="f.type === 'date'"
+              [id]="'filter-' + f.key"
               [(ngModel)]="values[f.key]"
               type="date"
               class="filter-input"
@@ -41,95 +44,105 @@ import { FormsModule } from '@angular/forms';
           </div>
         </div>
         <div class="filter-actions">
-          <button class="btn-reset" (click)="reset()">Reset</button>
-          <button class="btn-apply" (click)="apply()">Apply</button>
+          <button class="btn btn-sm" type="button" (click)="reset()">Reset</button>
+          <button class="btn btn-sm btn-primary" type="button" (click)="apply()">Apply</button>
         </div>
       </div>
     </div>
   `,
   styles: [`
     .filter-panel {
-      border: 1px solid #e2e8f0;
-      border-radius: 0.5rem;
-      background: #fff;
-      margin-bottom: 1rem;
+      margin-bottom: var(--s-4);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-xs);
     }
+
     .filter-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid #e2e8f0;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-4);
+      border-bottom: 1px solid var(--border-soft);
     }
-    .filter-header h3 {
+
+    .filter-title {
       margin: 0;
-      font-size: 0.9rem;
-      color: #111827;
+      font-size: var(--fs-md);
     }
+
     .filter-toggle {
-      background: none;
+      padding: 0.2rem 0;
       border: none;
-      color: #2563eb;
+      background: none;
+      color: var(--accent-strong);
+      font-size: var(--fs-sm);
+      font-weight: 500;
       cursor: pointer;
-      font-size: 0.8rem;
+    }
+
+    .filter-toggle:hover {
       text-decoration: underline;
     }
+
     .filter-body {
-      padding: 1rem;
+      padding: var(--s-4);
     }
+
     .filter-body.collapsed {
       display: none;
     }
+
     .filter-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1rem;
+      gap: var(--s-3);
+      grid-template-columns: 1fr;
+      margin-bottom: var(--s-4);
     }
+
+    @media (min-width: 640px) {
+      .filter-row {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
     .filter-field {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: var(--s-1);
+      min-width: 0;
     }
+
     .filter-field label {
-      font-size: 0.8rem;
-      color: #475569;
+      font-size: var(--fs-sm);
       font-weight: 500;
+      color: var(--text-mid);
     }
+
     .filter-input {
-      padding: 0.4rem 0.5rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.35rem;
-      font-size: 0.9rem;
+      width: 100%;
+      min-height: 40px;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      background: var(--bg-surface);
+      color: var(--text-hi);
+      font-size: var(--fs-base);
+      appearance: none;
     }
+
+    .filter-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
     .filter-actions {
       display: flex;
-      gap: 0.5rem;
       justify-content: flex-end;
-    }
-    .btn-reset {
-      background: none;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.35rem;
-      padding: 0.4rem 0.8rem;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: #475569;
-    }
-    .btn-reset:hover {
-      background: #f8fafc;
-    }
-    .btn-apply {
-      background: #1f2937;
-      color: #fff;
-      border: none;
-      border-radius: 0.35rem;
-      padding: 0.4rem 1rem;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .btn-apply:hover {
-      background: #374151;
+      gap: var(--s-2);
     }
   `],
 })

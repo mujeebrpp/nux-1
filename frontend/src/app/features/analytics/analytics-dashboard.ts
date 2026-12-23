@@ -105,8 +105,8 @@ import {
             <tbody>
               @for (b of bookings.byStatus; track b.status) {
                 <tr>
-                  <td>{{ b.status }}</td>
-                  <td>{{ b.count }}</td>
+                  <td data-label="Status">{{ b.status }}</td>
+                  <td data-label="Count">{{ b.count }}</td>
                 </tr>
               }
             </tbody>
@@ -115,27 +115,7 @@ import {
       }
     </div>
   `,
-  styles: [
-    `
-      .page h1 { margin-top: 0; }
-      .hint { color: #64748b; margin-bottom: 1rem; }
-      .filter-bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
-      .filter-bar label { font-size: 0.85rem; color: #475569; margin-right: 0.25rem; }
-      .filter-bar input { padding: 0.4rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.35rem; font-size: 0.9rem; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-      .card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; background: #fff; }
-      .card h3 { margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; font-size: 1rem; }
-      .metric-row { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
-      .metric-row:last-child { border-bottom: none; }
-      .section { margin-bottom: 2rem; }
-      .section h3 { margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
-      .table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-      .table th, .table td { border: 1px solid #e2e8f0; padding: 0.6rem 0.8rem; text-align: left; }
-      .table th { background: #f8fafc; font-size: 0.85rem; color: #475569; }
-      .error { color: #dc2626; margin-top: 0.5rem; font-size: 0.9rem; }
-      .loading { color: #64748b; }
-    `,
-  ],
+  styles: [],
 })
 export class AnalyticsDashboardComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
