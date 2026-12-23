@@ -14,114 +14,26 @@
           <span class="brand-mark">N</span>
           <span class="brand-text">
             <span class="brand-name">Nux Platform</span>
-            <span class="brand-env">{{ environmentName }}</span>
           </span>
         </a>
-
-        <div class="topbar-right">
-          <span class="state-pill" [attr.data-state]="systemState()">
-            <span class="state-dot"></span>
-            {{ systemLabel() }}
-          </span>
-
-          @if (user(); as account) {
-            <span class="account">
-              <span class="account-name">{{ account.name }}</span>
-              <span class="account-role">{{ account.role }}</span>
-            </span>
-            <a class="btn primary" routerLink="/dashboard">Dashboard</a>
-          } @else {
-            <a class="btn" routerLink="/login">Sign in</a>
-            <a class="btn primary" routerLink="/register">Create account</a>
-          }
-        </div>
       </header>
 
       <div class="hero-copy">
-        <span class="kicker">Platform index</span>
+        <span class="kicker">Public websites</span>
         <h1>
-          Every module.<br />
+          Four businesses.<br />
           <span class="accent">One doorway.</span>
         </h1>
         <p class="lede">
-          NuxWell runs member services, five business modules and platform
-          administration side by side. This page opens all of them.
+          NuxWell runs four public businesses side by side. Open each one from
+          here.
         </p>
-        <div class="hero-cta">
-          <a class="btn primary large" routerLink="/dashboard">
-            Open the dashboard
-          </a>
-          <button class="btn ghost large" type="button" (click)="refresh()">
-            <span class="refresh-icon" [class.spinning]="loading()"></span>
-            {{ loading() ? 'Checking…' : 'Re-check systems' }}
-          </button>
-        </div>
-      </div>
-
-      <!-- ───────────────────  LIVE STATUS STRIP  ─────────────────── -->
-      <div class="status-strip">
-        <div class="status-tile">
-          <span class="status-label">Backend</span>
-          <span class="status-value">
-            @if (loading()) {
-              <span class="pip checking"></span> Checking…
-            } @else if (backendReachable() === true) {
-              <span class="pip ok"></span> Reachable
-            } @else {
-              <span class="pip bad"></span> Unavailable
-            }
-          </span>
-          @if (error()) {
-            <span class="status-note error">{{ error() }}</span>
-          }
-        </div>
-
-        <div class="status-tile">
-          <span class="status-label">Database</span>
-          <span class="status-value">
-            @if (loading()) {
-              <span class="pip checking"></span> Checking…
-            } @else if (databaseReachable() === true) {
-              <span class="pip ok"></span> Reachable
-            } @else {
-              <span class="pip bad"></span> Unavailable
-            }
-          </span>
-        </div>
-
-        <div class="status-tile wide">
-          <span class="status-label">API URL</span>
-          <span class="status-value mono">{{ apiUrl }}</span>
-          <button class="copy" type="button" (click)="copy(apiUrl, 'api')">
-            {{ copied() === 'api' ? 'Copied' : 'Copy' }}
-          </button>
-        </div>
-
-        <div class="status-tile wide">
-          <span class="status-label">Frontend URL</span>
-          <span class="status-value mono">{{ frontendUrl }}</span>
-          <button class="copy" type="button" (click)="copy(frontendUrl, 'web')">
-            {{ copied() === 'web' ? 'Copied' : 'Copy' }}
-          </button>
-        </div>
-
-        <div class="status-tile">
-          <span class="status-label">Environment</span>
-          <span class="status-value mono">{{ environmentName }}</span>
-        </div>
       </div>
     </div>
   </section>
 
   <!-- ────────────────────────  WORKSPACE  ──────────────────────── -->
   <main class="workspace">
-    @if (!user()) {
-      <p class="notice">
-        Module pages sit behind authentication —
-        <a routerLink="/login">sign in</a> to open them.
-      </p>
-    }
-
     <section class="directory">
       <div class="section-head">
         <div class="section-title">
@@ -171,36 +83,6 @@
         @for (group of filteredGroups(); track group.title; let gi = $index) {
           <section class="panel" [style.--accent]="group.accent" [style.--i]="gi">
             <header class="panel-head">
-              <span class="panel-icon" aria-hidden="true">
-                @switch (group.icon) {
-                  @case ('people') {
-                    <svg viewBox="0 0 24 24">
-                      <circle cx="9" cy="8" r="3.2" />
-                      <path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
-                      <path d="M16 5.4a3.2 3.2 0 0 1 0 5.4" />
-                      <path d="M17.4 14.9c2 .6 3.6 2.2 3.6 4.6" />
-                    </svg>
-                  }
-                  @case ('grid') {
-                    <svg viewBox="0 0 24 24">
-                      <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
-                      <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" />
-                      <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" />
-                      <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
-                    </svg>
-                  }
-                  @case ('pulse') {
-                    <svg viewBox="0 0 24 24">
-                      <path d="M2.5 12.5h4l2.5-6.5 4 12.5 2.5-6h6" />
-                    </svg>
-                  }
-                  @case ('shield') {
-                    <svg viewBox="0 0 24 24">
-                      <path d="M12 3 5 5.9v5.8c0 4.2 2.9 7.5 7 8.9 4.1-1.4 7-4.7 7-8.9V5.9L12 3Z" />
-                    </svg>
-                  }
-                }
-              </span>
               <div class="panel-meta">
                 <h3>{{ group.title }}</h3>
                 <p>{{ group.summary }}</p>
@@ -209,35 +91,16 @@
             </header>
 
             <div class="tile-grid">
-              @for (link of group.links; track link.path; let li = $index) {
+              @for (link of group.links; track link.label; let li = $index) {
                 <div class="tile" [style.--j]="li">
-                  <a class="tile-main" [routerLink]="link.path">
+                  <a class="tile-main" [attr.href]="link.url" target="_blank" rel="noopener">
                     <span class="tile-head">
                       <span class="tile-title">{{ link.label }}</span>
-                      @if (isRestricted(link)) {
-                        <span class="tile-lock" title="Requires {{ link.permissions?.join(' or ') }}">
-                          {{ link.permissions?.join(' / ') }}
-                        </span>
-                      }
                     </span>
-                    <span class="tile-path mono">{{ link.path }}</span>
+                    <span class="tile-path mono">{{ link.url }}</span>
                     <span class="tile-desc">{{ link.description }}</span>
                     <span class="tile-arrow" aria-hidden="true">→</span>
                   </a>
-
-                  @if (link.details; as details) {
-                    <div class="tile-details">
-                      <span class="detail-label">Open directly</span>
-                      @for (detail of details; track detail.key) {
-                        <a class="detail-chip" [routerLink]="detail.segments">
-                          {{ detail.label }}
-                          @if (detail.meta) {
-                            <span class="detail-meta">{{ detail.meta }}</span>
-                          }
-                        </a>
-                      }
-                    </div>
-                  }
                 </div>
               }
             </div>
@@ -248,11 +111,7 @@
   </main>
 
   <footer class="foot">
-    <span class="mono">{{ frontendUrl }}</span>
-    <span class="foot-sep">·</span>
-    <span class="mono">{{ apiUrl }}</span>
-    <span class="foot-sep">·</span>
-    <span>{{ environmentName }}</span>
+    <span class="mono">{{ publicUrl }}</span>
     <span class="foot-spacer"></span>
     <span>Nux Platform</span>
   </footer>
