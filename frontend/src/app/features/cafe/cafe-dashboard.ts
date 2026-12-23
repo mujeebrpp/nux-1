@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -219,6 +219,7 @@ import {
   ],
 })
 export class CafeDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   tables: CafeTable[] = [];
   categories: MenuCategory[] = [];
@@ -236,20 +237,28 @@ export class CafeDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.api.listTables().subscribe({
-      next: (p) => { this.tables = p.data; },
-      error: () => {},
+      next: (p) => { this.tables = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listMenuCategories().subscribe({
-      next: (p) => { this.categories = p.data; },
-      error: () => {},
+      next: (p) => { this.categories = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listItems().subscribe({
-      next: (p) => { this.items = p.data; },
-      error: () => {},
+      next: (p) => { this.items = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listOrders().subscribe({
-      next: (p) => { this.orders = p.data; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load cafe data'; this.loading = false; },
+      next: (p) => { this.orders = p.data; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load cafe data'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
     this.api.listLocations().subscribe({
       next: (p) => {
@@ -257,8 +266,10 @@ export class CafeDashboardComponent implements OnInit {
           this.tableDto.locationId = p.data[0].id;
           this.orderDto.locationId = p.data[0].id;
         }
+        this.cdr.markForCheck();
       },
-      error: () => {},
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 
@@ -267,7 +278,9 @@ export class CafeDashboardComponent implements OnInit {
     this.api.createTable(this.tableDto).subscribe({
       next: () => {
         this.tableDto = { code: '', name: '', locationId: this.tableDto.locationId, seats: 6 };
-        this.api.listTables().subscribe({ next: (p) => { this.tables = p.data; } });
+        this.api.listTables().subscribe({ next: (p) => { this.tables = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.tableError = e?.message ?? 'Failed to create table'),
     });
@@ -278,7 +291,9 @@ export class CafeDashboardComponent implements OnInit {
     this.api.createItem(this.itemDto).subscribe({
       next: () => {
         this.itemDto = { code: '', name: '', categoryId: this.itemDto.categoryId, price: '0' };
-        this.api.listItems().subscribe({ next: (p) => { this.items = p.data; } });
+        this.api.listItems().subscribe({ next: (p) => { this.items = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.itemError = e?.message ?? 'Failed to create item'),
     });
@@ -289,7 +304,9 @@ export class CafeDashboardComponent implements OnInit {
     this.api.createOrder(this.orderDto).subscribe({
       next: () => {
         this.orderDto = { tableId: '', locationId: this.orderDto.locationId };
-        this.api.listOrders().subscribe({ next: (p) => { this.orders = p.data; } });
+        this.api.listOrders().subscribe({ next: (p) => { this.orders = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.orderError = e?.message ?? 'Failed to create order'),
     });

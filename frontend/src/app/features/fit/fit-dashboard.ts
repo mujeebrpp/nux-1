@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -255,6 +255,7 @@ import { Trainer, CreateTrainerDto, FitnessProgram, CreateFitnessProgramDto, Wor
   ],
 })
 export class FitDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   trainers: Trainer[] = [];
   programs: FitnessProgram[] = [];
@@ -272,20 +273,28 @@ export class FitDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.api.listTrainers().subscribe({
-      next: (p) => { this.trainers = p.data; },
-      error: () => {},
+      next: (p) => { this.trainers = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listPrograms().subscribe({
-      next: (p) => { this.programs = p.data; },
-      error: () => {},
+      next: (p) => { this.programs = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listSessions().subscribe({
-      next: (p) => { this.sessions = p.data; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load fit data'; this.loading = false; },
+      next: (p) => { this.sessions = p.data; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load fit data'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
     this.api.listLocations().subscribe({
-      next: (p) => { this.locations = p.data; },
-      error: () => {},
+      next: (p) => { this.locations = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 
@@ -294,7 +303,9 @@ export class FitDashboardComponent implements OnInit {
     this.api.createTrainer(this.trainerDto).subscribe({
       next: () => {
         this.trainerDto = { code: '', name: '', locationId: '' };
-        this.api.listTrainers().subscribe({ next: (p) => { this.trainers = p.data; } });
+        this.api.listTrainers().subscribe({ next: (p) => { this.trainers = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.trainerError = e?.message ?? 'Failed to create trainer'),
     });
@@ -305,7 +316,9 @@ export class FitDashboardComponent implements OnInit {
     this.api.createProgram(this.programDto).subscribe({
       next: () => {
         this.programDto = { code: '', name: '', trainerId: '', locationId: '', category: '', level: '', durationMin: 60, pricePerSession: '0' };
-        this.api.listPrograms().subscribe({ next: (p) => { this.programs = p.data; } });
+        this.api.listPrograms().subscribe({ next: (p) => { this.programs = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.programError = e?.message ?? 'Failed to create program'),
     });
@@ -316,7 +329,9 @@ export class FitDashboardComponent implements OnInit {
     this.api.createSession(this.sessionDto).subscribe({
       next: () => {
         this.sessionDto = { programId: '', trainerId: '', locationId: '', startTime: '', endTime: '' };
-        this.api.listSessions().subscribe({ next: (p) => { this.sessions = p.data; } });
+        this.api.listSessions().subscribe({ next: (p) => { this.sessions = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.sessionError = e?.message ?? 'Failed to create session'),
     });

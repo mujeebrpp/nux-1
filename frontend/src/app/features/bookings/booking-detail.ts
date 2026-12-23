@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -80,6 +80,7 @@ import { Booking, CancelBookingDto, RescheduleBookingDto } from '../../models/ap
   ],
 })
 export class BookingDetailComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -95,16 +96,20 @@ export class BookingDetailComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
     this.api.getBooking(id).subscribe({
-      next: (b) => { this.booking = b; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Booking not found'; this.loading = false; },
+      next: (b) => { this.booking = b; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Booking not found'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 
   confirm() {
     if (!this.booking?.id) return;
     this.api.confirmBooking(this.booking.id).subscribe({
-      next: (b) => { this.booking = b; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Confirm failed'; },
+      next: (b) => { this.booking = b;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Confirm failed';   this.cdr.markForCheck();
+      },
     });
   }
 
@@ -113,16 +118,20 @@ export class BookingDetailComponent implements OnInit {
     const reason = prompt('Cancellation reason:');
     if (!reason) return;
     this.api.cancelBooking(this.booking.id, { reason }).subscribe({
-      next: (b) => { this.booking = b; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Cancel failed'; },
+      next: (b) => { this.booking = b;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Cancel failed';   this.cdr.markForCheck();
+      },
     });
   }
 
   generateQr() {
     if (!this.booking?.id) return;
     this.api.generateQr(this.booking.id).subscribe({
-      next: () => { this.errorMsg = 'QR code generated. Check your notifications.'; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'QR generation failed'; },
+      next: () => { this.errorMsg = 'QR code generated. Check your notifications.';   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'QR generation failed';   this.cdr.markForCheck();
+      },
     });
   }
 
@@ -131,8 +140,10 @@ export class BookingDetailComponent implements OnInit {
     this.api.rescheduleBooking(this.booking.id, {
       slotId: '', startTime: this.rescheduleStart, endTime: this.rescheduleEnd, reason: this.rescheduleReason,
     }).subscribe({
-      next: (b) => { this.booking = b; this.showReschedule = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Reschedule failed'; },
+      next: (b) => { this.booking = b; this.showReschedule = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Reschedule failed';   this.cdr.markForCheck();
+      },
     });
   }
 }

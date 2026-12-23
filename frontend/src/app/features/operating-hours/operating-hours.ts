@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -107,6 +107,7 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   ],
 })
 export class OperatingHoursComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   hours: OperatingHours[] = [];
@@ -127,18 +128,22 @@ export class OperatingHoursComponent implements OnInit {
       next: (p) => {
         this.hours = p.data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to load operating hours';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
     this.api.listLocations().subscribe({
       next: (p) => {
         this.locations = p.data;
         if (this.locations.length) this.dto.locationId = this.locations[0].id;
+        this.cdr.markForCheck();
       },
-      error: () => {},
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 
@@ -160,9 +165,11 @@ export class OperatingHoursComponent implements OnInit {
           isClosed: false,
         };
         window.location.reload();
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.createError = e?.message ?? 'Failed to create operating hours';
+        this.cdr.markForCheck();
       },
     });
   }

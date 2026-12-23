@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -336,6 +336,7 @@ import {
   ],
 })
 export class ShopDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   products: Product[] = [];
   inventory: Inventory[] = [];
@@ -357,24 +358,34 @@ export class ShopDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.api.listProducts().subscribe({
-      next: (p) => { this.products = p.data; },
-      error: () => {},
+      next: (p) => { this.products = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listInventory().subscribe({
-      next: (p) => { this.inventory = p.data; },
-      error: () => {},
+      next: (p) => { this.inventory = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listSuppliers().subscribe({
-      next: (p) => { this.suppliers = p.data; },
-      error: () => {},
+      next: (p) => { this.suppliers = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listPurchaseOrders().subscribe({
-      next: (p) => { this.purchaseOrders = p.data; },
-      error: () => {},
+      next: (p) => { this.purchaseOrders = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listSalesOrders().subscribe({
-      next: (p) => { this.salesOrders = p.data; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load shop data'; this.loading = false; },
+      next: (p) => { this.salesOrders = p.data; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load shop data'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
     this.api.listLocations().subscribe({
       next: (p) => {
@@ -385,8 +396,10 @@ export class ShopDashboardComponent implements OnInit {
           this.poDto.locationId = p.data[0].id;
           this.salesOrderDto.locationId = p.data[0].id;
         }
+        this.cdr.markForCheck();
       },
-      error: () => {},
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 
@@ -395,7 +408,9 @@ export class ShopDashboardComponent implements OnInit {
     this.api.createProduct(this.productDto).subscribe({
       next: () => {
         this.productDto = { sku: '', name: '', categoryId: '', locationId: this.productDto.locationId, price: '0' };
-        this.api.listProducts().subscribe({ next: (p) => { this.products = p.data; } });
+        this.api.listProducts().subscribe({ next: (p) => { this.products = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.productError = e?.message ?? 'Failed to create product'),
     });
@@ -406,7 +421,9 @@ export class ShopDashboardComponent implements OnInit {
     this.api.createSupplier(this.supplierDto).subscribe({
       next: () => {
         this.supplierDto = { code: '', name: '', locationId: this.supplierDto.locationId };
-        this.api.listSuppliers().subscribe({ next: (p) => { this.suppliers = p.data; } });
+        this.api.listSuppliers().subscribe({ next: (p) => { this.suppliers = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.supplierError = e?.message ?? 'Failed to create supplier'),
     });
@@ -419,7 +436,9 @@ export class ShopDashboardComponent implements OnInit {
     this.api.createPurchaseOrder(this.poDto).subscribe({
       next: () => {
         this.poDto = { supplierId: '', locationId: this.poDto.locationId, orderDate: today };
-        this.api.listPurchaseOrders().subscribe({ next: (p) => { this.purchaseOrders = p.data; } });
+        this.api.listPurchaseOrders().subscribe({ next: (p) => { this.purchaseOrders = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.poError = e?.message ?? 'Failed to create purchase order'),
     });
@@ -430,7 +449,9 @@ export class ShopDashboardComponent implements OnInit {
     this.api.createSalesOrder(this.salesOrderDto).subscribe({
       next: () => {
         this.salesOrderDto = { locationId: this.salesOrderDto.locationId };
-        this.api.listSalesOrders().subscribe({ next: (p) => { this.salesOrders = p.data; } });
+        this.api.listSalesOrders().subscribe({ next: (p) => { this.salesOrders = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.salesOrderError = e?.message ?? 'Failed to create sales order'),
     });

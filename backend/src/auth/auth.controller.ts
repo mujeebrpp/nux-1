@@ -14,18 +14,13 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
+import { AuthService, AuthResult } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { LogoutDto } from './dto/logout.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthRateLimitGuard } from './rate-limit.guard';
-
-interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-}
 
 interface AuthRequest extends Request {
   user?: { sub: string; email: string; role: string };
@@ -43,7 +38,7 @@ export class AuthController {
   @ApiCreatedResponse({ description: 'Tokens issued successfully', type: Object })
   @ApiBadRequestResponse({ description: 'Invalid input' })
   @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
-  async login(@Body() dto: LoginDto): Promise<TokenPair> {
+  async login(@Body() dto: LoginDto): Promise<AuthResult> {
     return this.authService.login(dto);
   }
 
@@ -63,7 +58,7 @@ export class AuthController {
   @ApiBody({ type: RefreshDto })
   @ApiCreatedResponse({ description: 'New tokens issued', type: Object })
   @ApiUnauthorizedResponse({ description: 'Invalid or revoked refresh token' })
-  async refresh(@Body() dto: RefreshDto): Promise<TokenPair> {
+  async refresh(@Body() dto: RefreshDto): Promise<AuthResult> {
     return this.authService.refresh(dto);
   }
 

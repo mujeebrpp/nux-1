@@ -1,4 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as bcrypt from 'bcryptjs';
+import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RolesService } from '../roles/roles.service';
 import { PermissionsService } from '../permissions/permissions.service';
@@ -12,6 +15,7 @@ const REQUIRED_ROLES = [
   'STAFF',
   'CUSTOMER',
   'FAMILY_LEADER',
+  'USER',
 ];
 
 const REQUIRED_PERMISSIONS = [
@@ -210,15 +214,115 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'PAYMENT_CREATE',
     'RECEIPT_READ',
   ],
+  // USER is the role assigned to every self-registered account, so it needs
+  // the same member-facing permissions as CUSTOMER.
+  USER: [
+    'BOOKING_READ', 'BOOKING_CREATE',
+    'HOLD_CREATE', 'HOLD_CONFIRM', 'HOLD_RELEASE',
+    'PAYMENT_CREATE',
+    'RECEIPT_READ',
+  ],
 };
 
+/** Default password for the seeded test accounts. Overridable via SEED_TEST_PASSWORD. */
+const DEFAULT_TEST_PASSWORD = 'NuxTest123!';
+
+interface TestUser {
+  role: Role;
+  name: string;
+  email: string;
+}
+
+/** One account per role, so every permission tier can be exercised in the UI. */
+const TEST_USERS: TestUser[] = [
+  { role: 'SUPERADMIN', name: 'Super Admin', email: 'superadmin@nux.test' },
+  { role: 'ADMIN', name: 'Platform Admin', email: 'admin@nux.test' },
+  { role: 'LOCATION_ADMIN', name: 'Location Admin', email: 'location-admin@nux.test' },
+  { role: 'TRAINER', name: 'Club Trainer', email: 'trainer@nux.test' },
+  { role: 'CARETAKER', name: 'Caretaker', email: 'caretaker@nux.test' },
+  { role: 'STAFF', name: 'Front Desk Staff', email: 'staff@nux.test' },
+  { role: 'CUSTOMER', name: 'Test Customer', email: 'customer@nux.test' },
+  { role: 'FAMILY_LEADER', name: 'Family Leader', email: 'family-leader@nux.test' },
+  { role: 'USER', name: 'Standard User', email: 'user@nux.test' },
+];
+
+const TEST_LOCATIONS = [
+  {
+    code: 'KOCHI',
+    name: 'NuxWell Kochi Marine Drive',
+    address: 'Marine Drive, Ernakulam',
+    city: 'Kochi',
+    state: 'Kerala',
+    postalCode: '682031',
+    phone: '+91 484 400 1000',
+    email: 'kochi@nux.test',
+  },
+  {
+    code: 'BANGALORE',
+    name: 'NuxWell Bangalore Indiranagar',
+    address: '100 Feet Road, Indiranagar',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    postalCode: '560038',
+    phone: '+91 80 400 2000',
+    email: 'bangalore@nux.test',
+  },
+];
+
+const TEST_FACILITIES = [
+  { code: 'KOCHI-GYM', name: 'Kochi Strength Studio', category: 'fit', locationCode: 'KOCHI', maxCapacity: 40 },
+  { code: 'KOCHI-CAFE', name: 'Kochi Brew Bar', category: 'cafe', locationCode: 'KOCHI', maxCapacity: 30 },
+  { code: 'KOCHI-FARM', name: 'Kochi Urban Farm', category: 'farm', locationCode: 'KOCHI', maxCapacity: 25 },
+  { code: 'KOCHI-SHOP', name: 'Kochi Market Store', category: 'shop', locationCode: 'KOCHI', maxCapacity: 50 },
+  { code: 'BLR-GYM', name: 'Bengaluru Power Lab', category: 'fit', locationCode: 'BANGALORE', maxCapacity: 35 },
+  { code: 'BLR-CAFE', name: 'Bengaluru Cafe', category: 'cafe', locationCode: 'BANGALORE', maxCapacity: 25 },
+];
+
 @Injectable()
-export class DatabaseSeedService {
+export class DatabaseSeedService implements OnModuleInit {
+  private readonly logger = new Logger(DatabaseSeedService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly rolesService: RolesService,
     private readonly permissionsService: PermissionsService,
+    private readonly config: ConfigService,
   ) {}
+
+  /**
+   * The seed used to be dead code — nothing ever called it, so the RBAC
+   * tables stayed empty and every permission-guarded endpoint answered 403.
+   * It now runs on boot and is safe to re-run.
+   */
+  async onModuleInit(): Promise<void> {
+    try {
+      const result = await this.seed();
+      if (result.roles.length > 0) {
+        this.logger.log(`Seeded roles: ${result.roles.join(', ')}`);
+      }
+      this.logger.log(
+        `RBAC seed complete — ${result.permissions} permissions across ${REQUIRED_ROLES.length} roles`,
+      );
+    } catch (error) {
+      this.logger.error(`RBAC seed failed: ${(error as Error).message}`);
+      return;
+    }
+
+    if (this.config.get<string>('NODE_ENV') === 'production') {
+      return;
+    }
+
+    try {
+      const users = await this.seedTestUsers();
+      const locations = await this.seedTestLocations();
+      this.logger.log(
+        `Seed data ready — ${users} test account(s), ${locations} test location(s). ` +
+          `Password for all seeded accounts: ${this.testPassword()}`,
+      );
+    } catch (error) {
+      this.logger.error(`Test data seed failed: ${(error as Error).message}`);
+    }
+  }
 
   async seed(): Promise<{ roles: string[]; permissions: number }> {
     for (const perm of REQUIRED_PERMISSIONS) {
@@ -251,5 +355,75 @@ export class DatabaseSeedService {
     }
 
     return { roles: created, permissions: REQUIRED_PERMISSIONS.length };
+  }
+
+  private testPassword(): string {
+    return this.config.get<string>('SEED_TEST_PASSWORD') || DEFAULT_TEST_PASSWORD;
+  }
+
+  /** Creates one account per role. Existing accounts are left untouched. */
+  private async seedTestUsers(): Promise<number> {
+    const passwordHash = await bcrypt.hash(this.testPassword(), 10);
+    let created = 0;
+
+    for (const user of TEST_USERS) {
+      const existing = await this.prisma.user.findUnique({
+        where: { email: user.email },
+      });
+      if (existing) continue;
+
+      await this.prisma.user.create({
+        data: {
+          name: user.name,
+          email: user.email,
+          passwordHash,
+          role: user.role,
+          isActive: true,
+        },
+      });
+      created += 1;
+    }
+
+    return created;
+  }
+
+  /** Creates the club locations and facilities the feature modules hang off. */
+  private async seedTestLocations(): Promise<number> {
+    let created = 0;
+
+    for (const location of TEST_LOCATIONS) {
+      const existing = await this.prisma.location.findUnique({
+        where: { code: location.code },
+      });
+      if (!existing) {
+        await this.prisma.location.create({ data: location });
+        created += 1;
+      }
+    }
+
+    for (const facility of TEST_FACILITIES) {
+      const existing = await this.prisma.facility.findUnique({
+        where: { code: facility.code },
+      });
+      if (existing) continue;
+
+      const location = await this.prisma.location.findUnique({
+        where: { code: facility.locationCode },
+      });
+      if (!location) continue;
+
+      await this.prisma.facility.create({
+        data: {
+          code: facility.code,
+          name: facility.name,
+          category: facility.category,
+          locationId: location.id,
+          maxCapacity: facility.maxCapacity,
+          isActive: true,
+        },
+      });
+    }
+
+    return created;
   }
 }

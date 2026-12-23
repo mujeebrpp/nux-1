@@ -770,7 +770,7 @@ export class ShopService {
         skip,
         take: l,
         orderBy: { createdAt: 'desc' },
-        include: { items: true },
+        include: { returnItems: true },
       }),
       this.shop.productReturn.count({ where }),
     ]);
@@ -780,7 +780,7 @@ export class ShopService {
   async getProductReturn(id: string): Promise<ProductReturnResponse> {
     const ret = await this.shop.productReturn.findUnique({
       where: { id },
-      include: { items: true },
+      include: { returnItems: true },
     });
     if (!ret) throw new NotFoundException('Product return not found');
     return toProductReturnResponse(ret);

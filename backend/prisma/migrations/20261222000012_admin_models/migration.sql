@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS "SystemSetting" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'SystemSetting_key_key' AND conrelid = 'SystemSetting'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'SystemSetting_key_key' AND conrelid = '"SystemSetting"'::regclass) THEN
         ALTER TABLE "SystemSetting" ADD CONSTRAINT "SystemSetting_key_key" UNIQUE ("key");
     END IF;
 END $$;

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -369,6 +369,7 @@ import {
   ],
 })
 export class FarmDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   zones: FarmZone[] = [];
   experiences: FarmExperience[] = [];
@@ -392,24 +393,34 @@ export class FarmDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.api.listZones().subscribe({
-      next: (p) => { this.zones = p.data; },
-      error: () => {},
+      next: (p) => { this.zones = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listExperiences().subscribe({
-      next: (p) => { this.experiences = p.data; },
-      error: () => {},
+      next: (p) => { this.experiences = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listTrainingPrograms().subscribe({
-      next: (p) => { this.programs = p.data; },
-      error: () => {},
+      next: (p) => { this.programs = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listVisits().subscribe({
-      next: (p) => { this.visits = p.data; },
-      error: () => {},
+      next: (p) => { this.visits = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listTrainingSessions().subscribe({
-      next: (p) => { this.sessions = p.data; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load farm data'; this.loading = false; },
+      next: (p) => { this.sessions = p.data; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load farm data'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
     this.api.listLocations().subscribe({
       next: (p) => {
@@ -421,8 +432,10 @@ export class FarmDashboardComponent implements OnInit {
           this.visitDto.locationId = p.data[0].id;
           this.sessionDto.locationId = p.data[0].id;
         }
+        this.cdr.markForCheck();
       },
-      error: () => {},
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 
@@ -431,7 +444,9 @@ export class FarmDashboardComponent implements OnInit {
     this.api.createZone(this.zoneDto).subscribe({
       next: () => {
         this.zoneDto = { code: '', name: '', locationId: this.zoneDto.locationId, category: 'general', capacity: 50 };
-        this.api.listZones().subscribe({ next: (p) => { this.zones = p.data; } });
+        this.api.listZones().subscribe({ next: (p) => { this.zones = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.zoneError = e?.message ?? 'Failed to create zone'),
     });
@@ -442,7 +457,9 @@ export class FarmDashboardComponent implements OnInit {
     this.api.createExperience(this.experienceDto).subscribe({
       next: () => {
         this.experienceDto = { code: '', name: '', locationId: this.experienceDto.locationId, pricePerPerson: '0' };
-        this.api.listExperiences().subscribe({ next: (p) => { this.experiences = p.data; } });
+        this.api.listExperiences().subscribe({ next: (p) => { this.experiences = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.experienceError = e?.message ?? 'Failed to create experience'),
     });
@@ -453,7 +470,9 @@ export class FarmDashboardComponent implements OnInit {
     this.api.createTrainingProgram(this.programDto).subscribe({
       next: () => {
         this.programDto = { code: '', name: '', locationId: this.programDto.locationId, category: '', pricePerPerson: '0' };
-        this.api.listTrainingPrograms().subscribe({ next: (p) => { this.programs = p.data; } });
+        this.api.listTrainingPrograms().subscribe({ next: (p) => { this.programs = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.programError = e?.message ?? 'Failed to create program'),
     });
@@ -464,7 +483,9 @@ export class FarmDashboardComponent implements OnInit {
     this.api.createVisit(this.visitDto).subscribe({
       next: () => {
         this.visitDto = { locationId: this.visitDto.locationId, visitDate: '', startTime: '', endTime: '' };
-        this.api.listVisits().subscribe({ next: (p) => { this.visits = p.data; } });
+        this.api.listVisits().subscribe({ next: (p) => { this.visits = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.visitError = e?.message ?? 'Failed to create visit'),
     });
@@ -475,7 +496,9 @@ export class FarmDashboardComponent implements OnInit {
     this.api.createTrainingSession(this.sessionDto).subscribe({
       next: () => {
         this.sessionDto = { programId: '', locationId: this.sessionDto.locationId, startTime: '', endTime: '' };
-        this.api.listTrainingSessions().subscribe({ next: (p) => { this.sessions = p.data; } });
+        this.api.listTrainingSessions().subscribe({ next: (p) => { this.sessions = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.sessionError = e?.message ?? 'Failed to create session'),
     });

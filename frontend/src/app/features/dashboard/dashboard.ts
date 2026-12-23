@@ -1,8 +1,21 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { Booking } from '../../models/api.models';
+
+const ROLE_LABELS: Record<string, string> = {
+  SUPERADMIN: 'Super Admin',
+  ADMIN: 'Admin',
+  LOCATION_ADMIN: 'Location Admin',
+  TRAINER: 'Trainer',
+  CARETAKER: 'Caretaker',
+  STAFF: 'Staff',
+  CUSTOMER: 'Customer',
+  FAMILY_LEADER: 'Family Leader',
+  USER: 'Customer',
+};
 
 @Component({
   selector: 'app-dashboard',
@@ -10,7 +23,7 @@ import { Booking } from '../../models/api.models';
   imports: [CommonModule, RouterLink],
   template: `
     <div class="page">
-      <h1>Customer Dashboard</h1>
+      <h1>{{ heading }}</h1>
       <p class="hint">Welcome back. Manage your bookings below.</p>
       @if (loading) {
         <p class="loading">Loading…</p>
@@ -60,21 +73,32 @@ import { Booking } from '../../models/api.models';
   ],
 })
 export class DashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   bookings: Booking[] = [];
   loading = true;
   errorMsg = '';
+
+  /** The dashboard is shared by every role, so the title follows the signed-in account. */
+  get heading(): string {
+    const role = this.auth.getCurrentUser()?.role ?? '';
+    const label = ROLE_LABELS[role];
+    return label ? `${label} Dashboard` : 'Dashboard';
+  }
 
   ngOnInit() {
     this.api.listBookings({ page: 1, limit: 10 }).subscribe({
       next: (p) => {
         this.bookings = p.data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to load bookings';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

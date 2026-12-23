@@ -26,5 +26,15 @@ RUN npx prisma generate
 # Expose NestJS dev server port
 EXPOSE 3060
 
-# Run NestJS dev server with hot-reload
+# Run NestJS dev server with hot-reload. The entrypoint installs dependencies,
+# regenerates the Prisma client and applies pending migrations before the API
+# starts, so the database never lags behind the schema.
+#
+# The script must replace the stock node entrypoint in /usr/local/bin: a bare
+# `ENTRYPOINT ["docker-entrypoint.sh"]` is resolved through PATH and would pick
+# up the base image's script instead of this one.
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
+
 CMD ["npm", "run", "start:dev"]

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { inject, ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
@@ -50,6 +50,7 @@ import { LoginDto } from '../../../models/api.models';
   ],
 })
 export class LoginComponent {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly model: LoginDto = { email: '', password: '' };
@@ -64,6 +65,7 @@ export class LoginComponent {
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Login failed';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       complete: () => (this.loading = false),
     });

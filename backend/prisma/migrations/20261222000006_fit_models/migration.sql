@@ -24,14 +24,14 @@ CREATE TABLE IF NOT EXISTS "Trainer" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Trainer_code_key' AND conrelid = 'Trainer'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Trainer_code_key' AND conrelid = '"Trainer"'::regclass) THEN
         ALTER TABLE "Trainer" ADD CONSTRAINT "Trainer_code_key" UNIQUE ("code");
     END IF;
 END $$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Trainer_email_key' AND conrelid = 'Trainer'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Trainer_email_key' AND conrelid = '"Trainer"'::regclass) THEN
         ALTER TABLE "Trainer" ADD CONSTRAINT "Trainer_email_key" UNIQUE ("email");
     END IF;
 END $$;
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS "FitnessProgram" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FitnessProgram_code_key' AND conrelid = 'FitnessProgram'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FitnessProgram_code_key' AND conrelid = '"FitnessProgram"'::regclass) THEN
         ALTER TABLE "FitnessProgram" ADD CONSTRAINT "FitnessProgram_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS "Exercise" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Exercise_code_key' AND conrelid = 'Exercise'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Exercise_code_key' AND conrelid = '"Exercise"'::regclass) THEN
         ALTER TABLE "Exercise" ADD CONSTRAINT "Exercise_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS "WorkoutSession" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'WorkoutSession_code_key' AND conrelid = 'WorkoutSession'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'WorkoutSession_code_key' AND conrelid = '"WorkoutSession"'::regclass) THEN
         ALTER TABLE "WorkoutSession" ADD CONSTRAINT "WorkoutSession_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -225,7 +225,7 @@ CREATE TABLE IF NOT EXISTS "WorkoutSessionAttendee" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'WorkoutSessionAttendee_sessionId_userId_key' AND conrelid = 'WorkoutSessionAttendee'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'WorkoutSessionAttendee_sessionId_userId_key' AND conrelid = '"WorkoutSessionAttendee"'::regclass) THEN
         ALTER TABLE "WorkoutSessionAttendee" ADD CONSTRAINT "WorkoutSessionAttendee_sessionId_userId_key" UNIQUE ("sessionId", "userId");
     END IF;
 END $$;

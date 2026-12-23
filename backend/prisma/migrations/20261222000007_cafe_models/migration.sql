@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS "CafeTable" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'CafeTable_code_key' AND conrelid = 'CafeTable'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'CafeTable_code_key' AND conrelid = '"CafeTable"'::regclass) THEN
         ALTER TABLE "CafeTable" ADD CONSTRAINT "CafeTable_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS "MenuCategory" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'MenuCategory_code_key' AND conrelid = 'MenuCategory'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'MenuCategory_code_key' AND conrelid = '"MenuCategory"'::regclass) THEN
         ALTER TABLE "MenuCategory" ADD CONSTRAINT "MenuCategory_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS "MenuItem" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'MenuItem_code_key' AND conrelid = 'MenuItem'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'MenuItem_code_key' AND conrelid = '"MenuItem"'::regclass) THEN
         ALTER TABLE "MenuItem" ADD CONSTRAINT "MenuItem_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS "CafeOrder" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'CafeOrder_code_key' AND conrelid = 'CafeOrder'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'CafeOrder_code_key' AND conrelid = '"CafeOrder"'::regclass) THEN
         ALTER TABLE "CafeOrder" ADD CONSTRAINT "CafeOrder_code_key" UNIQUE ("code");
     END IF;
 END $$;

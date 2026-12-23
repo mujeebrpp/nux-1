@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -86,6 +86,7 @@ interface NavItem {
   ],
 })
 export class ShellComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
@@ -117,9 +118,11 @@ export class ShellComponent implements OnInit {
       next: (res) => {
         this.locations = res.data;
         if (this.locations.length) this.selectedLocation = this.locations[0].id;
+        this.cdr.markForCheck();
       },
       error: () => {
         // Locations unavailable; leave selector empty until API is reachable.
+        this.cdr.markForCheck();
       },
     });
   }

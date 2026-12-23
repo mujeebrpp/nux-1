@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS "NotificationPreference" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'NotificationPreference_userId_key' AND conrelid = 'NotificationPreference'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'NotificationPreference_userId_key' AND conrelid = '"NotificationPreference"'::regclass) THEN
         ALTER TABLE "NotificationPreference" ADD CONSTRAINT "NotificationPreference_userId_key" UNIQUE ("userId");
     END IF;
 END $$;

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { PageHeaderComponent } from '../../shared/components/admin/page-header';
@@ -128,6 +128,7 @@ import { StatusBadgeComponent } from '../../shared/components/admin/status-badge
   `],
 })
 export class HealthReadinessComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
 
   health: any = {
@@ -140,15 +141,19 @@ export class HealthReadinessComponent implements OnInit {
 
   ngOnInit() {
     this.api.health().subscribe({
-      next: (h: any) => { this.health = h; this.loading = false; },
-      error: () => { this.loading = false; },
+      next: (h: any) => { this.health = h; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: () => { this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 
   refresh() {
     this.api.health().subscribe({
-      next: (h) => { this.health = h; },
-      error: () => {},
+      next: (h) => { this.health = h;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 }

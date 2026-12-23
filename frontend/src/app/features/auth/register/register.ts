@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { inject, ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
@@ -54,6 +54,7 @@ import { RegisterDto } from '../../../models/api.models';
   ],
 })
 export class RegisterComponent {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly model: RegisterDto = { name: '', email: '', password: '' };
@@ -68,6 +69,7 @@ export class RegisterComponent {
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Registration failed';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       complete: () => (this.loading = false),
     });

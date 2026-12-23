@@ -20,6 +20,23 @@ interface TokenPair {
   refreshToken: string;
 }
 
+/** The signed-in identity returned alongside the tokens. */
+export interface AuthUserProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  /** Permission codes granted to the user's role. */
+  permissions: string[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthResult extends TokenPair {
+  user: AuthUserProfile;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -44,12 +61,13 @@ export class AuthService {
     return result;
   }
 
-  async login(dto: LoginDto): Promise<TokenPair> {
+  async login(dto: LoginDto): Promise<AuthResult> {
     const user = await this.validateUser(dto.email, dto.password);
-    return this.generateTokens(user);
+    const tokens = await this.generateTokens(user);
+    return { ...tokens, user: await this.toUserProfile(user) };
   }
 
-  async register(dto: RegisterDto): Promise<{ id: string; email: string; role: string }> {
+  async register(dto: RegisterDto): Promise<AuthUserProfile> {
     const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (existing) {
       throw new ConflictException('A user with that email already exists');
@@ -63,13 +81,13 @@ export class AuthService {
         role: Role.USER,
       },
     });
-    return { id: user.id, email: user.email, role: user.role };
+    return this.toUserProfile(user);
   }
 
-  async refresh(dto: RefreshDto): Promise<TokenPair> {
+  async refresh(dto: RefreshDto): Promise<AuthResult> {
     const hashedToken = this.hashToken(dto.refreshToken);
 
-    return await this.prisma.$transaction(async (tx) => {
+    const tokens = await this.prisma.$transaction(async (tx) => {
       const stored = await tx.refreshToken.findFirst({
         where: {
           hashedToken,
@@ -126,8 +144,55 @@ export class AuthService {
       return {
         accessToken: this.signAccessToken(stored.user),
         refreshToken: rawRefreshToken,
+        user: stored.user,
       };
     });
+
+    // Resolved outside the transaction so the permission lookup does not hold
+    // the write transaction open.
+    return { ...tokens, user: await this.toUserProfile(tokens.user) };
+  }
+
+  /**
+   * Resolves the permission codes granted to a role. Mirrors the resolution
+   * performed by PermissionsGuard so the client can show exactly the actions
+   * the server will allow.
+   */
+  async resolvePermissions(role: string): Promise<string[]> {
+    const rolePermissions = await this.prisma.rolePermission.findMany({
+      where: { role },
+      select: { permission: { select: { code: true } } },
+    });
+    const codes = rolePermissions.map((rp) => rp.permission.code);
+
+    // SUPERADMIN is implicitly granted every permission by PermissionsGuard.
+    if (role === 'SUPERADMIN') {
+      const all = await this.prisma.permission.findMany({ select: { code: true } });
+      return all.map((p) => p.code);
+    }
+
+    return codes;
+  }
+
+  private async toUserProfile(user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    isActive: boolean;
+    createdAt?: Date;
+    updatedAt?: Date;
+  }): Promise<AuthUserProfile> {
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      permissions: await this.resolvePermissions(user.role),
+      isActive: user.isActive,
+      createdAt: user.createdAt?.toISOString() ?? '',
+      updatedAt: user.updatedAt?.toISOString() ?? '',
+    };
   }
 
   private signAccessToken(user: { id: string; email: string; role: string }): string {

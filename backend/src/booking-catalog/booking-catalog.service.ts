@@ -54,7 +54,7 @@ export class BookingCatalogService {
       this.prisma.bookingCategory.findMany({
         skip,
         take: l,
-        orderBy: { createdAt: 'desc' } as any,
+        orderBy: { createdAt: 'desc' },
       }),
       this.prisma.bookingCategory.count(),
     ]);
@@ -104,7 +104,7 @@ export class BookingCatalogService {
       this.prisma.bookingPackage.findMany({
         skip,
         take: l,
-        orderBy: { createdAt: 'desc' } as any,
+        orderBy: { createdAt: 'desc' },
         include: { category: true },
       }),
       this.prisma.bookingPackage.count(),

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -115,6 +115,7 @@ import { Incident } from '../../models/api.models';
   `],
 })
 export class SecurityDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
 
   securityColumns: any[] = [
@@ -148,12 +149,16 @@ export class SecurityDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.api.listIncidents().subscribe({
-      next: (p) => { this.incidents = p.data; },
-      error: () => {},
+      next: (p) => { this.incidents = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listSessions().subscribe({
-      next: (p) => { this.sessions = p.data; },
-      error: () => {},
+      next: (p) => { this.sessions = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 }

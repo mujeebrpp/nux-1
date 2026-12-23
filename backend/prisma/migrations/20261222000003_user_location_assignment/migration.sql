@@ -20,7 +20,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conname = 'UserLocationAssignment_userId_locationId_key'
-          AND conrelid = 'UserLocationAssignment'::regclass
+          AND conrelid = '"UserLocationAssignment"'::regclass
     ) THEN
         ALTER TABLE "UserLocationAssignment"
             ADD CONSTRAINT "UserLocationAssignment_userId_locationId_key"

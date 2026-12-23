@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -69,6 +69,7 @@ import { AvailabilitySlot } from '../../models/api.models';
   ],
 })
 export class AvailabilityComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -89,8 +90,10 @@ export class AvailabilityComponent implements OnInit {
     this.loading = true;
     this.errorMsg = '';
     this.api.availability({ locationId: this.locationId, date: this.date, participants: this.participants }).subscribe({
-      next: (s) => { this.slots = s; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load availability'; this.loading = false; },
+      next: (s) => { this.slots = s; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load availability'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 

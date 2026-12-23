@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -192,6 +192,7 @@ import {
   ],
 })
 export class OperationsDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   assignments: StaffAssignment[] = [];
   incidents: Incident[] = [];
@@ -206,12 +207,16 @@ export class OperationsDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.api.listStaffAssignments().subscribe({
-      next: (p) => { this.assignments = p.data; },
-      error: () => {},
+      next: (p) => { this.assignments = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listIncidents().subscribe({
-      next: (p) => { this.incidents = p.data; },
-      error: () => {},
+      next: (p) => { this.incidents = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listLocations().subscribe({
       next: (p) => {
@@ -221,8 +226,10 @@ export class OperationsDashboardComponent implements OnInit {
           this.incidentDto.locationId = p.data[0].id;
         }
         this.loading = false;
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load operations data'; this.loading = false; },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load operations data'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 
@@ -231,7 +238,9 @@ export class OperationsDashboardComponent implements OnInit {
     this.api.createStaffAssignment(this.assignmentDto).subscribe({
       next: () => {
         this.assignmentDto = { userId: '', locationId: this.assignmentDto.locationId, role: 'STAFF' };
-        this.api.listStaffAssignments().subscribe({ next: (p) => { this.assignments = p.data; } });
+        this.api.listStaffAssignments().subscribe({ next: (p) => { this.assignments = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.assignmentError = e?.message ?? 'Failed to create assignment'),
     });
@@ -240,7 +249,8 @@ export class OperationsDashboardComponent implements OnInit {
   deleteAssignment(id: string) {
     if (!confirm('Delete this staff assignment?')) return;
     this.api.deleteStaffAssignment(id).subscribe({
-      next: () => this.api.listStaffAssignments().subscribe({ next: (p) => { this.assignments = p.data; } }),
+      next: () => this.api.listStaffAssignments().subscribe({ next: (p) => { this.assignments = p.data;   this.cdr.markForCheck();
+ } }),
       error: (e: any) => alert(e?.message ?? 'Failed to delete assignment'),
     });
   }
@@ -250,7 +260,9 @@ export class OperationsDashboardComponent implements OnInit {
     this.api.createIncident(this.incidentDto).subscribe({
       next: () => {
         this.incidentDto = { code: '', title: '', locationId: this.incidentDto.locationId, severity: 'MEDIUM' };
-        this.api.listIncidents().subscribe({ next: (p) => { this.incidents = p.data; } });
+        this.api.listIncidents().subscribe({ next: (p) => { this.incidents = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.incidentError = e?.message ?? 'Failed to create incident'),
     });
@@ -259,7 +271,8 @@ export class OperationsDashboardComponent implements OnInit {
   deleteIncident(id: string) {
     if (!confirm('Delete this incident?')) return;
     this.api.deleteIncident(id).subscribe({
-      next: () => this.api.listIncidents().subscribe({ next: (p) => { this.incidents = p.data; } }),
+      next: () => this.api.listIncidents().subscribe({ next: (p) => { this.incidents = p.data;   this.cdr.markForCheck();
+ } }),
       error: (e: any) => alert(e?.message ?? 'Failed to delete incident'),
     });
   }
@@ -267,7 +280,8 @@ export class OperationsDashboardComponent implements OnInit {
   resolveIncident(id: string) {
     const dto: ResolveIncidentDto = { status: 'RESOLVED' };
     this.api.resolveIncident(id, dto).subscribe({
-      next: () => this.api.listIncidents().subscribe({ next: (p) => { this.incidents = p.data; } }),
+      next: () => this.api.listIncidents().subscribe({ next: (p) => { this.incidents = p.data;   this.cdr.markForCheck();
+ } }),
       error: (e: any) => alert(e?.message ?? 'Failed to resolve incident'),
     });
   }

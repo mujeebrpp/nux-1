@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "StaffAssignment" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'StaffAssignment_userId_locationId_key' AND conrelid = 'StaffAssignment'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'StaffAssignment_userId_locationId_key' AND conrelid = '"StaffAssignment"'::regclass) THEN
         ALTER TABLE "StaffAssignment" ADD CONSTRAINT "StaffAssignment_userId_locationId_key" UNIQUE ("userId", "locationId");
     END IF;
 END $$;
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS "Incident" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Incident_code_key' AND conrelid = 'Incident'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Incident_code_key' AND conrelid = '"Incident"'::regclass) THEN
         ALTER TABLE "Incident" ADD CONSTRAINT "Incident_code_key" UNIQUE ("code");
     END IF;
 END $$;

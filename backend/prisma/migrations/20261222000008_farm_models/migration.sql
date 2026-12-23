@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS "FarmZone" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmZone_code_key' AND conrelid = 'FarmZone'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmZone_code_key' AND conrelid = '"FarmZone"'::regclass) THEN
         ALTER TABLE "FarmZone" ADD CONSTRAINT "FarmZone_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS "FarmExperience" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmExperience_code_key' AND conrelid = 'FarmExperience'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmExperience_code_key' AND conrelid = '"FarmExperience"'::regclass) THEN
         ALTER TABLE "FarmExperience" ADD CONSTRAINT "FarmExperience_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS "TrainingProgram" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'TrainingProgram_code_key' AND conrelid = 'TrainingProgram'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'TrainingProgram_code_key' AND conrelid = '"TrainingProgram"'::regclass) THEN
         ALTER TABLE "TrainingProgram" ADD CONSTRAINT "TrainingProgram_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS "FarmVisit" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmVisit_code_key' AND conrelid = 'FarmVisit'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmVisit_code_key' AND conrelid = '"FarmVisit"'::regclass) THEN
         ALTER TABLE "FarmVisit" ADD CONSTRAINT "FarmVisit_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -204,7 +204,7 @@ CREATE TABLE IF NOT EXISTS "FarmTrainingSession" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmTrainingSession_code_key' AND conrelid = 'FarmTrainingSession'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmTrainingSession_code_key' AND conrelid = '"FarmTrainingSession"'::regclass) THEN
         ALTER TABLE "FarmTrainingSession" ADD CONSTRAINT "FarmTrainingSession_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -249,7 +249,7 @@ CREATE TABLE IF NOT EXISTS "FarmTrainingAttendee" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmTrainingAttendee_sessionId_userId_key' AND conrelid = 'FarmTrainingAttendee'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FarmTrainingAttendee_sessionId_userId_key' AND conrelid = '"FarmTrainingAttendee"'::regclass) THEN
         ALTER TABLE "FarmTrainingAttendee" ADD CONSTRAINT "FarmTrainingAttendee_sessionId_userId_key" UNIQUE ("sessionId", "userId");
     END IF;
 END $$;

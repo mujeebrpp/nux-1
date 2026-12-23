@@ -24,7 +24,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conname = 'MembershipPlan_code_key'
-          AND conrelid = 'MembershipPlan'::regclass
+          AND conrelid = '"MembershipPlan"'::regclass
     ) THEN
         ALTER TABLE "MembershipPlan" ADD CONSTRAINT "MembershipPlan_code_key" UNIQUE ("code");
     END IF;
@@ -88,7 +88,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conname = 'Membership_userId_planId_familyId_key'
-          AND conrelid = 'Membership'::regclass
+          AND conrelid = '"Membership"'::regclass
     ) THEN
         ALTER TABLE "Membership" ADD CONSTRAINT "Membership_userId_planId_familyId_key"
             UNIQUE ("userId", "planId", "familyId");

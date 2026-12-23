@@ -128,10 +128,19 @@ export class AnalyticsService {
   // ---- Capacity Analytics ----
 
   async capacityAnalytics(query: AnalyticsQueryDto): Promise<CapacityAnalyticsResponse> {
-    const where = baseDateFilter(query);
+    // CapacityAllocation has no `createdAt`/`locationId` columns: it carries
+    // `allocatedAt`, and location scope lives on the related slot.
+    const where: any = { releasedAt: null };
+    if (query.startDate) where.allocatedAt = { gte: new Date(query.startDate) };
+    if (query.endDate) {
+      where.allocatedAt = where.allocatedAt
+        ? { ...where.allocatedAt, lte: new Date(query.endDate) }
+        : { lte: new Date(query.endDate) };
+    }
+    if (query.locationId) where.slot = { locationId: query.locationId };
+
     const allocations = await CAP(this.prisma).findMany({
-      where: { ...where, releasedAt: null },
-      select: { slotId: true, quantity: true, resourceId: true },
+      where,
       include: { slot: true, resource: true },
     });
 

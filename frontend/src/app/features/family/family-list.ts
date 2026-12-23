@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -99,6 +99,7 @@ import { Family, CreateFamilyDto, AddFamilyMemberDto } from '../../models/api.mo
   ],
 })
 export class FamilyListComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   family: any = null;
@@ -119,10 +120,12 @@ export class FamilyListComponent implements OnInit {
       next: (p) => {
         this.family = p.data.length > 0 ? p.data[0] : null;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to load family';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -134,6 +137,7 @@ export class FamilyListComponent implements OnInit {
         this.family = f;
         this.familyDto = { code: '' };
         this.loadFamily();
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.createError = e?.message ?? 'Failed to create family'),
     });
@@ -153,6 +157,7 @@ export class FamilyListComponent implements OnInit {
       next: () => {
         this.memberDto = { email: '', relationship: '' };
         this.loadFamily();
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.addError = e?.message ?? 'Failed to add member'),
     });

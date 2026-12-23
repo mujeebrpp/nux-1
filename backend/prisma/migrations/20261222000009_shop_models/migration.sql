@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "ProductCategory" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ProductCategory_code_key' AND conrelid = 'ProductCategory'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ProductCategory_code_key' AND conrelid = '"ProductCategory"'::regclass) THEN
         ALTER TABLE "ProductCategory" ADD CONSTRAINT "ProductCategory_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -56,14 +56,14 @@ CREATE TABLE IF NOT EXISTS "Product" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Product_sku_key' AND conrelid = 'Product'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Product_sku_key' AND conrelid = '"Product"'::regclass) THEN
         ALTER TABLE "Product" ADD CONSTRAINT "Product_sku_key" UNIQUE ("sku");
     END IF;
 END $$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Product_barcode_key' AND conrelid = 'Product'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Product_barcode_key' AND conrelid = '"Product"'::regclass) THEN
         ALTER TABLE "Product" ADD CONSTRAINT "Product_barcode_key" UNIQUE ("barcode");
     END IF;
 END $$;
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS "Inventory" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Inventory_productId_key' AND conrelid = 'Inventory'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Inventory_productId_key' AND conrelid = '"Inventory"'::regclass) THEN
         ALTER TABLE "Inventory" ADD CONSTRAINT "Inventory_productId_key" UNIQUE ("productId");
     END IF;
 END $$;
@@ -181,7 +181,7 @@ CREATE TABLE IF NOT EXISTS "Supplier" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Supplier_code_key' AND conrelid = 'Supplier'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Supplier_code_key' AND conrelid = '"Supplier"'::regclass) THEN
         ALTER TABLE "Supplier" ADD CONSTRAINT "Supplier_code_key" UNIQUE ("code");
     END IF;
 END $$;
@@ -216,7 +216,7 @@ CREATE TABLE IF NOT EXISTS "PurchaseOrder" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'PurchaseOrder_poNumber_key' AND conrelid = 'PurchaseOrder'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'PurchaseOrder_poNumber_key' AND conrelid = '"PurchaseOrder"'::regclass) THEN
         ALTER TABLE "PurchaseOrder" ADD CONSTRAINT "PurchaseOrder_poNumber_key" UNIQUE ("poNumber");
     END IF;
 END $$;
@@ -296,7 +296,7 @@ CREATE TABLE IF NOT EXISTS "SalesOrder" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'SalesOrder_orderNumber_key' AND conrelid = 'SalesOrder'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'SalesOrder_orderNumber_key' AND conrelid = '"SalesOrder"'::regclass) THEN
         ALTER TABLE "SalesOrder" ADD CONSTRAINT "SalesOrder_orderNumber_key" UNIQUE ("orderNumber");
     END IF;
 END $$;
@@ -368,7 +368,7 @@ CREATE TABLE IF NOT EXISTS "ProductReturn" (
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ProductReturn_returnNumber_key' AND conrelid = 'ProductReturn'::regclass) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ProductReturn_returnNumber_key' AND conrelid = '"ProductReturn"'::regclass) THEN
         ALTER TABLE "ProductReturn" ADD CONSTRAINT "ProductReturn_returnNumber_key" UNIQUE ("returnNumber");
     END IF;
 END $$;

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -48,6 +48,7 @@ import { Location } from '../../models/api.models';
   ],
 })
 export class LocationListComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   locations: Location[] = [];
@@ -59,10 +60,12 @@ export class LocationListComponent implements OnInit {
       next: (p) => {
         this.locations = p.data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to load locations';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

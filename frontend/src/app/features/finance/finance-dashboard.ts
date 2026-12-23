@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -168,6 +168,7 @@ import { Payment, CreatePaymentDto, RefundPaymentDto, Receipt } from '../../mode
   ],
 })
 export class FinanceDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   payments: Payment[] = [];
   receipts: Receipt[] = [];
@@ -191,10 +192,12 @@ export class FinanceDashboardComponent implements OnInit {
       next: (p) => {
         this.payments = p.data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to load payments';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -205,6 +208,7 @@ export class FinanceDashboardComponent implements OnInit {
       next: () => {
         this.paymentDto = { bookingId: '', amount: 0, method: 'CASH' };
         this.loadPayments();
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.paymentError = e?.message ?? 'Failed to record payment'),
     });
@@ -223,6 +227,7 @@ export class FinanceDashboardComponent implements OnInit {
         this.refundAmount = 0;
         this.refundReason = '';
         this.loadPayments();
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.refundError = e?.message ?? 'Failed to request refund'),
     });
@@ -234,6 +239,7 @@ export class FinanceDashboardComponent implements OnInit {
       next: () => {
         this.receiptBookingId = '';
         this.loadReceipts();
+        this.cdr.markForCheck();
       },
       error: (e: any) => alert(e?.message ?? 'Failed to generate receipt'),
     });
@@ -243,7 +249,8 @@ export class FinanceDashboardComponent implements OnInit {
     if (!this.receiptBookingId) return;
     this.api.getReceipts(this.receiptBookingId).subscribe({
       next: (r) => (this.receipts = r),
-      error: () => {},
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 }

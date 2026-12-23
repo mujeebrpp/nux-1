@@ -23,7 +23,7 @@ export class AuthRateLimitGuard implements CanActivate {
     // Atomic upsert + increment shared across all API instances via PostgreSQL.
     const result = await this.prisma.$queryRawUnsafe<any[]>(
       `
-      INSERT INTO "RateLimit" (identifier, count, resetAt, createdAt, updatedAt)
+      INSERT INTO "RateLimit" (identifier, count, "resetAt", "createdAt", "updatedAt")
       VALUES ($1, 1, $2, NOW(), NOW())
       ON CONFLICT (identifier) DO UPDATE
       SET count = CASE

@@ -23,5 +23,15 @@ COPY . .
 # Expose Angular dev server port
 EXPOSE 4260
 
-# Run Angular dev server with host binding for Docker
+# Run Angular dev server with host binding for Docker.
+# The entrypoint reinstalls the dependencies when the lockfile changes, so the
+# node_modules volume always matches package-lock.json.
+#
+# The script must replace the stock node entrypoint in /usr/local/bin: a bare
+# `ENTRYPOINT ["docker-entrypoint.sh"]` is resolved through PATH and would pick
+# up the base image's script instead of this one.
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
+
 CMD ["npm", "start", "--", "--host", "0.0.0.0", "--port", "4260"]

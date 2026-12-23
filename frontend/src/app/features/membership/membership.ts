@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -66,6 +66,7 @@ import { MembershipPlan, Membership, AssignMembershipDto } from '../../models/ap
   ],
 })
 export class MembershipComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   plans: MembershipPlan[] = [];
@@ -78,19 +79,23 @@ export class MembershipComponent implements OnInit {
       next: (plans) => {
         this.plans = plans;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to load plans';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
 
     this.api.getMyMembership().subscribe({
       next: (membership) => {
         this.myMembership = membership;
+        this.cdr.markForCheck();
       },
       error: () => {
         // No active membership is not an error
+        this.cdr.markForCheck();
       },
     });
   }

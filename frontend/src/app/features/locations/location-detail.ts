@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -53,6 +53,7 @@ import { Location, Facility } from '../../models/api.models';
   ],
 })
 export class LocationDetailComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -68,9 +69,12 @@ export class LocationDetailComponent implements OnInit {
       next: (loc) => {
         this.location = loc;
         this.api.listFacilities({ locationId: id }).subscribe({
-          next: (p) => { this.facilities = p.data; this.loading = false; },
-          error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load facilities'; this.loading = false; },
+          next: (p) => { this.facilities = p.data; this.loading = false;   this.cdr.markForCheck();
+          },
+          error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load facilities'; this.loading = false;   this.cdr.markForCheck();
+          },
         });
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Location not found';

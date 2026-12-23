@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -194,6 +194,7 @@ import { Location } from '../../../models/api.models';
   `],
 })
 export class AdminLayoutComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
@@ -216,8 +217,10 @@ export class AdminLayoutComponent implements OnInit {
       next: (res) => {
         this.locations = res.data;
         if (this.locations.length) this.selectedLocation = this.locations[0].id;
+        this.cdr.markForCheck();
       },
-      error: () => {},
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 

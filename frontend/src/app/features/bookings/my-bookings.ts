@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -48,6 +48,7 @@ import { Booking } from '../../models/api.models';
   ],
 })
 export class MyBookingsComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   bookings: Booking[] = [];
   loading = true;
@@ -55,8 +56,10 @@ export class MyBookingsComponent implements OnInit {
 
   ngOnInit() {
     this.api.listBookings({ page: 1, limit: 50 }).subscribe({
-      next: (p) => { this.bookings = p.data; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load bookings'; this.loading = false; },
+      next: (p) => { this.bookings = p.data; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load bookings'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 }

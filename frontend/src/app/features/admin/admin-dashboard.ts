@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -142,6 +142,7 @@ import { StatusBadgeComponent } from '../../shared/components/admin/status-badge
   `],
 })
 export class AdminDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
 
   analytics: any = {
@@ -171,12 +172,16 @@ export class AdminDashboardComponent implements OnInit {
 
   ngOnInit() {
     this.api.bookingAnalytics({}).subscribe({
-      next: (b: any) => { this.analytics = b; this.loading = false; },
-      error: () => { this.loading = false; },
+      next: (b: any) => { this.analytics = b; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: () => { this.loading = false;   this.cdr.markForCheck();
+      },
     });
     this.api.capacityAnalytics({}).subscribe({
-      next: (c: any) => { this.capacity = c; },
-      error: () => {},
+      next: (c: any) => { this.capacity = c;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
   }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -138,6 +138,7 @@ import {
   ],
 })
 export class AnalyticsDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   bookings: BookingAnalyticsResponse = {
     totalBookings: 0, confirmedBookings: 0, cancelledBookings: 0,
@@ -184,32 +185,46 @@ export class AnalyticsDashboardComponent implements OnInit {
   refreshAll() {
     this.loading = true;
     this.api.bookingAnalytics(this.query).subscribe({
-      next: (b) => { this.bookings = b; },
-      error: () => {},
+      next: (b) => { this.bookings = b;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.capacityAnalytics(this.query).subscribe({
-      next: (c) => { this.capacity = c; },
-      error: () => {},
+      next: (c) => { this.capacity = c;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.revenueAnalytics(this.query).subscribe({
-      next: (r) => { this.revenue = r; },
-      error: () => {},
+      next: (r) => { this.revenue = r;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.memberAnalytics(this.query).subscribe({
-      next: (m) => { this.members = m; },
-      error: () => {},
+      next: (m) => { this.members = m;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.cafeAnalytics(this.query).subscribe({
-      next: (c) => { this.cafe = c; },
-      error: () => {},
+      next: (c) => { this.cafe = c;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.farmAnalytics(this.query).subscribe({
-      next: (f) => { this.farm = f; },
-      error: () => {},
+      next: (f) => { this.farm = f;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.shopAnalytics(this.query).subscribe({
-      next: (s) => { this.shop = s; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load analytics'; this.loading = false; },
+      next: (s) => { this.shop = s; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load analytics'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 }

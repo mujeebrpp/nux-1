@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -238,6 +238,7 @@ import {
   ],
 })
 export class NotificationsDashboardComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   notifications: Notification[] = [];
@@ -258,16 +259,22 @@ export class NotificationsDashboardComponent implements OnInit {
       this.prefDto.userId = user.id;
     }
     this.api.listNotifications().subscribe({
-      next: (p) => { this.notifications = p.data; },
-      error: () => {},
+      next: (p) => { this.notifications = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listNotificationDeliveries().subscribe({
-      next: (p) => { this.deliveries = p.data; },
-      error: () => {},
+      next: (p) => { this.deliveries = p.data;   this.cdr.markForCheck();
+      },
+      error: () => {  this.cdr.markForCheck();
+      },
     });
     this.api.listOutboxEvents().subscribe({
-      next: (p) => { this.outboxEvents = p.data; this.loading = false; },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load notification data'; this.loading = false; },
+      next: (p) => { this.outboxEvents = p.data; this.loading = false;   this.cdr.markForCheck();
+      },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load notification data'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 
@@ -276,7 +283,9 @@ export class NotificationsDashboardComponent implements OnInit {
     this.api.createNotification(this.notificationDto).subscribe({
       next: () => {
         this.notificationDto = { type: '', channel: 'EMAIL', content: '' };
-        this.api.listNotifications().subscribe({ next: (p) => { this.notifications = p.data; } });
+        this.api.listNotifications().subscribe({ next: (p) => { this.notifications = p.data;   this.cdr.markForCheck();
+ } });
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.notificationError = e?.message ?? 'Failed to create notification'),
     });
@@ -287,6 +296,7 @@ export class NotificationsDashboardComponent implements OnInit {
     this.api.updateNotificationPreference(this.prefDto.userId, this.prefDto).subscribe({
       next: () => {
         this.prefDto = { userId: '', email: true, sms: true, whatsapp: true, inApp: true };
+        this.cdr.markForCheck();
       },
       error: (e: any) => (this.prefError = e?.message ?? 'Failed to update preference'),
     });

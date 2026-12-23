@@ -12,6 +12,11 @@ enum Role {
   TRAINER
   ADMIN
   SUPERADMIN
+  LOCATION_ADMIN
+  CARETAKER
+  STAFF
+  CUSTOMER
+  FAMILY_LEADER
 }
 
 enum BookingStatus {
@@ -157,6 +162,8 @@ model Facility {
   location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
   isActive    Boolean  @default(true)
   maxCapacity Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
   resources   Resource[]
   operatingHours OperatingHours[]
   maintenances   Maintenance[]
@@ -307,6 +314,8 @@ model BookingCategory {
   description String?
   isActive    Boolean  @default(true)
   maxParticipants Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
   packages    BookingPackage[]
   rules       BookingRule[]
   bookings    Booking[]
@@ -321,6 +330,8 @@ model BookingPackage {
   description String?
   currency    String   @default("INR")
   isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
   resources   PackageResource[]
   prices      BookingPrice[]
   bookings    Booking[]

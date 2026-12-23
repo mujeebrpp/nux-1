@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -66,6 +66,7 @@ import { BookingCategory, BookingPackage, Booking } from '../../models/api.model
   ],
 })
 export class BookingNewComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -90,8 +91,10 @@ export class BookingNewComponent implements OnInit {
       next: (p) => {
         this.categories = p.data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
-      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load categories'; this.loading = false; },
+      error: (e: any) => { this.errorMsg = e?.message ?? 'Failed to load categories'; this.loading = false;   this.cdr.markForCheck();
+      },
     });
   }
 
@@ -103,6 +106,7 @@ export class BookingNewComponent implements OnInit {
     this.api.listPackages().subscribe({
       next: (p) => {
         this.packages = p.data.filter((pk) => pk.categoryId === cat.id);
+        this.cdr.markForCheck();
       },
     });
   }
@@ -124,10 +128,12 @@ export class BookingNewComponent implements OnInit {
     this.api.createBooking(dto).subscribe({
       next: (b) => {
         this.router.navigateByUrl(`/bookings/${b.id}`);
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to create booking';
         this.submitting = false;
+        this.cdr.markForCheck();
       },
     });
   }

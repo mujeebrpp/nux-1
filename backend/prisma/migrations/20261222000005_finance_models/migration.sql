@@ -27,7 +27,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conname = 'Payment_idempotencyKey_key'
-          AND conrelid = 'Payment'::regclass
+          AND conrelid = '"Payment"'::regclass
     ) THEN
         ALTER TABLE "Payment" ADD CONSTRAINT "Payment_idempotencyKey_key" UNIQUE ("idempotencyKey");
     END IF;
@@ -83,7 +83,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conname = 'Receipt_idempotencyKey_key'
-          AND conrelid = 'Receipt'::regclass
+          AND conrelid = '"Receipt"'::regclass
     ) THEN
         ALTER TABLE "Receipt" ADD CONSTRAINT "Receipt_idempotencyKey_key" UNIQUE ("idempotencyKey");
     END IF;
@@ -205,7 +205,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conname = 'PaymentReconciliation_reconciliationId_key'
-          AND conrelid = 'PaymentReconciliation'::regclass
+          AND conrelid = '"PaymentReconciliation"'::regclass
     ) THEN
         ALTER TABLE "PaymentReconciliation" ADD CONSTRAINT "PaymentReconciliation_reconciliationId_key" UNIQUE ("reconciliationId");
     END IF;

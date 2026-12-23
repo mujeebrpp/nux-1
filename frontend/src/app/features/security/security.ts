@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { Incident } from '../../models/api.models';
@@ -136,6 +136,7 @@ import { Incident } from '../../models/api.models';
   ],
 })
 export class SecurityComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ApiService);
   incidents: Incident[] = [];
   loading = true;
@@ -158,10 +159,12 @@ export class SecurityComponent implements OnInit {
       next: (p) => {
         this.incidents = p.data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (e: any) => {
         this.errorMsg = e?.message ?? 'Failed to load security data';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
