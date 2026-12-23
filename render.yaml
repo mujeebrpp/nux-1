@@ -38,7 +38,7 @@ staticSites:
   - name: nux-frontend
     plan: free
     region: oregon
-    buildCommand: cd frontend && npm ci && npm run build --configuration production
+    buildCommand: cd frontend && npm ci && npx ng build --project=frontend --configuration=production
     publishPath: frontend/dist/frontend/browser
     # The Angular app is built with environment.prod.ts; set apiUrl there to the
     # backend's Render URL (https://nux-backend.onrender.com/api/v1) before building,
