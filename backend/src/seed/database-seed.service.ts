@@ -5,6 +5,20 @@ import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RolesService } from '../roles/roles.service';
 import { PermissionsService } from '../permissions/permissions.service';
+import { SchedulingService } from '../scheduling/scheduling.service';
+
+function addMonths(date: Date, months: number): Date {
+  const result = new Date(date);
+  result.setMonth(result.getMonth() + months);
+  return result;
+}
+
+function dateToString(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 const REQUIRED_ROLES = [
   'SUPERADMIN',
@@ -267,6 +281,16 @@ const TEST_LOCATIONS = [
     phone: '+91 80 400 2000',
     email: 'bangalore@nux.test',
   },
+  {
+    code: 'MALAPPURAM',
+    name: 'NuxWell Malappuram Kerala',
+    address: 'Malappuram, Kaloor',
+    city: 'Malappuram',
+    state: 'Kerala',
+    postalCode: '673001',
+    phone: '+91 482 400 5000',
+    email: 'malappuram@nux.test',
+  },
 ];
 
 const TEST_FACILITIES = [
@@ -276,6 +300,45 @@ const TEST_FACILITIES = [
   { code: 'KOCHI-SHOP', name: 'Kochi Market Store', category: 'shop', locationCode: 'KOCHI', maxCapacity: 50 },
   { code: 'BLR-GYM', name: 'Bengaluru Power Lab', category: 'fit', locationCode: 'BANGALORE', maxCapacity: 35 },
   { code: 'BLR-CAFE', name: 'Bengaluru Cafe', category: 'cafe', locationCode: 'BANGALORE', maxCapacity: 25 },
+  { code: 'MALAPPURAM-GYM', name: 'Malappuram Strength Studio', category: 'fit', locationCode: 'MALAPPURAM', maxCapacity: 35 },
+  { code: 'MALAPPURAM-CAFE', name: 'Malappuram Brew Bar', category: 'cafe', locationCode: 'MALAPPURAM', maxCapacity: 25 },
+  { code: 'MALAPPURAM-FARM', name: 'Malappuram Urban Farm', category: 'farm', locationCode: 'MALAPPURAM', maxCapacity: 20 },
+  { code: 'MALAPPURAM-SHOP', name: 'Malappuram Market Store', category: 'shop', locationCode: 'MALAPPURAM', maxCapacity: 40 },
+];
+
+interface TestScheduleTemplate {
+  code: string;
+  name: string;
+  locationCode: string;
+  operatingDays: number[];
+  openTime: string;
+  closeTime: string;
+  slotDurationMinutes: number;
+  bufferDurationMinutes: number;
+  maxBookingsPerSlot: number;
+}
+
+const scheduleTemplate = (
+  code: string,
+  name: string,
+  locationCode: string,
+): TestScheduleTemplate => ({
+  code,
+  name,
+  locationCode,
+  operatingDays: [1, 2, 3, 4, 5],
+  openTime: '06:00',
+  closeTime: '22:00',
+  slotDurationMinutes: 120,
+  bufferDurationMinutes: 0,
+  maxBookingsPerSlot: 10,
+});
+
+/** One template per seeded location; slots are generated from these. */
+const TEST_SCHEDULE_TEMPLATES: TestScheduleTemplate[] = [
+  scheduleTemplate('KOCHI-SCHEDULE', 'NuxWell Kochi schedule', 'KOCHI'),
+  scheduleTemplate('BANGALORE-SCHEDULE', 'NuxWell Bangalore schedule', 'BANGALORE'),
+  scheduleTemplate('MALAPPURAM-SCHEDULE', 'NuxWell Malappuram schedule', 'MALAPPURAM'),
 ];
 
 @Injectable()
@@ -286,6 +349,7 @@ export class DatabaseSeedService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly rolesService: RolesService,
     private readonly permissionsService: PermissionsService,
+    private readonly schedulingService: SchedulingService,
     private readonly config: ConfigService,
   ) {}
 
@@ -315,8 +379,11 @@ export class DatabaseSeedService implements OnModuleInit {
     try {
       const users = await this.seedTestUsers();
       const locations = await this.seedTestLocations();
+      const schedules = await this.seedScheduleTemplates();
       this.logger.log(
-        `Seed data ready — ${users} test account(s), ${locations} test location(s). ` +
+        `Seed data ready — ${users} test account(s), ${locations} test location(s), ` +
+          `${schedules} schedule template(s). ` +
+          `Slots for the next 2 months were generated from the templates. ` +
           `Password for all seeded accounts: ${this.testPassword()}`,
       );
     } catch (error) {
@@ -425,5 +492,66 @@ export class DatabaseSeedService implements OnModuleInit {
     }
 
     return created;
+  }
+
+  /**
+   * Creates one schedule template per seeded location and generates every
+   * slot for the next 2 months via the scheduling service. Re-running is
+   * safe: existing templates/slots are left untouched.
+   */
+  private async seedScheduleTemplates(): Promise<number> {
+    const created: string[] = [];
+
+    for (const tpl of TEST_SCHEDULE_TEMPLATES) {
+      const existing = await this.prisma.scheduleTemplate.findUnique({
+        where: { code: tpl.code },
+      });
+      if (existing) continue;
+
+      const location = await this.prisma.location.findUnique({
+        where: { code: tpl.locationCode },
+      });
+      if (!location) continue;
+
+      await this.prisma.scheduleTemplate.create({
+        data: {
+          code: tpl.code,
+          name: tpl.name,
+          locationId: location.id,
+          operatingDays: tpl.operatingDays,
+          openTime: tpl.openTime,
+          closeTime: tpl.closeTime,
+          slotDurationMinutes: tpl.slotDurationMinutes,
+          bufferDurationMinutes: tpl.bufferDurationMinutes,
+          maxBookingsPerSlot: tpl.maxBookingsPerSlot,
+          effectiveFrom: new Date(),
+          isActive: true,
+        },
+      });
+      created.push(tpl.code);
+    }
+
+    // Generate all slots for the next 2 months from the templates.
+    for (const tpl of TEST_SCHEDULE_TEMPLATES) {
+      const template = await this.prisma.scheduleTemplate.findUnique({
+        where: { code: tpl.code },
+      });
+      if (!template) continue;
+
+      const existingSlots = await this.prisma.slot.count({
+        where: { templateId: template.id },
+      });
+      if (existingSlots > 0) continue;
+
+      const startDate = dateToString(new Date());
+      const endDate = dateToString(addMonths(new Date(), 2));
+      await this.schedulingService.generateSlots({
+        templateId: template.id,
+        startDate,
+        endDate,
+      });
+    }
+
+    return created.length;
   }
 }
