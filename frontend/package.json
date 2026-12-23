@@ -6,6 +6,7 @@
     "scripts": {
         "start": "ng serve",
         "build": "ng build",
+        "postbuild": "cp -f dist/frontend/browser/index.html dist/frontend/browser/404.html",
         "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
     },
     "dependencies": {
