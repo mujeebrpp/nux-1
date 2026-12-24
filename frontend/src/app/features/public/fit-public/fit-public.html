@@ -2,7 +2,7 @@
   <!-- ── Header ───────────────────────────────────────────────────── -->
   <header class="bar">
     <div class="bar-inner">
-      <a class="logo" href="#top">
+      <a class="logo" [routerLink]="['/fit']" fragment="top">
         <span class="logo-mark" aria-hidden="true">NF</span>
         <span class="logo-text">
           <span class="logo-name">NuxWell</span>
@@ -11,10 +11,10 @@
       </a>
 
       <nav class="nav" aria-label="Fit sections">
-        <a href="#programmes">Programmes</a>
-        <a href="#coaches">Coaches</a>
-        <a href="#schedule">Schedule</a>
-        <a href="#membership">Membership</a>
+        <a [routerLink]="['/fit']" fragment="programmes">Programmes</a>
+        <a [routerLink]="['/fit']" fragment="coaches">Coaches</a>
+        <a [routerLink]="['/fit']" fragment="schedule">Schedule</a>
+        <a [routerLink]="['/fit']" fragment="membership">Membership</a>
       </nav>
 
       <div class="bar-actions">
@@ -23,7 +23,7 @@
           <a class="btn btn-sm btn-solid" routerLink="/dashboard">Dashboard</a>
         } @else {
           <a class="bar-link" routerLink="/login">Sign in</a>
-          <a class="btn btn-sm btn-solid" href="#membership">Join now</a>
+          <a class="btn btn-sm btn-solid" [routerLink]="['/fit']" fragment="membership">Join now</a>
         }
       </div>
     </div>
@@ -47,8 +47,8 @@
           stay for the programming.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-accent" href="#programmes">See programmes</a>
-          <a class="btn btn-outline" href="#schedule">View timetable</a>
+          <a class="btn btn-accent" [routerLink]="['/fit']" fragment="programmes">See programmes</a>
+          <a class="btn btn-outline" [routerLink]="['/fit']" fragment="schedule">View timetable</a>
         </div>
 
         <ul class="pillars">
@@ -215,9 +215,9 @@
     <div class="foot-inner">
       <p class="foot-brand">NuxWell<span>//</span>Fit</p>
       <nav class="foot-links" aria-label="Footer">
-        <a href="#programmes">Programmes</a>
-        <a href="#coaches">Coaches</a>
-        <a href="#schedule">Timetable</a>
+        <a [routerLink]="['/fit']" fragment="programmes">Programmes</a>
+        <a [routerLink]="['/fit']" fragment="coaches">Coaches</a>
+        <a [routerLink]="['/fit']" fragment="schedule">Timetable</a>
         <a routerLink="/login">Sign in</a>
       </nav>
       <p class="foot-note">Kochi · Kerala</p>
