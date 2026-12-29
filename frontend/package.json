@@ -23,7 +23,7 @@
         "@angular/cli": "^22.0.0",
         "@types/jest": "^30.0.0",
         "jest": "^30.0.0",
-        "ts-jest": "^29.4.0",
+        "ts-jest": "^29.4.16",
         "typescript": "^6.0.2"
     }
 }
