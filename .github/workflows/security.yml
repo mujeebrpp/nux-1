@@ -16,11 +16,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: typescript
-      - uses: github/codeql-action/autobuild@v3
-      - uses: github/codeql-action/finalize@v3
+      - uses: github/codeql-action/autobuild@v4
+      - uses: github/codeql-action/finalize@v4
 
   dependency-review:
     name: Dependency review
